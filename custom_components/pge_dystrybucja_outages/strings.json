@@ -31,7 +31,9 @@
     },
     "error": {
       "address_not_found": "No such address was found. Check the spelling, or add the commune.",
-      "geocoder_unavailable": "The address lookup service (GUGiK) is not responding. Try again later."
+      "geocoder_unavailable": "The address lookup service (GUGiK) is not responding. Try again later.",
+      "cannot_connect": "The PGE Dystrybucja outage list is not responding. Try again later.",
+      "feed_blocked": "The PGE Dystrybucja outage list refused the request. Try again later."
     },
     "abort": {
       "already_configured": "This address is already being watched.",

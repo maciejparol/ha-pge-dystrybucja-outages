@@ -24,6 +24,11 @@ from homeassistant.helpers.selector import (
 )
 import probatio
 
+from .api import (
+    PgeDystrybucjaBlockedError,
+    PgeDystrybucjaClient,
+    PgeDystrybucjaError,
+)
 from .const import (
     CONF_CITY,
     CONF_CITY_ID,
@@ -98,6 +103,8 @@ class PgeDystrybucjaConfigFlow(ConfigFlow, domain=DOMAIN):
             else:
                 if not places:
                     errors[CONF_ADDRESS] = "address_not_found"
+                elif error := await self._async_check_feed():
+                    errors["base"] = error
                 elif len(places) == 1:
                     return await self._async_use_place(places[0])
                 else:
@@ -115,6 +122,17 @@ class PgeDystrybucjaConfigFlow(ConfigFlow, domain=DOMAIN):
             ),
             errors=errors,
         )
+
+    async def _async_check_feed(self) -> str | None:
+        """Make sure the outage feed answers before setting anything up."""
+        client = PgeDystrybucjaClient(async_get_clientsession(self.hass))
+        try:
+            await client.async_check()
+        except PgeDystrybucjaBlockedError:
+            return "feed_blocked"
+        except PgeDystrybucjaError:
+            return "cannot_connect"
+        return None
 
     async def async_step_place(
         self, user_input: dict[str, Any] | None = None

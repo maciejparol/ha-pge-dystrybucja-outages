@@ -9,6 +9,11 @@ from homeassistant.data_entry_flow import FlowResultType
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
+from custom_components.pge_dystrybucja_outages.api import (
+    PgeDystrybucjaBlockedError,
+    PgeDystrybucjaClient,
+    PgeDystrybucjaConnectionError,
+)
 from custom_components.pge_dystrybucja_outages.const import DEFAULT_OPTIONS, DOMAIN
 from custom_components.pge_dystrybucja_outages.geocoding import (
     GeocodedPlace,
@@ -28,6 +33,12 @@ def places(name: str) -> list[GeocodedPlace]:
 @pytest.fixture
 def mock_geocoder() -> Iterator[AsyncMock]:
     with patch.object(GugikGeocoder, "async_search", autospec=True) as mock:
+        yield mock
+
+
+@pytest.fixture(autouse=True)
+def mock_feed_check() -> Iterator[AsyncMock]:
+    with patch.object(PgeDystrybucjaClient, "async_check", autospec=True) as mock:
         yield mock
 
 
@@ -226,3 +237,34 @@ async def test_options(hass: HomeAssistant, config_entry: MockConfigEntry) -> No
         "outage_kinds": ["failure"],
         "lookahead_days": 30,
     }
+
+
+@pytest.mark.parametrize(
+    ("failure", "error"),
+    [
+        (PgeDystrybucjaConnectionError("timeout"), "cannot_connect"),
+        (PgeDystrybucjaBlockedError("HTTP 403"), "feed_blocked"),
+    ],
+)
+async def test_feed_must_answer(
+    hass: HomeAssistant,
+    mock_geocoder: AsyncMock,
+    mock_feed_check: AsyncMock,
+    failure: Exception,
+    error: str,
+) -> None:
+    mock_geocoder.return_value = places("village_house")
+    mock_feed_check.side_effect = failure
+    flow_id = await start(hass)
+
+    result = await hass.config_entries.flow.async_configure(
+        flow_id, {"address": "Any 1"}
+    )
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] == {"base": error}
+
+    mock_feed_check.side_effect = None
+    result = await hass.config_entries.flow.async_configure(
+        flow_id, {"address": "Any 1"}
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY

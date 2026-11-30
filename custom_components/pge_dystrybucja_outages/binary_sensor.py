@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from homeassistant.components.binary_sensor import (
+    BinarySensorDeviceClass,
     BinarySensorEntity,
     BinarySensorEntityDescription,
 )
@@ -29,6 +30,8 @@ class PgeBinarySensorEntityDescription(BinarySensorEntityDescription):
     """Describes a binary sensor for outages of one kind, or of any kind."""
 
     kind: OutageKind | None = None
+    # An outage is a problem: on means power is off.
+    device_class: BinarySensorDeviceClass | None = BinarySensorDeviceClass.PROBLEM
 
 
 BINARY_SENSORS: tuple[PgeBinarySensorEntityDescription, ...] = (
