@@ -92,7 +92,8 @@ kilobytes, but there is no published list of regions. The first update
 therefore downloads the national list and picks the region that most
 outages in the same locality, then commune, then county belong to. The
 region is stored and verified against the national list once a day. Until
-it is known, the national list is polled every 30 minutes and a repair
+it is known, the national list is polled every 30 minutes, then twice as
+long after each check that finds nothing, up to every 6 hours, and a repair
 issue explains that the address may be outside PGE Dystrybucja's area.
 
 ## Events

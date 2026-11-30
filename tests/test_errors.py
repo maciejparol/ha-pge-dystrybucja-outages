@@ -97,6 +97,14 @@ async def test_address_outside_pge(
     assert issue.translation_placeholders == {"location": "Danany, Momek 1"}
     assert danany.runtime_data.update_interval == UNKNOWN_REGION_UPDATE_INTERVAL
 
+    # Each check downloads the national list: back off, up to 6 hours.
+    for minutes in (60, 120, 240, 360, 360):
+        freezer.tick(danany.runtime_data.update_interval)
+        async_fire_time_changed(hass)
+        await hass.async_block_till_done()
+        assert danany.runtime_data.update_interval == timedelta(minutes=minutes)
+    assert mock_client.call_args.args[1:] == (None,)
+
     assert await hass.config_entries.async_remove(danany.entry_id)
     await hass.async_block_till_done()
     assert not ir.async_get(hass).async_get_issue(DOMAIN, issue_id)

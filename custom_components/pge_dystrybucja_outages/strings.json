@@ -337,7 +337,7 @@
     },
     "region_unknown": {
       "title": "No PGE Dystrybucja outages near {location}",
-      "description": "The PGE Dystrybucja distribution region of {location} is not known yet, because no outages have been published anywhere in its county. Until then the national outage list is checked every 30 minutes, and the region is picked up automatically.\n\nIf the address lies outside the area of PGE Dystrybucja (other operators serve, among others, Warsaw, Gdańsk, Wrocław and Kraków), nothing will ever be reported for it and it can be removed."
+      "description": "The PGE Dystrybucja distribution region of {location} is not known yet, because no outages have been published anywhere in its county. Until then the national outage list is checked, every 30 minutes at first and then less often, up to every 6 hours, and the region is picked up automatically.\n\nIf the address lies outside the area of PGE Dystrybucja (other operators serve, among others, Warsaw, Gdańsk, Wrocław and Kraków), nothing will ever be reported for it and it can be removed."
     }
   }
 }
