@@ -1,4 +1,6 @@
 {
   "name": "PGE Dystrybucja",
-  "homeassistant": "2026.10.0"
+  "homeassistant": "2026.10.0",
+  "zip_release": true,
+  "filename": "pge_dystrybucja.zip"
 }

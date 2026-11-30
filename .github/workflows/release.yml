@@ -1,0 +1,33 @@
+name: Release
+
+on:
+  release:
+    types: [published]
+
+permissions: {}
+
+jobs:
+  package:
+    name: Package the integration
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ github.event.release.tag_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Stamp the version from the tag
+        run: |
+          version="${TAG#v}"
+          jq --arg version "$version" '.version = $version' \
+            custom_components/pge_dystrybucja/manifest.json > manifest.json
+          mv manifest.json custom_components/pge_dystrybucja/manifest.json
+      - name: Zip the integration
+        working-directory: custom_components/pge_dystrybucja
+        run: zip -r "$GITHUB_WORKSPACE/pge_dystrybucja.zip" . -x '__pycache__/*' '*.pyc'
+      - name: Attach the zip to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$TAG" pge_dystrybucja.zip --repo "$GITHUB_REPOSITORY" --clobber

@@ -1,0 +1,54 @@
+# Tools that are Python packages run from the uv environment, so that
+# uv.lock is the single place their versions are pinned.
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-added-large-files
+        args: [--maxkb=1024]
+      - id: check-case-conflict
+      - id: check-json
+      - id: check-merge-conflict
+      - id: check-toml
+      - id: check-yaml
+      - id: detect-private-key
+      - id: end-of-file-fixer
+      - id: mixed-line-ending
+        args: [--fix=lf]
+      - id: trailing-whitespace
+
+  - repo: local
+    hooks:
+      - id: ruff-format
+        name: ruff format
+        entry: uv run --frozen ruff format
+        language: system
+        types_or: [python, pyi]
+      - id: ruff-check
+        name: ruff check
+        entry: uv run --frozen ruff check --fix --exit-non-zero-on-fix
+        language: system
+        types_or: [python, pyi]
+      - id: mypy
+        name: mypy
+        entry: uv run --frozen mypy
+        language: system
+        types_or: [python, pyi]
+        pass_filenames: false
+      - id: translations
+        name: translations are generated
+        entry: uv run --frozen python scripts/translations.py --check
+        language: system
+        files: ^(scripts/translations\.py|custom_components/pge_dystrybucja/(strings\.json|translations/.*))$
+        pass_filenames: false
+      - id: zizmor
+        name: zizmor
+        entry: uv run --frozen zizmor --min-severity=low
+        language: system
+        files: ^\.github/workflows/.*\.ya?ml$
+      - id: uv-lock
+        name: uv.lock is up to date
+        entry: uv lock --check
+        language: system
+        files: ^(pyproject\.toml|uv\.lock)$
+        pass_filenames: false

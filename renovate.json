@@ -1,0 +1,38 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    ":enablePreCommit",
+    ":maintainLockFilesWeekly",
+    "helpers:pinGitHubActionDigests"
+  ],
+  "timezone": "Europe/Warsaw",
+  "schedule": ["before 7am on monday"],
+  "labels": ["dependencies"],
+  "packageRules": [
+    {
+      "description": "The test harness pins Home Assistant; bump them together.",
+      "matchPackageNames": [
+        "homeassistant",
+        "pytest-homeassistant-custom-component"
+      ],
+      "groupName": "Home Assistant"
+    },
+    {
+      "description": "Group GitHub Actions into one weekly pull request.",
+      "matchManagers": ["github-actions"],
+      "groupName": "GitHub Actions"
+    },
+    {
+      "description": "Development tools: merge patch and minor updates once CI passes.",
+      "matchDepTypes": ["dev", "devDependencies", "dependency-groups"],
+      "matchUpdateTypes": ["minor", "patch", "pin", "digest"],
+      "automerge": true
+    },
+    {
+      "description": "pre-commit hooks: merge once CI passes.",
+      "matchManagers": ["pre-commit"],
+      "automerge": true
+    }
+  ]
+}
