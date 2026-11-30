@@ -10,6 +10,7 @@
 **Planned power outages and power failures announced by PGE Dystrybucja, for your address.**
 
 [![CI](https://github.com/maciejparol/ha-pge-dystrybucja-outages/actions/workflows/ci.yml/badge.svg)](https://github.com/maciejparol/ha-pge-dystrybucja-outages/actions/workflows/ci.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/maciejparol/ha-pge-dystrybucja-outages/badge)](https://scorecard.dev/viewer/?uri=github.com/maciejparol/ha-pge-dystrybucja-outages)
 [![HACS](https://img.shields.io/badge/HACS-custom-41BDF5.svg)](https://hacs.xyz/docs/faq/custom_repositories/)
 [![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.10%2B-18BCF2.svg)](https://www.home-assistant.io/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
