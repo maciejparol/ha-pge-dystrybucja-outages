@@ -43,7 +43,7 @@ class GeocodedPlace:
 
     @property
     def name(self) -> str:
-        """Return the address itself, e.g. ``"Łódź, Piotrkowska 100"``."""
+        """Return the address itself, e.g. ``"Łódź, Piotrkowska 104"``."""
         name = ", ".join(filter(None, (self.city, self.street)))
         return f"{name} {self.house_number}" if self.house_number else name
 
@@ -106,7 +106,7 @@ class GugikGeocoder:
         self._timeout = timeout
 
     async def async_search(self, query: str) -> list[GeocodedPlace]:
-        """Find places matching free text such as ``"Łódź, Piotrkowska 100"``."""
+        """Find places matching free text such as ``"Łódź, Piotrkowska 104"``."""
         params = {"request": "GetAddress", "address": query.strip(), "srid": "4326"}
         try:
             async with (

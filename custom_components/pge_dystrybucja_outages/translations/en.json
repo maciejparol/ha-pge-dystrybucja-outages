@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Address to watch",
-        "description": "Enter a Polish address, e.g. `Łódź, Piotrkowska 100`, or a village and house number where there are no streets. It is looked up once in the public geocoder of GUGiK to find its TERYT codes; afterwards only the PGE Dystrybucja outage list is queried.",
+        "description": "Enter a Polish address, e.g. `Łódź, Piotrkowska 104`, or a village and house number where there are no streets. It is looked up once in the public geocoder of GUGiK to find its TERYT codes; afterwards only the PGE Dystrybucja outage list is queried.",
         "data": {
           "address": "Address"
         },
@@ -13,7 +13,7 @@
       },
       "reconfigure": {
         "title": "Change the address",
-        "description": "Enter a Polish address, e.g. `Łódź, Piotrkowska 100`, or a village and house number where there are no streets. It is looked up once in the public geocoder of GUGiK to find its TERYT codes; afterwards only the PGE Dystrybucja outage list is queried.",
+        "description": "Enter a Polish address, e.g. `Łódź, Piotrkowska 104`, or a village and house number where there are no streets. It is looked up once in the public geocoder of GUGiK to find its TERYT codes; afterwards only the PGE Dystrybucja outage list is queried.",
         "data": {
           "address": "Address"
         },

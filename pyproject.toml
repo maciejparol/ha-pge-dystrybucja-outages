@@ -13,6 +13,8 @@ dev = [
     "pre-commit==4.7.0",
     "pytest-homeassistant-custom-component==0.13.375",
 ]
+# Linux x86-64 only: run with `mise run fuzz`, which uses a container.
+fuzz = ["atheris==3.1.0"]
 
 [tool.uv]
 package = false
@@ -103,3 +105,7 @@ branch = true
 show_missing = true
 skip_covered = true
 exclude_also = ["if TYPE_CHECKING:"]
+
+[[tool.mypy.overrides]]
+module = "atheris"
+ignore_missing_imports = true

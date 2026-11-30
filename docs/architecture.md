@@ -138,7 +138,15 @@ and regenerates when the entity or device registry changes.
 - `test_house_numbers.py` checks every list of a full national snapshot:
   no number written by PGE may be lost.
 - The card is tested with vitest in happy-dom; formatting tests pin the time
-  zone to Europe/Warsaw.
+  zone to Europe/Warsaw. Property-based tests (fast-check) check the status
+  and formatting invariants on generated outages and dates.
+- `tests/fuzz/` fuzzes, with Atheris, the two places that read PGE's text:
+  the house number parser, seeded with every list of the national snapshot,
+  and the feed reader, with real entries mutated into any shape. Any
+  exception other than a rejected entry, or a recognized number that does
+  not match, is a failure. CI fuzzes for a minute on every change and a
+  quarter of an hour weekly; `mise run fuzz` runs it locally in an x86-64
+  container, the only platform Atheris is published for.
 
 ## Decisions
 

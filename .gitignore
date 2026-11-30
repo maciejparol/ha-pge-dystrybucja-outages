@@ -17,5 +17,8 @@ pge-log/
 frontend/node_modules/
 frontend/coverage/
 
+# Fuzzing
+.fuzz/
+
 # Local Home Assistant used to try the integration
 .devhome/

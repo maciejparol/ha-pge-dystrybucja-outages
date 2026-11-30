@@ -35,6 +35,7 @@ an update flows, how matching and regions work, and why.
 | `mise run lint` | All pre-commit hooks on the whole repository. |
 | `mise run test` | Python and card tests. `test:python` and `test:frontend` run one. |
 | `mise run test:docker` | Both test suites in containers, nothing installed locally. |
+| `mise run fuzz` | Fuzz the house number parser and the feed reader for a minute each (`FUZZ_SECONDS`). Crashes land in `.fuzz/`. |
 | `mise run dev` | Home Assistant with the integration at http://localhost:8123. |
 | `mise run dev:restart` | Load changed Python code or a new card build. |
 | `mise run build` / `watch` | Bundle the card once, or on every change. |
@@ -47,7 +48,10 @@ an update flows, how matching and regions work, and why.
 `mise run dev` starts Home Assistant in Docker with `custom_components/`
 and the blueprint mounted, and its configuration in `.devhome/` (ignored by
 git). After onboarding, add the integration with a real address: it talks
-to the live PGE and GUGiK services. Set `HA_PORT` for another port.
+to the live PGE and GUGiK services. Use public offices, such as
+`Łódź, Piotrkowska 104` (the city hall) or `Lublin, Spokojna 4` (the
+voivodeship office), rather than your own address, which would otherwise
+end up in logs, issues and screenshots. Set `HA_PORT` for another port.
 
 For card work, run `mise run watch` next to it and `mise run dev:restart`
 after a change: the card's URL carries a hash of its content, so browsers
