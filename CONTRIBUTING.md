@@ -97,6 +97,8 @@ labels are defined in [`.github/labels.yml`](.github/labels.yml).
 
 CI runs the pre-commit hooks (ruff, mypy, eslint, prettier, tsc, zizmor and
 more), both test suites, hassfest and the HACS validation.
+Every CI job starts with StepSecurity's Harden-Runner, which records the
+network connections the job makes (audit mode), to spot an unexpected one.
 
 ## Releasing
 
