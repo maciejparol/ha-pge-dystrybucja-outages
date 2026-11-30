@@ -149,12 +149,63 @@ def test_name_fallback_respects_commune() -> None:
     assert classify(outage(here), location) is Proximity.ADDRESS
 
 
-def test_street_wide_location_without_house_number() -> None:
-    location = Location("Mysow", MYSOW, None, "Woewo", WOEWO)
-    partial = address("Mysow", MYSOW, "ul. Woewo", WOEWO, "20")
-    whole = address("Mysow", MYSOW, "ul. Woewo", WOEWO, None)
-    assert classify(outage(partial), location) is Proximity.SAME_STREET
-    assert classify(outage(whole), location) is Proximity.STREET
+STREET_WATCH = Location("Mysow", MYSOW, None, "Woewo", WOEWO)
+VILLAGE_WATCH = Location("Pino Guowo", PINO_GUOWO, STEMIN)
+
+
+@pytest.mark.parametrize(
+    ("entry", "location", "expected"),
+    [
+        # Some houses of the watched street or village: the place itself.
+        (
+            address("Mysow", MYSOW, "ul. Woewo", WOEWO, "20"),
+            STREET_WATCH,
+            Proximity.ADDRESS,
+        ),
+        (
+            address("Mysow", MYSOW, "ul. Woewo", WOEWO, "(stacja Kreso)"),
+            STREET_WATCH,
+            Proximity.ADDRESS,
+        ),
+        (address(numbers="1, 2, 5, 6, 7a"), VILLAGE_WATCH, Proximity.ADDRESS),
+        (address(numbers="(stacja Kreso)"), VILLAGE_WATCH, Proximity.ADDRESS),
+        (
+            address(street="ul. Kreso", street_id="51370", numbers="3"),
+            VILLAGE_WATCH,
+            Proximity.ADDRESS,
+        ),
+        # All of it, or all of a street in it.
+        (
+            address("Mysow", MYSOW, "ul. Woewo", WOEWO, None),
+            STREET_WATCH,
+            Proximity.STREET,
+        ),
+        (address(numbers=None), VILLAGE_WATCH, Proximity.LOCALITY),
+        (
+            address(street="ul. Kreso", street_id="51370"),
+            VILLAGE_WATCH,
+            Proximity.STREET,
+        ),
+        (address("Mysow", MYSOW, numbers=None), STREET_WATCH, Proximity.LOCALITY),
+        # Numbers without a street may be on another one.
+        (address("Mysow", MYSOW, numbers="20"), STREET_WATCH, Proximity.UNCERTAIN),
+        # Another street of the watched street's town.
+        (
+            address("Mysow", MYSOW, "ul. Kreso", "51370", "20"),
+            STREET_WATCH,
+            Proximity.SAME_LOCALITY,
+        ),
+    ],
+)
+def test_whole_street_or_locality_watched(
+    entry: dict[str, Any], location: Location, expected: Proximity
+) -> None:
+    """Without a house number, any house of the street or locality counts.
+
+    A whole village watched was told nothing of a failure that listed most of
+    its houses: they counted as elsewhere in the locality.
+    """
+    assert classify(outage(entry), location) is expected
 
 
 def test_most_specific_address_wins() -> None:

@@ -143,12 +143,32 @@ _ON_STREET = {
 }
 
 
+def _classify_watched_area(address: OutageAddress, location: Location) -> Proximity:
+    """Relate an address in the locality to a whole street or locality watched.
+
+    Without a house number the watched place is the whole street or locality,
+    so an outage of any house in it affects the place itself, as ``address``.
+    An outage of all of it keeps ``street`` or ``locality``, which say so.
+    """
+    whole = address.house_numbers.match(None) is NumberMatch.ALL
+    if address.street is None:
+        if whole:
+            return Proximity.LOCALITY
+        # Houses named without a street are in the watched locality for
+        # sure, but on the watched street only perhaps.
+        return Proximity.ADDRESS if location.street is None else Proximity.UNCERTAIN
+    if location.street is None or _same_street(address, location):
+        return Proximity.STREET if whole else Proximity.ADDRESS
+    return Proximity.SAME_LOCALITY
+
+
 def classify_address(address: OutageAddress, location: Location) -> Proximity | None:
     """Relate one affected address of an outage to a location."""
     if not _same_locality(address, location):
-        if location.commune_id and address.commune_id == location.commune_id:
-            return Proximity.SAME_COMMUNE
-        return None
+        same_commune = location.commune_id and address.commune_id == location.commune_id
+        return Proximity.SAME_COMMUNE if same_commune else None
+    if location.house_number is None:
+        return _classify_watched_area(address, location)
 
     numbers = address.house_numbers.match(location.house_number)
     if address.street is None:
