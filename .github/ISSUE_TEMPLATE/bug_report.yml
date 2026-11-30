@@ -1,12 +1,13 @@
 name: Bug report
 description: Something does not work as expected.
-labels: [bug]
+labels: [bug, needs triage]
 body:
   - type: markdown
     attributes:
       value: |
         Thanks for taking the time to report a problem. Please check the
-        [existing issues](../issues) first.
+        [existing issues](../issues) first. For an outage that was missed or
+        reported for the wrong address, use **Missed or wrong outage**.
   - type: textarea
     id: problem
     attributes:
@@ -14,13 +15,6 @@ body:
       description: What did you expect, and what happened instead?
     validations:
       required: true
-  - type: input
-    id: outage
-    attributes:
-      label: Outage on the PGE Dystrybucja website
-      description: >-
-        If an outage was missed or wrongly reported, paste how PGE lists the
-        affected addresses (locality, street, house numbers).
   - type: input
     id: version
     attributes:

@@ -1,0 +1,30 @@
+autolabeler:
+  - labels: ["area: integration"]
+    files:
+      - "custom_components/**/*.py"
+      - "custom_components/**/manifest.json"
+      - "custom_components/**/icons.json"
+      - "custom_components/**/quality_scale.yaml"
+      - "custom_components/**/brand/**"
+  - labels: ["area: card"]
+    files:
+      - "frontend/**"
+      - "custom_components/pge_dystrybucja_outages/www/**"
+  - labels: ["area: blueprint"]
+    files: ["blueprints/**"]
+  - labels: ["area: translations"]
+    files:
+      - "scripts/translations.py"
+      - "custom_components/pge_dystrybucja_outages/strings.json"
+      - "custom_components/pge_dystrybucja_outages/translations/**"
+      - "frontend/src/localize.ts"
+  - labels: [breaking-change]
+    branch: ['/^breaking\//']
+  - labels: [enhancement]
+    branch: ['/^feat(ure)?\//']
+  - labels: [bug]
+    branch: ['/^fix\//']
+  - labels: [documentation]
+    branch: ['/^docs?\//']
+  - labels: [maintenance]
+    branch: ['/^(chore|ci|build|refactor|test)\//']
