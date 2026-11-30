@@ -18,12 +18,13 @@ from pytest_homeassistant_custom_component.test_util.aiohttp import (
     AiohttpClientMocker,
 )
 
-from custom_components.pge_dystrybucja_outages.api import (
+from custom_components.poland_power_outages.const import DEFAULT_OPTIONS, DOMAIN
+from custom_components.poland_power_outages.models import Outage
+from custom_components.poland_power_outages.operators.pge.api import (
     OutageFeed,
     PgeDystrybucjaClient,
 )
-from custom_components.pge_dystrybucja_outages.const import DEFAULT_OPTIONS, DOMAIN
-from custom_components.pge_dystrybucja_outages.models import Outage
+from custom_components.poland_power_outages.operators.pge.feed import parse_outage
 
 FIXTURES = Path(__file__).parent / "fixtures"
 
@@ -40,20 +41,20 @@ def load_fixture(name: str) -> Any:  # noqa: ANN401
 @pytest.fixture(scope="session")
 def full_feed() -> list[dict[str, Any]]:
     """Return a complete download of the feed (2026-11-30, 895 entries)."""
-    data: list[dict[str, Any]] = load_fixture("power_outage_2026-11-30.json.gz")
+    data: list[dict[str, Any]] = load_fixture("pge/power_outage_2026-11-30.json.gz")
     return data
 
 
 @pytest.fixture(scope="session")
 def full_feed_outages(full_feed: list[dict[str, Any]]) -> list[Outage]:
     """Return the complete feed parsed into outages."""
-    return [Outage.from_api(entry) for entry in full_feed]
+    return [parse_outage(entry) for entry in full_feed]
 
 
 @pytest.fixture
 def region_feed() -> list[dict[str, Any]]:
     """Return the feed of one region (Trynina Steno, id 21)."""
-    data: list[dict[str, Any]] = load_fixture("power_outage_region_21.json")
+    data: list[dict[str, Any]] = load_fixture("pge/power_outage_region_21.json")
     return data
 
 

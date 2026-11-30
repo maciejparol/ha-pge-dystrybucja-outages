@@ -12,14 +12,14 @@ from pytest_homeassistant_custom_component.common import (
     async_fire_time_changed,
 )
 
-from custom_components.pge_dystrybucja_outages.api import (
-    PgeDystrybucjaBlockedError,
-    PgeDystrybucjaConnectionError,
-)
-from custom_components.pge_dystrybucja_outages.const import (
+from custom_components.poland_power_outages.const import (
     DEFAULT_OPTIONS,
     DOMAIN,
     UNKNOWN_REGION_UPDATE_INTERVAL,
+)
+from custom_components.poland_power_outages.operators.pge.api import (
+    PgeDystrybucjaBlockedError,
+    PgeDystrybucjaConnectionError,
 )
 
 from .conftest import DURING_FAILURE, get_state, setup_entry

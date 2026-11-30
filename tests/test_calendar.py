@@ -7,7 +7,7 @@ from homeassistant.core import HomeAssistant
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.pge_dystrybucja_outages.const import DEFAULT_OPTIONS, DOMAIN
+from custom_components.poland_power_outages.const import DEFAULT_OPTIONS, DOMAIN
 
 from .conftest import DURING_FAILURE, get_state, setup_entry
 

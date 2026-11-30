@@ -1,7 +1,7 @@
 [project]
-name = "ha-pge-dystrybucja-outages"
+name = "ha-poland-power-outages"
 version = "0.1.0"
-description = "Home Assistant integration for PGE Dystrybucja planned outages and power failures"
+description = "Home Assistant integration for planned power outages and failures announced by Polish distribution system operators"
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.14.2"
@@ -45,6 +45,7 @@ ignore = [
     "TC001",   # annotations are lazy since Python 3.14 (PEP 649)
     "TC002",
     "TC003",
+    "TID252",  # operators/ import the integration's shared modules relatively
 ]
 
 [tool.ruff.lint.per-file-ignores]
@@ -67,7 +68,7 @@ ignore = [
 
 [tool.ruff.lint.isort]
 force-sort-within-sections = true
-known-first-party = ["custom_components.pge_dystrybucja_outages"]
+known-first-party = ["custom_components.poland_power_outages"]
 combine-as-imports = true
 
 [tool.ruff.lint.pydocstyle]
@@ -98,7 +99,7 @@ addopts = "--strict-markers --strict-config"
 filterwarnings = ["error::pytest.PytestUnraisableExceptionWarning"]
 
 [tool.coverage.run]
-source = ["custom_components.pge_dystrybucja_outages"]
+source = ["custom_components.poland_power_outages"]
 branch = true
 
 [tool.coverage.report]

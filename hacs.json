@@ -1,6 +1,6 @@
 {
-  "name": "PGE Dystrybucja Outages",
+  "name": "Power Outages Poland",
   "homeassistant": "2026.10.0",
   "zip_release": true,
-  "filename": "pge_dystrybucja_outages.zip"
+  "filename": "poland_power_outages.zip"
 }

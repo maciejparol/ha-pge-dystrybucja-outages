@@ -67,7 +67,7 @@ export interface LovelaceConfig {
   views: LovelaceViewConfig[];
 }
 
-export const DOMAIN = "pge_dystrybucja_outages";
+export const DOMAIN = "poland_power_outages";
 
 /** Return the watched locations as device id → name, in a stable order. */
 export const locations = (hass: HomeAssistant): Map<string, string> => {

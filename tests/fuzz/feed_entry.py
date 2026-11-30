@@ -14,12 +14,12 @@ import atheris
 
 from . import feed_snapshot
 
-with atheris.instrument_imports(include=["custom_components.pge_dystrybucja_outages"]):
-    from custom_components.pge_dystrybucja_outages.api import parse_entry
-    from custom_components.pge_dystrybucja_outages.models import (
+with atheris.instrument_imports(include=["custom_components.poland_power_outages"]):
+    from custom_components.poland_power_outages.models import (
         InvalidOutageError,
         Outage,
     )
+    from custom_components.poland_power_outages.operators.pge.feed import parse_entry
 
 ENTRIES = feed_snapshot()
 MUTATIONS = 4

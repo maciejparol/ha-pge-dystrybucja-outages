@@ -2,7 +2,7 @@
 # containers. Usually driven through mise (see mise.toml):
 #   mise run dev          Home Assistant at http://localhost:8123
 #   mise run test:docker  both test suites, nothing installed locally
-name: pge-dystrybucja-outages
+name: poland-power-outages
 
 services:
   homeassistant:
@@ -14,7 +14,7 @@ services:
     volumes:
       - ./.devhome:/config
       - ./custom_components:/config/custom_components:ro
-      - ./blueprints/automation/pge_dystrybucja_outages:/config/blueprints/automation/pge_dystrybucja_outages:ro
+      - ./blueprints/automation/poland_power_outages:/config/blueprints/automation/poland_power_outages:ro
 
   tests-python:
     profiles: [test]

@@ -5,7 +5,7 @@ from typing import Any
 
 import pytest
 
-from custom_components.pge_dystrybucja_outages.house_numbers import (
+from custom_components.poland_power_outages.house_numbers import (
     HouseNumberRange,
     HouseNumbers,
     NumberMatch,

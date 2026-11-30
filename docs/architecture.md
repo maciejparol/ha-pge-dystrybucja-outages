@@ -1,7 +1,7 @@
 # Architecture
 
-How the integration turns PGE Dystrybucja's outage list into entities, events
-and a dashboard, and why it is built the way it is. Read this before a larger
+How the integration turns the outage lists of Polish distribution system
+operators into entities, events and a dashboard, and why it is built the way it is. Read this before a larger
 change; [CONTRIBUTING.md](../CONTRIBUTING.md) covers the setup and the checks.
 
 ## At a glance
@@ -31,14 +31,20 @@ flowchart LR
 One config entry watches one address. Everything that knows nothing about
 Home Assistant lives in its own module and is tested on its own.
 
+Each operator has a package in `operators/`, which reads what it publishes
+into the shared model. Only PGE Dystrybucja is wired into the coordinator so
+far; the diagram and the sections below describe it. TAURON Dystrybucja's
+client is ready and waits for the coordinator to learn more than one
+operator.
+
 | Module | Home Assistant? | Responsibility |
 | --- | --- | --- |
-| `models.py` | no | The feed's entries as typed objects: `Outage`, `OutageAddress`, `TimeWindow`, times in Europe/Warsaw. |
+| `models.py` | no | The shared model every operator is read into: `Outage`, `OutageAddress`, `TimeWindow`, times in Europe/Warsaw. |
 | `house_numbers.py` | no | Parses PGE's free-text house number lists into numbers, ranges and sides of a street. |
 | `matching.py` | no | Relates an outage to a `Location` on the `Proximity` scale; `Scope` decides what is reported. |
-| `regions.py` | no | Learns the distribution region of a location from outages published around it. |
-| `api.py` | aiohttp | The feed client, its errors, and a two-byte reachability check. |
 | `geocoding.py` | aiohttp | The GUGiK client: free text to localities, streets and TERYT codes. |
+| `operators/pge/` | aiohttp | PGE Dystrybucja: the feed client with its errors and a two-byte reachability check (`api`), reading entries into the shared model (`feed`), learning the region of a location (`regions`), and the districts of Łódź (`districts`). |
+| `operators/tauron/` | aiohttp | TAURON Dystrybucja: its register looked up by TERYT code, and outages by address or commune (`api`, `models`). Not wired in yet. |
 | `coordinator.py` | yes | Fetching, filtering by the options, region learning, event detection, persistence. |
 | `entity.py` and the platforms | yes | Entities, and their refresh at outage window boundaries. |
 | `config_flow.py` | yes | Address lookup, choice among ambiguous places, reconfiguration, options. |
@@ -72,7 +78,7 @@ matches only together with its locality.
 
 The feed lists Łódź by its five districts, each with a SIMC and a commune
 code of its own, while the geocoder only knows the whole city.
-`districts.py` holds the five: a location in Łódź matches any of them, and
+`operators/pge/districts.py` holds the five: a location in Łódź matches any of them, and
 the config flow accepts a district by name.
 
 The outline polygons in the feed are not used: in a sample, most affected
@@ -117,7 +123,7 @@ fingerprints are stored, so a restart does not repeat news. An outage that
 disappears before the end of its last window is *cleared*; one that ends on
 time disappears silently.
 
-Every event is repeated on the event bus as `pge_dystrybucja_outages_event`
+Every event is repeated on the event bus as `poland_power_outages_event`
 with the device, entry and name of the address, so one automation (the
 blueprint, for one) serves all addresses.
 
@@ -142,7 +148,7 @@ carries a hash of its content and registers it as an extra module, so it
 loads on every dashboard without a resource, is cached for a month, and is
 replaced right after an update.
 
-The card subscribes to `pge_dystrybucja_outages/subscribe_outages` for its
+The card subscribes to `poland_power_outages/subscribe_outages` for its
 device and receives the outages after every update. When the config entry
 reloads, the subscription ends with `{"reload": true}` and the card
 subscribes again. Status, countdowns and formatting are computed in the
@@ -193,3 +199,4 @@ and regenerates when the entity or device registry changes.
 | An event type | `coordinator.py` (`OutageEventType`, `detect_events`), translations, the blueprint |
 | The card | `frontend/src/`, then `mise run build` |
 | An option | `const.py`, `config_flow.py`, `coordinator.py` (`Preferences`), translations, README |
+| An operator's service | its package in `operators/`, `tests/fixtures/<operator>/`, `tests/test_<operator>_*.py` |

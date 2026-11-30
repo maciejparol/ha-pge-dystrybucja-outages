@@ -14,7 +14,7 @@ describe("dashboard strategy", () => {
     // Sorted by name: "Klikin" (renamed by the user) before "Pino Guowo 33".
     expect(sections[0]?.cards).toEqual([
       {
-        type: "custom:pge-dystrybucja-outages-card",
+        type: "custom:poland-power-outages-card",
         device_id: "dev2",
         grid_options: { columns: "full" },
       },

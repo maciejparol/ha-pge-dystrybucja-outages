@@ -9,7 +9,7 @@ from typing import Any
 import pytest
 
 ROOT = Path(__file__).parents[1]
-TRANSLATIONS = ROOT / "custom_components" / "pge_dystrybucja_outages" / "translations"
+TRANSLATIONS = ROOT / "custom_components" / "poland_power_outages" / "translations"
 
 
 def flatten(tree: dict[str, Any], prefix: str = "") -> dict[str, str]:

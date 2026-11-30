@@ -12,8 +12,9 @@ from pytest_homeassistant_custom_component.common import (
     async_fire_time_changed,
 )
 
-from custom_components.pge_dystrybucja_outages.const import DOMAIN, EVENT_OUTAGE
-from custom_components.pge_dystrybucja_outages.models import Outage
+from custom_components.poland_power_outages.const import DOMAIN, EVENT_OUTAGE
+from custom_components.poland_power_outages.models import Outage
+from custom_components.poland_power_outages.operators.pge.feed import parse_outage
 
 from .conftest import get_state
 
@@ -21,7 +22,7 @@ EVENT = "event.pino_guowo_33_outage_updates"
 
 
 def planned(outage_id: int = 900001, **changes: Any) -> Outage:  # noqa: ANN401
-    return Outage.from_api(
+    return parse_outage(
         {
             "id": outage_id,
             "type": 2,

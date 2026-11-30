@@ -1,21 +1,23 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="custom_components/pge_dystrybucja_outages/brand/dark_logo@2x.png">
-  <img alt="PGE Dystrybucja Outages" src="custom_components/pge_dystrybucja_outages/brand/logo@2x.png" height="88">
+  <source media="(prefers-color-scheme: dark)" srcset="custom_components/poland_power_outages/brand/dark_logo@2x.png">
+  <img alt="Power Outages Poland" src="custom_components/poland_power_outages/brand/logo@2x.png" height="88">
 </picture>
 
-# PGE Dystrybucja Outages for Home Assistant
+# Power Outages Poland for Home Assistant
 
-**Planned power outages and power failures announced by PGE Dystrybucja, for your address.**
+**Planned power outages and power failures announced by Polish distribution
+system operators, for your address.** Supported so far: PGE Dystrybucja;
+TAURON Dystrybucja is on its way, the [other operators](#operators) are next.
 
-[![CI](https://github.com/maciejparol/ha-pge-dystrybucja-outages/actions/workflows/ci.yml/badge.svg)](https://github.com/maciejparol/ha-pge-dystrybucja-outages/actions/workflows/ci.yml)
-[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/maciejparol/ha-pge-dystrybucja-outages/badge)](https://scorecard.dev/viewer/?uri=github.com/maciejparol/ha-pge-dystrybucja-outages)
+[![CI](https://github.com/maciejparol/ha-poland-power-outages/actions/workflows/ci.yml/badge.svg)](https://github.com/maciejparol/ha-poland-power-outages/actions/workflows/ci.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/maciejparol/ha-poland-power-outages/badge)](https://scorecard.dev/viewer/?uri=github.com/maciejparol/ha-poland-power-outages)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17336/badge)](https://www.bestpractices.dev/projects/17336)
 [![HACS](https://img.shields.io/badge/HACS-custom-41BDF5.svg)](https://hacs.xyz/docs/faq/custom_repositories/)
 [![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.10%2B-18BCF2.svg)](https://www.home-assistant.io/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Quality scale: Platinum, self-assessed](https://img.shields.io/badge/quality%20scale-platinum%20(self--assessed)-6E4A9E.svg)](custom_components/pge_dystrybucja_outages/quality_scale.yaml)
+[![Quality scale: Platinum, self-assessed](https://img.shields.io/badge/quality%20scale-platinum%20(self--assessed)-6E4A9E.svg)](custom_components/poland_power_outages/quality_scale.yaml)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/dashboard-dark.png">
@@ -25,7 +27,8 @@
 </div>
 
 > 🇵🇱 **Po polsku:** integracja pokazuje planowane wyłączenia prądu i bieżące
-> awarie ogłaszane przez PGE Dystrybucja dla wybranego adresu, z kartą na
+> awarie ogłaszane przez operatorów sieci dystrybucyjnych (na razie PGE
+> Dystrybucja, wkrótce TAURON Dystrybucja) dla wybranego adresu, z kartą na
 > dashboard, kalendarzem i powiadomieniami na telefon. Interfejs jest po
 > polsku. [Skrócona instrukcja po polsku ↓](#po-polsku)
 
@@ -33,6 +36,7 @@
 
 - [Features](#features)
 - [Use cases](#use-cases)
+- [Operators](#operators)
 - [How it works](#how-it-works)
 - [Installation](#installation)
 - [Configuration](#configuration)
@@ -86,7 +90,27 @@
   administrator or a village administrator.
 - **A wall tablet** with the ready-made dashboard.
 
+## Operators
+
+Electricity in Poland is delivered by five large distribution system
+operators, each in its own area, and each publishes its outages in its own
+way. The integration reads them one by one:
+
+| Operator | Area | Status |
+| --- | --- | --- |
+| PGE Dystrybucja | eastern and central Poland, part of Warsaw | supported |
+| TAURON Dystrybucja | southern Poland | in progress |
+| Energa Operator | northern Poland | planned |
+| Enea Operator | western Poland | planned |
+| Stoen Operator | Warsaw | planned, if its outage service allows it |
+
+Your electricity bill names your operator. The small local operators of
+industrial estates and railways publish no outage lists and are not
+covered.
+
 ## How it works
+
+For PGE Dystrybucja, the operator supported so far:
 
 PGE Dystrybucja publishes its outages, planned and unplanned, as a public
 list behind [its outage pages](https://pgedystrybucja.pl/wylaczenia/planowane-wylaczenia).
@@ -115,25 +139,25 @@ better than a missed outage.
 
 ### HACS
 
-[![Open your Home Assistant instance and open this repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=maciejparol&repository=ha-pge-dystrybucja-outages&category=integration)
+[![Open your Home Assistant instance and open this repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=maciejparol&repository=ha-poland-power-outages&category=integration)
 
 1. Open HACS, then **⋮ → Custom repositories**, add
-   `https://github.com/maciejparol/ha-pge-dystrybucja-outages` as an **Integration**.
-2. Find **PGE Dystrybucja Outages** and download it.
+   `https://github.com/maciejparol/ha-poland-power-outages` as an **Integration**.
+2. Find **Power Outages Poland** and download it.
 3. Restart Home Assistant.
 
 ### Manually
 
-Copy `custom_components/pge_dystrybucja_outages` from the
-[latest release](https://github.com/maciejparol/ha-pge-dystrybucja-outages/releases/latest)
+Copy `custom_components/poland_power_outages` from the
+[latest release](https://github.com/maciejparol/ha-poland-power-outages/releases/latest)
 into the `custom_components` folder of your configuration and restart
 Home Assistant.
 
 ## Configuration
 
-[![Open your Home Assistant instance and start setting up PGE Dystrybucja Outages.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=pge_dystrybucja_outages)
+[![Open your Home Assistant instance and start setting up Power Outages Poland.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=poland_power_outages)
 
-**Settings → Devices & services → Add integration → PGE Dystrybucja Outages**, then
+**Settings → Devices & services → Add integration → Power Outages Poland**, then
 enter the address:
 
 | You enter | It watches |
@@ -211,7 +235,7 @@ for outages that were already known when the address was added, and nothing
 twice after a restart. An outage announced within the reminder time gets no
 separate reminder.
 
-Every event is also fired on the event bus as `pge_dystrybucja_outages_event`,
+Every event is also fired on the event bus as `poland_power_outages_event`,
 with `event_type`, `device_id`, `entry_id` and `location` (the address's
 name) added to its attributes. One automation that listens to it serves every
 watched address, including addresses added later:
@@ -219,7 +243,7 @@ watched address, including addresses added later:
 ```yaml
 triggers:
   - trigger: event
-    event_type: pge_dystrybucja_outages_event
+    event_type: poland_power_outages_event
     event_data:
       event_type: failure_reported
 actions:
@@ -270,7 +294,7 @@ actions:
 
 ## Notifications blueprint
 
-[![Open your Home Assistant instance and show the blueprint import dialog.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fmaciejparol%2Fha-pge-dystrybucja-outages%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fpge_dystrybucja_outages%2Foutage_notifications.yaml)
+[![Open your Home Assistant instance and show the blueprint import dialog.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fmaciejparol%2Fha-poland-power-outages%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fpoland_power_outages%2Foutage_notifications.yaml)
 
 Notifies a phone with the Home Assistant app about every kind of news and
 before planned outages, for every watched address, including addresses
@@ -300,17 +324,17 @@ outage* and *Reminder* inputs are gone.
 
 ### Ready-made dashboard
 
-**Settings → Dashboards → Add dashboard → PGE Dystrybucja Outages** (under
+**Settings → Dashboards → Add dashboard → Power Outages Poland** (under
 *Custom*). It shows every watched address and a shared calendar, and updates
 itself when addresses are added or renamed.
 
 ### Card
 
 The card comes with the integration: there is no resource to add. Pick
-**PGE Dystrybucja Outages** in the card picker, or:
+**Power Outages Poland** in the card picker, or:
 
 ```yaml
-type: custom:pge-dystrybucja-outages-card
+type: custom:poland-power-outages-card
 device_id: 0123456789abcdef0123456789abcdef  # the address, picked in the editor
 ```
 
@@ -346,8 +370,9 @@ the classification as a label; automations get it as `proximity`.
 
 ## Known limitations
 
-- **PGE Dystrybucja's area only.** It covers most of eastern and central
-  Poland; other operators (Enea, Energa, Tauron, Stoen) are not covered.
+- **PGE Dystrybucja's area only, for now.** It covers most of eastern and
+  central Poland; the other operators are on their way, see
+  [Operators](#operators).
 - **An unofficial source.** The outage list is not a documented API. It can
   change or start rejecting requests; a repair issue then says so.
 - **Failures arrive late.** PGE lists a failure once it has been reported,
@@ -368,9 +393,9 @@ the classification as a label; automations get it as `proximity`.
 <details>
 <summary><b>PGE lists an outage for my address, but Home Assistant does not.</b></summary>
 
-Download the diagnostics (**Settings → Devices & services → PGE
-Dystrybucja Outages → ⋮ → Download diagnostics**; the address is redacted) and
-[open an issue](https://github.com/maciejparol/ha-pge-dystrybucja-outages/issues/new/choose)
+Download the diagnostics (**Settings → Devices & services → Power
+Outages Poland → ⋮ → Download diagnostics**; the address is redacted) and
+[open an issue](https://github.com/maciejparol/ha-poland-power-outages/issues/new/choose)
 with it and PGE's exact wording of the affected houses. House number lists
 are free text, and every new phrasing found in the wild becomes a test case.
 
@@ -418,12 +443,12 @@ each user's language.
 
 ## Removal
 
-1. **Settings → Devices & services → PGE Dystrybucja Outages**, then for each
+1. **Settings → Devices & services → Power Outages Poland**, then for each
    address **⋮ → Delete**. Its entities, its device and what it remembered
    about seen outages are removed.
 2. Remove dashboards built from the card or the ready-made dashboard, and
    automations created from the blueprint; they do not go away on their own.
-3. **HACS → PGE Dystrybucja Outages → ⋮ → Remove**, then restart Home
+3. **HACS → Power Outages Poland → ⋮ → Remove**, then restart Home
    Assistant.
 
 ## Privacy
@@ -436,19 +461,19 @@ each user's language.
 ## Po polsku
 
 **Instalacja:** HACS → ⋮ → *Custom repositories* → dodaj
-`https://github.com/maciejparol/ha-pge-dystrybucja-outages` jako *Integration*,
-pobierz *PGE Dystrybucja Outages* i zrestartuj Home Assistant.
+`https://github.com/maciejparol/ha-poland-power-outages` jako *Integration*,
+pobierz *Power Outages Poland* i zrestartuj Home Assistant.
 
 **Konfiguracja:** *Ustawienia → Urządzenia oraz usługi → Dodaj integrację →
-PGE Dystrybucja Outages* i wpisz adres, np. `Łódź, Piotrkowska 104`, wieś z numerem
+Power Outages Poland* i wpisz adres, np. `Łódź, Piotrkowska 104`, wieś z numerem
 domu, jeśli nie ma tam ulic, albo samą ulicę lub miejscowość, żeby obserwować
 całą. Każdy kolejny adres (działka, rodzice) dodajesz osobno. W opcjach
 ustawisz, jak daleko od adresu wyłączenie jeszcze się liczy (adres, ulica,
 miejscowość, gmina), czy zgłaszać niepewne dopasowania, rodzaje wyłączeń
 i horyzont.
 
-**Dashboard:** *Ustawienia → Dashboardy → Dodaj dashboard → PGE Dystrybucja Outages*,
-albo karta *PGE Dystrybucja Outages* na dowolnym dashboardzie.
+**Dashboard:** *Ustawienia → Dashboardy → Dodaj dashboard → Power Outages Poland*,
+albo karta *Power Outages Poland* na dowolnym dashboardzie.
 
 **Powiadomienia:** zaimportuj [blueprint](#notifications-blueprint), wybierz
 encję *Zmiany w wyłączeniach*, telefon i język wiadomości.
@@ -468,8 +493,8 @@ checks CI runs.
 ## Disclaimer
 
 An unofficial project, not affiliated with or endorsed by PGE Dystrybucja
-S.A. The outage list it reads is undocumented and may change without
-notice. Do not rely on it where safety depends on knowing about an outage.
+S.A., TAURON Dystrybucja S.A. or any other distribution system operator.
+The outage lists it reads are undocumented and may change without notice. Do not rely on it where safety depends on knowing about an outage.
 
 ## License
 

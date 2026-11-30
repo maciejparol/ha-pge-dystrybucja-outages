@@ -1,7 +1,7 @@
 {
-  "name": "pge-dystrybucja-outages-card",
+  "name": "poland-power-outages-card",
   "private": true,
-  "description": "Dashboard card and dashboard strategy of the PGE Dystrybucja integration",
+  "description": "Dashboard card and dashboard strategy of the Power Outages Poland integration",
   "license": "MIT",
   "type": "module",
   "packageManager": "pnpm@12.23.0",
