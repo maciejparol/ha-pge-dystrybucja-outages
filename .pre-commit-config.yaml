@@ -1,5 +1,3 @@
-# Tools that are Python packages run from the uv environment, so that
-# uv.lock is the single place their versions are pinned.
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0
@@ -17,18 +15,27 @@ repos:
         args: [--fix=lf]
       - id: trailing-whitespace
 
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.6
+    hooks:
+      - id: ruff-check
+        args: [--fix, --exit-non-zero-on-fix]
+      - id: ruff-format
+
+  - repo: https://github.com/zizmorcore/zizmor-pre-commit
+    rev: v1.33.1
+    hooks:
+      - id: zizmor
+
+  - repo: https://github.com/astral-sh/uv-pre-commit
+    rev: 0.13.10
+    hooks:
+      - id: uv-lock
+
+  # These need the project's own dependencies (Home Assistant's types), so
+  # they run in the project environment instead of an isolated hook one.
   - repo: local
     hooks:
-      - id: ruff-format
-        name: ruff format
-        entry: uv run --frozen ruff format
-        language: system
-        types_or: [python, pyi]
-      - id: ruff-check
-        name: ruff check
-        entry: uv run --frozen ruff check --fix --exit-non-zero-on-fix
-        language: system
-        types_or: [python, pyi]
       - id: mypy
         name: mypy
         entry: uv run --frozen mypy
@@ -40,15 +47,4 @@ repos:
         entry: uv run --frozen python scripts/translations.py --check
         language: system
         files: ^(scripts/translations\.py|custom_components/pge_dystrybucja/(strings\.json|translations/.*))$
-        pass_filenames: false
-      - id: zizmor
-        name: zizmor
-        entry: uv run --frozen zizmor --min-severity=low
-        language: system
-        files: ^\.github/workflows/.*\.ya?ml$
-      - id: uv-lock
-        name: uv.lock is up to date
-        entry: uv lock --check
-        language: system
-        files: ^(pyproject\.toml|uv\.lock)$
         pass_filenames: false
