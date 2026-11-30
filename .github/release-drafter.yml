@@ -1,0 +1,72 @@
+name-template: v$RESOLVED_VERSION
+tag-template: v$RESOLVED_VERSION
+change-template: "- $TITLE (#$NUMBER)"
+change-title-escapes: '\<*_&'
+template: |
+  $CHANGES
+
+  Update through HACS, then restart Home Assistant.
+
+categories:
+  - type: pre-exclude
+    when:
+      label: ignore-for-release
+  - title: Breaking changes
+    semver-increment: major
+    exclusive: true
+    when:
+      label: breaking-change
+  - title: New features
+    semver-increment: minor
+    exclusive: true
+    when:
+      label: enhancement
+  - title: Bug fixes
+    exclusive: true
+    when:
+      label: bug
+  - title: Documentation
+    exclusive: true
+    when:
+      label: documentation
+  - title: Dependencies
+    collapse-after: 3
+    exclusive: true
+    when:
+      label: dependencies
+  - title: Maintenance
+    exclusive: true
+    when:
+      label: maintenance
+  - title: Other changes
+
+autolabeler:
+  - labels: ["area: integration"]
+    files:
+      - "custom_components/**/*.py"
+      - "custom_components/**/manifest.json"
+      - "custom_components/**/icons.json"
+      - "custom_components/**/quality_scale.yaml"
+      - "custom_components/**/brand/**"
+  - labels: ["area: card"]
+    files:
+      - "frontend/**"
+      - "custom_components/pge_dystrybucja_outages/www/**"
+  - labels: ["area: blueprint"]
+    files: ["blueprints/**"]
+  - labels: ["area: translations"]
+    files:
+      - "scripts/translations.py"
+      - "custom_components/pge_dystrybucja_outages/strings.json"
+      - "custom_components/pge_dystrybucja_outages/translations/**"
+      - "frontend/src/localize.ts"
+  - labels: [breaking-change]
+    branch: ['/^breaking\//']
+  - labels: [enhancement]
+    branch: ['/^feat(ure)?\//']
+  - labels: [bug]
+    branch: ['/^fix\//']
+  - labels: [documentation]
+    branch: ['/^docs?\//']
+  - labels: [maintenance]
+    branch: ['/^(chore|ci|build|refactor|test)\//']

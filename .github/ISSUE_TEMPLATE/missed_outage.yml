@@ -1,0 +1,65 @@
+name: Missed or wrong outage
+description: An outage was not reported for your address, or was reported for the wrong one.
+labels: [matching, needs triage]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        These reports improve matching the most: every new way PGE writes
+        addresses becomes a test case. Please do not post your full address;
+        the text PGE published is public, and your house number is enough.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What went wrong?
+      options:
+        - An outage at my address was not reported
+        - An outage was reported, but my address is not affected
+        - The outage was reported, but as the wrong kind of match
+    validations:
+      required: true
+  - type: textarea
+    id: pge_text
+    attributes:
+      label: How PGE lists the affected places
+      description: >-
+        Copy the text from the PGE Dystrybucja website exactly: locality,
+        street and house numbers.
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: when
+    attributes:
+      label: When the outage was, or is planned
+      placeholder: "2026-12-03 08:00–14:00"
+    validations:
+      required: true
+  - type: input
+    id: house_number
+    attributes:
+      label: Your house number
+      description: Only the number, for example 12A or 7/3.
+  - type: dropdown
+    id: scope
+    attributes:
+      label: Reported proximity in the options
+      options:
+        - Address
+        - Street
+        - Locality
+        - Commune
+  - type: input
+    id: version
+    attributes:
+      label: Integration version
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics
+      description: >-
+        Settings → Devices & services → PGE Dystrybucja Outages → ⋮ → Download
+        diagnostics, then drag the file here. The address is redacted.
