@@ -89,7 +89,7 @@ class PgeDystrybucjaClient:
         skipped = 0
         for entry in payload:
             try:
-                outages.append(_parse_entry(entry))
+                outages.append(parse_entry(entry))
             except InvalidOutageError as err:
                 skipped += 1
                 _LOGGER.debug("Skipping outage entry: %s", err)
@@ -137,7 +137,14 @@ class PgeDystrybucjaClient:
             raise PgeDystrybucjaResponseError("the feed returned invalid JSON") from err
 
 
-def _parse_entry(entry: object) -> Outage:
+def parse_entry(entry: object) -> Outage:
+    """Read one entry of the feed, or raise InvalidOutageError."""
     if not isinstance(entry, Mapping):
         raise InvalidOutageError(f"expected an object, got {entry!r}")
-    return Outage.from_api(entry)
+    try:
+        return Outage.from_api(entry)
+    except InvalidOutageError:
+        raise
+    except (AttributeError, KeyError, TypeError, ValueError, ArithmeticError) as err:
+        # A change in the feed's format must cost one entry, not the update.
+        raise InvalidOutageError(f"malformed entry: {err!r}") from err

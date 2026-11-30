@@ -67,6 +67,30 @@ async def test_uninterpretable_entries_are_skipped(
 
 
 @pytest.mark.parametrize(
+    "change",
+    [
+        {"dateRanges": [None]},
+        {"dateRanges": 5},
+        {"addresses": [None]},
+        {"addresses": [{"teryt": "Pino Guowo"}]},
+    ],
+)
+async def test_malformed_entries_are_skipped(
+    aioclient_mock: AiohttpClientMocker,
+    mocked_session: ClientSession,
+    region_feed: list[dict[str, Any]],
+    change: dict[str, Any],
+) -> None:
+    """Found by tests/fuzz/feed_entry.py: one bad entry must not fail the update."""
+    aioclient_mock.get(
+        FEED_URL, json=[{**region_feed[0], **change}, region_feed[1]], headers=JSON
+    )
+    feed = await PgeDystrybucjaClient(mocked_session).async_get_outages()
+    assert [outage.id for outage in feed.outages] == [region_feed[1]["id"]]
+    assert feed.skipped == 1
+
+
+@pytest.mark.parametrize(
     ("response", "error", "message"),
     [
         ({"status": 403}, PgeDystrybucjaBlockedError, "HTTP 403"),
