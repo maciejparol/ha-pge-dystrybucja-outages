@@ -1,64 +1,386 @@
+<div align="center">
+
 # PGE Dystrybucja for Home Assistant
 
+**Planned power outages and power failures announced by PGE Dystrybucja, for your address.**
+
 [![CI](https://github.com/maciejparol/ha-pge-dystrybucja/actions/workflows/ci.yml/badge.svg)](https://github.com/maciejparol/ha-pge-dystrybucja/actions/workflows/ci.yml)
+[![HACS](https://img.shields.io/badge/HACS-custom-41BDF5.svg)](https://hacs.xyz/docs/faq/custom_repositories/)
+[![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.10%2B-18BCF2.svg)](https://www.home-assistant.io/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-Planned power outages and current failures announced by
-[PGE Dystrybucja](https://pgedystrybucja.pl/wylaczenia) for your address, in
-Home Assistant.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/dashboard-dark.png">
+  <img alt="The ready-made dashboard: a power failure in progress with its expected end, the next planned outages and a shared calendar" src="docs/images/dashboard-light.png">
+</picture>
 
-> 🇵🇱 Integracja pokazuje planowane wyłączenia prądu i bieżące awarie PGE
-> Dystrybucja dla wybranego adresu. Interfejs jest dostępny po polsku.
+</div>
 
-> [!WARNING]
-> Work in progress: not usable yet. The data source and matching are done;
-> the Home Assistant side is being built.
+> 🇵🇱 **Po polsku:** integracja pokazuje planowane wyłączenia prądu i bieżące
+> awarie ogłaszane przez PGE Dystrybucja dla wybranego adresu, z kartą na
+> dashboard, kalendarzem i powiadomieniami na telefon. Interfejs jest po
+> polsku. [Skrócona instrukcja po polsku ↓](#po-polsku)
+
+## Contents
+
+- [Features](#features)
+- [How it works](#how-it-works)
+- [Installation](#installation)
+- [Configuration](#configuration)
+- [Entities](#entities)
+- [Events and automations](#events-and-automations)
+- [Notifications blueprint](#notifications-blueprint)
+- [Dashboard](#dashboard)
+- [How close is an outage?](#how-close-is-an-outage)
+- [FAQ and troubleshooting](#faq-and-troubleshooting)
+- [Privacy](#privacy)
+- [Po polsku](#po-polsku)
+- [Contributing](#contributing)
+
+## Features
+
+- **Your address, not a map area.** Outages are matched against the address
+  by its official TERYT codes and PGE's list of house numbers, including
+  ranges, even and odd sides of a street and whole localities.
+- **Planned outages and failures** with their exact time windows. States
+  change at the minute an outage starts or ends, not at the next refresh.
+- **When power comes back.** A sensor with the expected restoration time,
+  updated whenever PGE moves it.
+- **A dashboard in one click** and a card for any dashboard, live, in light
+  and dark themes.
+- **A calendar** with every outage window, ready for calendar triggers
+  ("15 minutes before an outage…").
+- **News as events**: announced, rescheduled, cancelled and cleared
+  outages, never reported twice, even across restarts.
+- **Phone notifications** through a blueprint, with failures sent as
+  time-sensitive alerts and a reminder before planned outages.
+- **Several addresses**: home, a holiday cottage, your parents.
+- **Configurable**: how far from the address an outage still counts, which
+  kinds, how far ahead.
+- **Light on PGE's servers.** Only your distribution region is downloaded,
+  once per 5 minutes, shared by all addresses in it.
+- **English and Polish.**
 
 ## How it works
 
-- **Data source.** The public outage feed behind the PGE Dystrybucja outage
-  pages. No account or API key is needed. The integration polls only the feed
-  of your distribution region, which keeps each request to tens of kilobytes.
-- **Matching by TERYT.** PGE publishes affected addresses with official TERYT
-  codes (locality SIMC, street ULIC) and free-text house number lists such as
-  `"posesje od nr 1 do 17"` or `"nr parzyste od 2 do 18"`. The integration
-  compares codes rather than map shapes and parses the house number lists.
-  The outage outlines in the feed are too rough to tell whether a given house
-  is affected.
-- **Address lookup.** During setup the address you type is resolved to TERYT
-  codes with the public geocoding service of
-  [GUGiK](https://www.geoportal.gov.pl/). That is the only time the address
-  leaves Home Assistant.
-- **Unknown cases are reported, not hidden.** Where PGE's wording cannot be
-  interpreted, the outage is reported as *uncertain*, so you get a false
-  alarm at worst rather than a missed outage.
+PGE Dystrybucja publishes its outages, planned and unplanned, as a public
+list behind [its outage pages](https://pgedystrybucja.pl/wylaczenia/planowane-wylaczenia).
+Each entry names the affected localities and streets with their
+[TERYT](https://eteryt.stat.gov.pl/) codes, and the affected houses as free
+text: `33, 33b, 34`, `od nr 1 do 27`, `2-34 parzyste 1-15 nieparzyste`,
+`K/520`…
 
-## Roadmap
+1. **Setup.** The address you type is resolved to TERYT codes with the
+   public geocoder of [GUGiK](https://www.geoportal.gov.pl/), the Polish
+   geodesy office. This is the only time the address leaves Home Assistant.
+2. **Region.** The integration finds which of PGE's distribution regions
+   serves the address from outages published around it, remembers it and
+   checks it again daily.
+3. **Updates.** Every 5 minutes it downloads that region's list (tens of
+   kilobytes) and matches every entry against the address: the locality and
+   street by code, the house number against PGE's list.
+4. **Reporting.** Matching outages become entity states, calendar events and
+   events; their start and end move the states exactly on time.
 
-- [x] Feed client, data model and house number parser
-- [x] TERYT-based address matching and region detection
-- [ ] Config flow: address lookup, region detection, options
-- [ ] Entities: failure and outage binary sensors, next planned outage, calendar
-- [ ] Events for new, changed and revoked outages
-- [ ] Notification blueprint
-- [ ] Diagnostics, translations (English, Polish), HACS release
+Where PGE's wording cannot be interpreted reliably, the outage is reported as
+[*uncertain*](#how-close-is-an-outage) rather than ignored: a false alarm is
+better than a missed outage.
 
-## Development
+## Installation
 
-```sh
-uv sync                    # Python 3.14 and the Home Assistant test harness
-uv run pytest --cov
-uv run ruff check . && uv run ruff format --check .
-uv run mypy
+### HACS
+
+[![Open your Home Assistant instance and open this repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=maciejparol&repository=ha-pge-dystrybucja&category=integration)
+
+1. Open HACS, then **⋮ → Custom repositories**, add
+   `https://github.com/maciejparol/ha-pge-dystrybucja` as an **Integration**.
+2. Find **PGE Dystrybucja** and download it.
+3. Restart Home Assistant.
+
+### Manually
+
+Copy `custom_components/pge_dystrybucja` from the
+[latest release](https://github.com/maciejparol/ha-pge-dystrybucja/releases/latest)
+into the `custom_components` folder of your configuration and restart
+Home Assistant.
+
+## Configuration
+
+[![Open your Home Assistant instance and start setting up PGE Dystrybucja.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=pge_dystrybucja)
+
+**Settings → Devices & services → Add integration → PGE Dystrybucja**, then
+enter the address:
+
+| You enter | It watches |
+| --- | --- |
+| a town, street and house number, e.g. `Łódź, Piotrkowska 100` | one house |
+| a village and house number | one house in a village without streets |
+| a town and street, e.g. `Łódź, Piotrkowska` | the whole street |
+| a locality alone | the whole locality |
+
+If the name is ambiguous (there are many villages called *Nowa Wieś*), you
+pick the right one from a list showing the commune, county and voivodeship.
+Add the integration again for every other address.
+
+<img alt="Setting up an address" src="docs/images/config-flow.png" width="620">
+
+To change the address later: **⋮ → Reconfigure** on the entry.
+
+### Options
+
+**Configure** on the entry:
+
+| Option | Default | |
+| --- | --- | --- |
+| Report outages at | This address | How far from the address an outage still counts: *this address*, *this street*, *this locality* or *this commune*. Outages of the whole street or locality always count. |
+| Report uncertain outages | on | Report outages whose list of houses cannot be interpreted reliably. |
+| Kinds of outages | planned, failures | Turning a kind off also removes its entities. |
+| Look-ahead | 14 days | How far ahead *Upcoming planned outages* counts. |
+| Show cancelled outages in the calendar | off | Keep cancelled planned outages in the calendar, marked as such. |
+
+## Entities
+
+Each address is a device with these entities. Their names follow your
+Home Assistant language.
+
+| Entity | Type | State |
+| --- | --- | --- |
+| Power outage | binary sensor | On while any reported outage is in progress. |
+| Power failure | binary sensor | On while a failure is in progress. |
+| Planned outage | binary sensor | On while a planned outage is in progress. |
+| Expected power restoration | timestamp | When power should come back; unknown when it is on or PGE gives no estimate. |
+| Next planned outage | timestamp | Start of the next planned outage. |
+| Upcoming planned outages | number | Planned outages starting within the look-ahead. |
+| Active failures | number | Failures in progress. |
+| Outages | calendar | Every outage window as an event. |
+| Outage updates | event | News about outages, see [below](#events-and-automations). |
+| Last update | timestamp | When the list was last downloaded. Diagnostic, disabled by default. |
+
+The binary sensors and *Next planned outage* describe their outage in
+attributes: `outage_id`, `kind` (`planned`, `failure`), `proximity`
+([how close](#how-close-is-an-outage)), `start`, `end` and `description`.
+
+## Events and automations
+
+*Outage updates* fires one event per change:
+
+| Event type | When |
+| --- | --- |
+| `planned_outage_announced` | A planned outage is published. |
+| `failure_reported` | A failure is reported. |
+| `outage_rescheduled` | An outage's time changes; `previous_start` and `previous_end` hold the old one. |
+| `outage_revoked` | A planned outage is cancelled. |
+| `outage_cleared` | An outage disappears before its expected end, typically a failure fixed early. |
+
+Each event carries the same attributes as the sensors. Nothing is reported
+for outages that were already known when the address was added, and nothing
+twice after a restart.
+
+<details>
+<summary><b>Example:</b> notify about a failure with the expected end</summary>
+
+```yaml
+triggers:
+  - trigger: state
+    entity_id: event.home_outage_updates
+    not_from: [unknown, unavailable]
+conditions:
+  - condition: template
+    value_template: "{{ trigger.to_state.attributes.event_type == 'failure_reported' }}"
+actions:
+  - action: notify.mobile_app_phone
+    data:
+      title: Power failure at home
+      message: >-
+        {% set end = trigger.to_state.attributes.end %}
+        Power expected back {{ (end | as_datetime | as_local).strftime('%H:%M') if end else 'at an unknown time' }}.
 ```
 
-`tools/collector` holds a standalone recorder of the feed, used to study how
-outages evolve over time. See its [README](tools/collector/README.md).
+</details>
+
+<details>
+<summary><b>Example:</b> shut a server down 15 minutes before a planned outage</summary>
+
+```yaml
+triggers:
+  - trigger: calendar
+    event: start
+    entity_id: calendar.home_outages
+    offset: "-00:15:00"
+actions:
+  - action: button.press
+    target:
+      entity_id: button.nas_shutdown
+```
+
+</details>
+
+## Notifications blueprint
+
+[![Open your Home Assistant instance and show the blueprint import dialog.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fmaciejparol%2Fha-pge-dystrybucja%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fpge_dystrybucja%2Foutage_notifications.yaml)
+
+Notifies a phone with the Home Assistant app about every kind of news and,
+optionally, a few hours before a planned outage. Messages are in Polish or
+English:
+
+> **Power failure – Home**<br>
+> Power expected back: 14:00.
+>
+> **Outage rescheduled – Home**<br>
+> 05.12 08:00–13:00 (was 04.12 08:00).
+>
+> **Power outage reminder – Home**<br>
+> 05.12 08:00–13:00. Starts in 12 h.
+
+Failures are sent as time-sensitive notifications, which get through Focus
+modes on iOS and arrive with high priority on Android. Notifications about
+the same outage replace each other instead of piling up.
+
+## Dashboard
+
+### Ready-made dashboard
+
+**Settings → Dashboards → Add dashboard → PGE Dystrybucja** (under
+*Custom*). It shows every watched address and a shared calendar, and updates
+itself when addresses are added or renamed.
+
+### Card
+
+The card comes with the integration: there is no resource to add. Pick
+**PGE Dystrybucja** in the card picker, or:
+
+```yaml
+type: custom:pge-dystrybucja-card
+device_id: 0123456789abcdef0123456789abcdef  # the address, picked in the editor
+```
+
+| Option | Default | |
+| --- | --- | --- |
+| `device_id` | | The address. |
+| `title` | the address | Title above the status. |
+| `max_items` | `5` | Outages listed below the status. |
+| `show_addresses` | `false` | List the localities, streets and houses each outage covers. |
+
+<p>
+  <img alt="Card during a power failure, dark theme" src="docs/images/card-failure-dark.png" width="400">
+  <img alt="Card with planned outages, light theme" src="docs/images/card-planned-light.png" width="400">
+</p>
+
+Clicking the status opens the history of the *Power outage* sensor. The
+card follows your theme, language, time zone and 12/24-hour setting.
+
+## How close is an outage?
+
+Every outage is classified by how it relates to the address. The card shows
+the classification as a label; automations get it as `proximity`.
+
+| `proximity` | Meaning | Reported |
+| --- | --- | --- |
+| `address` | The house is listed, or falls into a listed range. | always |
+| `street` | The whole street is affected. | always |
+| `locality` | The whole locality is affected. | always |
+| `uncertain` | Affected houses are described in words, e.g. *"odbiorcy zasilani ze stacji…"*, or numbered without a street. | by default |
+| `same_street` | Other houses on the same street. | with *this street* or wider |
+| `same_locality` | Other streets of the same locality. | with *this locality* or wider |
+| `same_commune` | Other localities of the same commune. | with *this commune* |
+
+## FAQ and troubleshooting
+
+<details>
+<summary><b>PGE lists an outage for my address, but Home Assistant does not.</b></summary>
+
+Download the diagnostics (**Settings → Devices & services → PGE
+Dystrybucja → ⋮ → Download diagnostics**; the address is redacted) and
+[open an issue](https://github.com/maciejparol/ha-pge-dystrybucja/issues/new/choose)
+with it and PGE's exact wording of the affected houses. House number lists
+are free text, and every new phrasing found in the wild becomes a test case.
+
+</details>
+
+<details>
+<summary><b>A repair says "No PGE Dystrybucja outages near …".</b></summary>
+
+The distribution region is learned from outages published in the same
+county. Until there is one, the integration checks the national list every
+30 minutes and the message stays; it disappears by itself once the region is
+known. If the address is outside PGE Dystrybucja's area (other operators
+serve, among others, Warsaw, Gdańsk, Wrocław and Kraków), nothing will ever
+be reported for it.
+
+</details>
+
+<details>
+<summary><b>A repair says "PGE Dystrybucja blocks the outage list".</b></summary>
+
+PGE's server refused the request, most likely through its bot protection.
+Entities stay unavailable until it serves the list again, and the message
+then disappears. If it persists, check for an update of the integration.
+
+</details>
+
+<details>
+<summary><b>What happens during a failure at my own address?</b></summary>
+
+Home Assistant loses power too, unless it runs on a UPS with a working
+internet connection. Failure news is most useful for other addresses, when
+you are away, or with a UPS. PGE publishes a failure once it has been
+reported to them, so it appears with some delay.
+
+</details>
+
+<details>
+<summary><b>Why are calendar events in another language than the dashboard?</b></summary>
+
+Calendar event titles are written by Home Assistant itself, in its system
+language (**Settings → System → General**), while the dashboard follows
+each user's language.
+
+</details>
+
+## Privacy
+
+- The address is sent once, during setup, to the public geocoder of GUGiK.
+- Requests to PGE Dystrybucja contain only the number of the distribution
+  region, never the address.
+- Diagnostics redact the address, its coordinates and the entry title.
+
+## Po polsku
+
+**Instalacja:** HACS → ⋮ → *Custom repositories* → dodaj
+`https://github.com/maciejparol/ha-pge-dystrybucja` jako *Integration*,
+pobierz *PGE Dystrybucja* i zrestartuj Home Assistant.
+
+**Konfiguracja:** *Ustawienia → Urządzenia oraz usługi → Dodaj integrację →
+PGE Dystrybucja* i wpisz adres, np. `Łódź, Piotrkowska 100`, wieś z numerem
+domu, jeśli nie ma tam ulic, albo samą ulicę lub miejscowość, żeby obserwować
+całą. Każdy kolejny adres (działka, rodzice) dodajesz osobno. W opcjach
+ustawisz, jak daleko od adresu wyłączenie jeszcze się liczy (adres, ulica,
+miejscowość, gmina), czy zgłaszać niepewne dopasowania, rodzaje wyłączeń
+i horyzont.
+
+**Dashboard:** *Ustawienia → Dashboardy → Dodaj dashboard → PGE Dystrybucja*,
+albo karta *PGE Dystrybucja* na dowolnym dashboardzie.
+
+**Powiadomienia:** zaimportuj [blueprint](#notifications-blueprint), wybierz
+encję *Zmiany w wyłączeniach*, telefon i język wiadomości.
+
+<p>
+  <img alt="Karta podczas awarii" src="docs/images/card-failure-pl.png" width="400">
+  <img alt="Karta z planowanymi wyłączeniami" src="docs/images/card-planned-pl.png" width="400">
+</p>
+
+## Contributing
+
+Bug reports with the diagnostics, new phrasings of house numbers and pull
+requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) explains the setup:
+one `mise run setup`, a local Home Assistant with `mise run dev`, and the
+checks CI runs.
 
 ## Disclaimer
 
-This is an unofficial project, not affiliated with or endorsed by PGE
-Dystrybucja S.A. The feed it reads is undocumented and may change without
-notice. Do not rely on it for anything safety-critical.
+An unofficial project, not affiliated with or endorsed by PGE Dystrybucja
+S.A. The outage list it reads is undocumented and may change without
+notice. Do not rely on it where safety depends on knowing about an outage.
 
 ## License
 
