@@ -4,7 +4,8 @@ from datetime import timedelta
 from typing import Any
 
 from freezegun.api import FrozenDateTimeFactory
-from homeassistant.core import HomeAssistant
+from homeassistant.const import EVENT_STATE_CHANGED
+from homeassistant.core import Event, EventStateChangedData, HomeAssistant, callback
 from pytest_homeassistant_custom_component.common import (
     MockConfigEntry,
     async_fire_time_changed,
@@ -118,14 +119,16 @@ async def test_every_change_is_its_own_event(
     feed_outages: list[Outage],
 ) -> None:
     seen: list[int] = []
-    unsubscribe = hass.bus.async_listen(
-        "state_changed",
-        lambda event: (
-            seen.append(event.data["new_state"].attributes["outage_id"])
-            if event.data["entity_id"] == EVENT
-            else None
-        ),
-    )
+
+    # A callback runs in the event loop, in order; a plain function would run
+    # in the executor, where the two appends can swap.
+    @callback
+    def record(event: Event[EventStateChangedData]) -> None:
+        state = event.data["new_state"]
+        if event.data["entity_id"] == EVENT and state is not None:
+            seen.append(state.attributes["outage_id"])
+
+    unsubscribe = hass.bus.async_listen(EVENT_STATE_CHANGED, record)
     feed_outages.extend([planned(900003), planned(900004)])
     await poll(hass, freezer)
     unsubscribe()
