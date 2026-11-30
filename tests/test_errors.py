@@ -42,7 +42,7 @@ async def test_blocked_at_startup(
     mock_client.side_effect = PgeDystrybucjaBlockedError("HTTP 403")
     await setup_entry(hass, config_entry)
     assert config_entry.state is ConfigEntryState.SETUP_RETRY
-    assert ir.async_get(hass).async_get_issue(DOMAIN, "feed_blocked")
+    assert ir.async_get(hass).async_get_issue(DOMAIN, "feed_blocked_pge")
 
 
 async def test_outage_and_recovery(
@@ -55,7 +55,7 @@ async def test_outage_and_recovery(
     mock_client.side_effect = PgeDystrybucjaBlockedError("HTML")
     await poll(hass, freezer)
     assert get_state(hass, OUTAGE).state == "unavailable"
-    assert ir.async_get(hass).async_get_issue(DOMAIN, "feed_blocked")
+    assert ir.async_get(hass).async_get_issue(DOMAIN, "feed_blocked_pge")
 
     mock_client.side_effect = PgeDystrybucjaConnectionError("timeout")
     await poll(hass, freezer)
@@ -64,7 +64,7 @@ async def test_outage_and_recovery(
     mock_client.side_effect = working
     await poll(hass, freezer)
     assert get_state(hass, OUTAGE).state == "on"
-    assert not ir.async_get(hass).async_get_issue(DOMAIN, "feed_blocked")
+    assert not ir.async_get(hass).async_get_issue(DOMAIN, "feed_blocked_pge")
 
 
 async def test_address_outside_pge(
@@ -94,7 +94,10 @@ async def test_address_outside_pge(
     issue_id = f"region_unknown_{danany.entry_id}"
     issue = ir.async_get(hass).async_get_issue(DOMAIN, issue_id)
     assert issue is not None
-    assert issue.translation_placeholders == {"location": "Danany, Momek 1"}
+    assert issue.translation_placeholders == {
+        "location": "Danany, Momek 1",
+        "operator": "PGE Dystrybucja",
+    }
     assert danany.runtime_data.update_interval == UNKNOWN_REGION_UPDATE_INTERVAL
 
     # Each check downloads the national list: back off, up to 6 hours.

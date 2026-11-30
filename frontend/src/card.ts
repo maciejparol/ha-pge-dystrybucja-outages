@@ -25,7 +25,6 @@ import {
 import { cardStyles } from "./styles";
 
 export const CARD_TYPE = "poland-power-outages-card";
-const OUTAGES_PAGE = "https://pgedystrybucja.pl/wylaczenia/planowane-wylaczenia";
 const CLOCK_MS = 30_000;
 const RESUBSCRIBE_MS = 2_000;
 const DEFAULT_MAX_ITEMS = 5;
@@ -373,11 +372,11 @@ export class PowerOutagesCard extends LitElement {
           }
         </span>
         <a
-          href=${OUTAGES_PAGE}
+          href=${data.operator.page}
           target="_blank"
           rel="noreferrer"
-          title=${t("link.pge")}
-          aria-label=${t("link.pge")}
+          title=${t("link.operator", { operator: data.operator.name })}
+          aria-label=${t("link.operator", { operator: data.operator.name })}
           ><ha-icon icon="mdi:open-in-new"></ha-icon
         ></a>
       </div>

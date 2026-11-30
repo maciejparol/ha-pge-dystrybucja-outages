@@ -33,12 +33,20 @@ from .const import (
     DOMAIN,
     EVENT_OUTAGE,
     ISSUE_FEED_BLOCKED,
+    ISSUE_NOT_SERVED,
     ISSUE_REGION_UNKNOWN,
     UPDATE_INTERVAL,
 )
 from .matching import Location, MatchedOutage, Proximity, Scope, reported_proximities
 from .models import OutageKind
-from .operators import Operator, OperatorBlockedError, OperatorError, Report, Watch
+from .operators import (
+    Coverage,
+    Operator,
+    OperatorBlockedError,
+    OperatorError,
+    Report,
+    Watch,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -331,6 +339,16 @@ class OutagesCoordinator(DataUpdateCoordinator[OutagesData]):
         """Return the id of the repair issue about an unknown area."""
         return f"{ISSUE_REGION_UNKNOWN}_{self.config_entry.entry_id}"
 
+    @property
+    def not_served_issue_id(self) -> str:
+        """Return the id of the repair issue about an operator not serving."""
+        return f"{ISSUE_NOT_SERVED}_{self.config_entry.entry_id}"
+
+    @property
+    def blocked_issue_id(self) -> str:
+        """Return the id of the repair issue about the operator's refusal."""
+        return f"{ISSUE_FEED_BLOCKED}_{self.operator.key}"
+
     async def _async_setup(self) -> None:
         stored = await self._store.async_load()
         if not stored:
@@ -348,21 +366,27 @@ class OutagesCoordinator(DataUpdateCoordinator[OutagesData]):
             ir.async_create_issue(
                 self.hass,
                 DOMAIN,
-                ISSUE_FEED_BLOCKED,
+                self.blocked_issue_id,
                 is_fixable=False,
                 severity=ir.IssueSeverity.WARNING,
                 translation_key=ISSUE_FEED_BLOCKED,
+                translation_placeholders={"operator": self.operator.name},
             )
             raise UpdateFailed(
-                translation_domain=DOMAIN, translation_key="feed_blocked"
+                translation_domain=DOMAIN,
+                translation_key="feed_blocked",
+                translation_placeholders={"operator": self.operator.name},
             ) from err
         except OperatorError as err:
             raise UpdateFailed(
                 translation_domain=DOMAIN,
                 translation_key="feed_unavailable",
-                translation_placeholders={"error": str(err)},
+                translation_placeholders={
+                    "operator": self.operator.name,
+                    "error": str(err),
+                },
             ) from err
-        ir.async_delete_issue(self.hass, DOMAIN, ISSUE_FEED_BLOCKED)
+        ir.async_delete_issue(self.hass, DOMAIN, self.blocked_issue_id)
         self._follow_area(report)
 
         now = dt_util.now()
@@ -393,21 +417,29 @@ class OutagesCoordinator(DataUpdateCoordinator[OutagesData]):
 
     @callback
     def _follow_area(self, report: Report) -> None:
-        """Take the operator's area, and tell when it cannot place the location."""
+        """Take the operator's area, and tell when it does not serve the location."""
         self.area = report.area
         self.update_interval = report.next_update or UPDATE_INTERVAL
-        if report.area_known:
-            ir.async_delete_issue(self.hass, DOMAIN, self.region_issue_id)
-            return
-        ir.async_create_issue(
-            self.hass,
-            DOMAIN,
-            self.region_issue_id,
-            is_fixable=False,
-            severity=ir.IssueSeverity.WARNING,
-            translation_key=ISSUE_REGION_UNKNOWN,
-            translation_placeholders={"location": self.config_entry.title},
-        )
+        issues = {
+            Coverage.UNKNOWN: (self.region_issue_id, ISSUE_REGION_UNKNOWN),
+            Coverage.NOT_SERVED: (self.not_served_issue_id, ISSUE_NOT_SERVED),
+        }
+        for coverage, (issue_id, translation_key) in issues.items():
+            if coverage is not report.coverage:
+                ir.async_delete_issue(self.hass, DOMAIN, issue_id)
+                continue
+            ir.async_create_issue(
+                self.hass,
+                DOMAIN,
+                issue_id,
+                is_fixable=False,
+                severity=ir.IssueSeverity.WARNING,
+                translation_key=translation_key,
+                translation_placeholders={
+                    "location": self.config_entry.title,
+                    "operator": self.operator.name,
+                },
+            )
 
     def _reminders(
         self, data: OutagesData, now: datetime
@@ -523,4 +555,5 @@ async def async_remove_store(hass: HomeAssistant, entry_id: str) -> None:
     """Forget what was seen at a location whose entry is being removed."""
     store: Store[StoredState] = Store(hass, STORAGE_VERSION, f"{DOMAIN}.{entry_id}")
     await store.async_remove()
-    ir.async_delete_issue(hass, DOMAIN, f"{ISSUE_REGION_UNKNOWN}_{entry_id}")
+    for issue in (ISSUE_REGION_UNKNOWN, ISSUE_NOT_SERVED):
+        ir.async_delete_issue(hass, DOMAIN, f"{issue}_{entry_id}")

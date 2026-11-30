@@ -56,6 +56,20 @@ describe("poland-power-outages-card", () => {
     expect(shown).toContain("Rejon Trynina-Steno");
   });
 
+  it("links to the outages of the address's operator", async () => {
+    const card = await mount(hass("en", subscribe), { device_id: "dev1" });
+    listener?.({
+      ...data([]),
+      operator: { name: "TAURON Dystrybucja", page: "https://example.com/outages" },
+    });
+    await card.updateComplete;
+    const link = card.shadowRoot?.querySelector("a");
+    expect(link?.getAttribute("href")).toBe("https://example.com/outages");
+    expect(link?.getAttribute("title")).toBe(
+      "Outages on the TAURON Dystrybucja website",
+    );
+  });
+
   it("subscribes again after the integration reloads", async () => {
     const card = await mount(hass("en", subscribe), { device_id: "dev1" });
     listener?.({ reload: true });

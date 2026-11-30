@@ -39,6 +39,10 @@ def serialize(coordinator: OutagesCoordinator) -> dict[str, Any]:
     data = coordinator.data
     return {
         "title": entry.title,
+        "operator": {
+            "name": coordinator.operator.name,
+            "page": coordinator.operator.outages_page,
+        },
         "region": coordinator.area,
         "fetched_at": data.fetched_at.isoformat(),
         "last_update_success": coordinator.last_update_success,

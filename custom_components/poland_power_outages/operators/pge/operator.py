@@ -9,7 +9,7 @@ from typing import Any
 from aiohttp import ClientSession
 
 from ...matching import Location
-from .. import Operator, Report, Watch
+from .. import Coverage, Operator, Report, Watch
 from .api import OutageFeed, PgeDystrybucjaClient
 from .const import (
     FEED_CACHE_TTL,
@@ -128,6 +128,6 @@ class RegionWatch(Watch):
             skipped=feed.skipped,
             published=len(feed.outages),
             area=self.region_name,
-            area_known=self.region_id is not None,
+            coverage=Coverage.SERVED if self.region_id else Coverage.UNKNOWN,
             next_update=next_update,
         )

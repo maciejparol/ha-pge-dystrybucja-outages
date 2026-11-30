@@ -10,6 +10,7 @@ from abc import ABC, abstractmethod
 from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import datetime, timedelta
+from enum import StrEnum
 from typing import Any, ClassVar
 
 from aiohttp import ClientSession
@@ -23,6 +24,16 @@ class OperatorError(Exception):
 
 class OperatorBlockedError(OperatorError):
     """The operator's service refused the request, most likely by bot protection."""
+
+
+class Coverage(StrEnum):
+    """Whether an operator delivers electricity to a location."""
+
+    SERVED = "served"
+    UNKNOWN = "unknown"
+    """The operator cannot tell yet, e.g. before it learns the location's area."""
+
+    NOT_SERVED = "not_served"
 
 
 @dataclass(frozen=True, slots=True)
@@ -42,8 +53,7 @@ class Report:
     area: str | None = None
     """The operator's name for the area serving the location, e.g. a region."""
 
-    area_known: bool = True
-    """Whether the operator can tell which of its areas serves the location."""
+    coverage: Coverage = Coverage.SERVED
 
     next_update: timedelta | None = None
     """When to update next, if not at the usual interval."""

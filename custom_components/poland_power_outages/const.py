@@ -44,5 +44,6 @@ EVENT_OUTAGE: Final = f"{DOMAIN}_event"
 
 ISSUE_FEED_BLOCKED: Final = "feed_blocked"
 ISSUE_REGION_UNKNOWN: Final = "region_unknown"
+ISSUE_NOT_SERVED: Final = "not_served"
 
 TIMEZONE: Final = ZoneInfo("Europe/Warsaw")
