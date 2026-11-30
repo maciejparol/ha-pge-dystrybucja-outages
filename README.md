@@ -169,6 +169,7 @@ To change the address later: **⋮ → Reconfigure** on the entry.
 | Kinds of outages | planned, failures | Turning a kind off also removes its entities. |
 | Look-ahead | 14 days | How far ahead *Upcoming planned outages* counts. |
 | Show cancelled outages in the calendar | off | Keep cancelled planned outages in the calendar, marked as such. |
+| Reminder before a planned outage | 12 h | When to send the `planned_outage_reminder` event; 0 sends none. |
 
 ## Entities
 
@@ -203,10 +204,30 @@ attributes: `outage_id`, `kind` (`planned`, `failure`), `proximity`
 | `outage_rescheduled` | An outage's time changes; `previous_start` and `previous_end` hold the old one. |
 | `outage_revoked` | A planned outage is cancelled. |
 | `outage_cleared` | An outage disappears before its expected end, typically a failure fixed early. |
+| `planned_outage_reminder` | A planned outage starts within the reminder time set in the options; `start` and `end` are those of the window about to start. |
 
 Each event carries the same attributes as the sensors. Nothing is reported
 for outages that were already known when the address was added, and nothing
-twice after a restart.
+twice after a restart. An outage announced within the reminder time gets no
+separate reminder.
+
+Every event is also fired on the event bus as `pge_dystrybucja_outages_event`,
+with `event_type`, `device_id`, `entry_id` and `location` (the address's
+name) added to its attributes. One automation that listens to it serves every
+watched address, including addresses added later:
+
+```yaml
+triggers:
+  - trigger: event
+    event_type: pge_dystrybucja_outages_event
+    event_data:
+      event_type: failure_reported
+actions:
+  - action: notify.mobile_app_phone
+    data:
+      title: "Power failure – {{ trigger.event.data.location }}"
+      message: "{{ trigger.event.data.description }}"
+```
 
 <details>
 <summary><b>Example:</b> notify about a failure with the expected end</summary>
@@ -251,9 +272,11 @@ actions:
 
 [![Open your Home Assistant instance and show the blueprint import dialog.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fmaciejparol%2Fha-pge-dystrybucja-outages%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fpge_dystrybucja_outages%2Foutage_notifications.yaml)
 
-Notifies a phone with the Home Assistant app about every kind of news and,
-optionally, a few hours before a planned outage. Messages are in Polish or
-English:
+Notifies a phone with the Home Assistant app about every kind of news and
+before planned outages, for every watched address, including addresses
+added later, or only for the ones chosen. How long before a planned outage
+to remind is an option of each address (12 hours by default). Messages are
+in Polish or English:
 
 > **Power failure – Home**<br>
 > Power expected back: 14:00.
@@ -267,6 +290,11 @@ English:
 Failures are sent as time-sensitive notifications, which get through Focus
 modes on iOS and arrive with high priority on Android. Notifications about
 the same outage replace each other instead of piling up.
+
+Version 0.2 of the blueprint listens to the bus event rather than to one
+address's entities. An automation made from an earlier version needs to be
+created again after re-importing it: its *Outage updates*, *Next planned
+outage* and *Reminder* inputs are gone.
 
 ## Dashboard
 

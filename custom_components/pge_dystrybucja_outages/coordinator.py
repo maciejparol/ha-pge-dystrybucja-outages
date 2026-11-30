@@ -7,11 +7,12 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from enum import StrEnum
 import logging
-from typing import Any, Self, TypedDict
+from typing import Any, NotRequired, Self, TypedDict
 
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import HomeAssistant
-from homeassistant.helpers import issue_registry as ir
+from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
+from homeassistant.helpers import device_registry as dr, issue_registry as ir
+from homeassistant.helpers.event import async_track_point_in_time
 from homeassistant.helpers.storage import Store
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
@@ -31,12 +32,14 @@ from .const import (
     CONF_INCLUDE_UNCERTAIN,
     CONF_LOOKAHEAD_DAYS,
     CONF_OUTAGE_KINDS,
+    CONF_REMINDER_HOURS,
     CONF_SCOPE,
     CONF_SHOW_REVOKED,
     CONF_STREET,
     CONF_STREET_ID,
     DEFAULT_OPTIONS,
     DOMAIN,
+    EVENT_OUTAGE,
     FEED_CACHE_TTL,
     ISSUE_FEED_BLOCKED,
     ISSUE_REGION_UNKNOWN,
@@ -73,6 +76,7 @@ class OutageEventType(StrEnum):
     OUTAGE_RESCHEDULED = "outage_rescheduled"
     OUTAGE_REVOKED = "outage_revoked"
     OUTAGE_CLEARED = "outage_cleared"
+    PLANNED_OUTAGE_REMINDER = "planned_outage_reminder"
 
 
 class KnownOutage(TypedDict):
@@ -93,6 +97,8 @@ class StoredState(TypedDict):
     region_id: str | None
     region_name: str | None
     region_checked_at: str | None
+    reminded: NotRequired[list[str]]
+    """Planned outage windows already reminded of, as ``"<id>@<start>"``."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -103,11 +109,16 @@ class OutageEvent:
     outage_id: int
     current: KnownOutage
     previous: KnownOutage | None = None
+    window: tuple[str, str | None] | None = None
+    """The one window a reminder is about; others describe the whole outage."""
 
     @property
     def attributes(self) -> dict[str, Any]:
         """Return the attributes of the event entity."""
-        start, end = self.current["windows"][0][0], self.current["windows"][-1][1]
+        start, end = self.window or (
+            self.current["windows"][0][0],
+            self.current["windows"][-1][1],
+        )
         attributes: dict[str, Any] = {
             "outage_id": self.outage_id,
             "kind": self.current["kind"],
@@ -134,6 +145,8 @@ class Preferences:
     kinds: frozenset[OutageKind]
     lookahead: timedelta
     show_revoked: bool
+    reminder: timedelta
+    """How long before a planned outage to remind of it; zero for never."""
 
     @classmethod
     def from_options(cls, options: Mapping[str, Any]) -> Self:
@@ -145,6 +158,7 @@ class Preferences:
             kinds=frozenset(OutageKind(kind) for kind in merged[CONF_OUTAGE_KINDS]),
             lookahead=timedelta(days=int(merged[CONF_LOOKAHEAD_DAYS])),
             show_revoked=bool(merged[CONF_SHOW_REVOKED]),
+            reminder=timedelta(hours=int(merged[CONF_REMINDER_HOURS])),
         )
 
     @property
@@ -351,6 +365,8 @@ class PgeDystrybucjaCoordinator(DataUpdateCoordinator[PgeDystrybucjaData]):
         self._known: dict[str, KnownOutage] | None = None
         self._region_checked_at: datetime | None = None
         self._unknown_region_interval = UNKNOWN_REGION_UPDATE_INTERVAL
+        self._reminded: set[str] = set()
+        self._unsub_reminder: CALLBACK_TYPE | None = None
         self._saved: StoredState | None = None
 
     @property
@@ -368,6 +384,7 @@ class PgeDystrybucjaCoordinator(DataUpdateCoordinator[PgeDystrybucjaData]):
         self.region_name = stored.get("region_name")
         if checked_at := stored.get("region_checked_at"):
             self._region_checked_at = dt_util.parse_datetime(checked_at)
+        self._reminded = set(stored.get("reminded", []))
 
     async def _async_update_data(self) -> PgeDystrybucjaData:
         self.events = []
@@ -396,12 +413,111 @@ class PgeDystrybucjaCoordinator(DataUpdateCoordinator[PgeDystrybucjaData]):
         now = dt_util.now()
         data = self.build_data(feed, now)
         events, known = detect_events(self._known or {}, data.outages, now)
+        due, upcoming = self._reminders(data, now)
         if self._known is not None:
-            # Without history the first download is a baseline, not news.
-            self.events = events
+            # Without history the first download is a baseline, not news. An
+            # outage announced this close to its start needs no reminder too.
+            announced = {
+                event.outage_id
+                for event in events
+                if event.type is OutageEventType.PLANNED_OUTAGE_ANNOUNCED
+            }
+            self.events = [
+                *events,
+                *(event for _, event in due if event.outage_id not in announced),
+            ]
         self._known = known
+        current = {str(matched.outage.id) for matched in data.outages}
+        self._reminded = {
+            key for key in self._reminded if key.partition("@")[0] in current
+        } | {key for key, _ in due}
         await self._async_save()
+        self._fire_on_bus(self.events)
+        self._schedule_reminder(upcoming)
         return data
+
+    def _reminders(
+        self, data: PgeDystrybucjaData, now: datetime
+    ) -> tuple[list[tuple[str, OutageEvent]], datetime | None]:
+        """Return the reminders due now, and when the next one is due."""
+        lead = self.preferences.reminder
+        due: list[tuple[str, OutageEvent]] = []
+        upcoming: datetime | None = None
+        if not lead:
+            return due, upcoming
+        for matched in data.outages:
+            outage = matched.outage
+            if outage.kind is not OutageKind.PLANNED or outage.revoked:
+                continue
+            for window in outage.windows:
+                key = f"{outage.id}@{window.start.isoformat()}"
+                if window.start <= now or key in self._reminded:
+                    continue
+                if (remind_at := window.start - lead) > now:
+                    upcoming = min(upcoming or remind_at, remind_at)
+                    continue
+                end = window.end.isoformat() if window.end else None
+                due.append(
+                    (
+                        key,
+                        OutageEvent(
+                            OutageEventType.PLANNED_OUTAGE_REMINDER,
+                            outage.id,
+                            remember(matched),
+                            window=(window.start.isoformat(), end),
+                        ),
+                    )
+                )
+        return due, upcoming
+
+    @callback
+    def _schedule_reminder(self, when: datetime | None) -> None:
+        if self._unsub_reminder is not None:
+            self._unsub_reminder()
+            self._unsub_reminder = None
+        if when is not None:
+            self._unsub_reminder = async_track_point_in_time(
+                self.hass, self._async_remind, when
+            )
+
+    async def _async_remind(self, _now: datetime) -> None:
+        """Fire the reminders that are due, between two downloads."""
+        self._unsub_reminder = None
+        due, upcoming = self._reminders(self.data, dt_util.now())
+        if due:
+            self._reminded |= {key for key, _ in due}
+            self.events = [event for _, event in due]
+            await self._async_save()
+            self.async_update_listeners()
+            self._fire_on_bus(self.events)
+        self._schedule_reminder(upcoming)
+
+    @callback
+    def _fire_on_bus(self, events: list[OutageEvent]) -> None:
+        """Repeat the events on the bus, where one automation sees every address."""
+        if not events:
+            return
+        entry = self.config_entry
+        device = dr.async_get(self.hass).async_get_device_by_identifier(
+            (DOMAIN, entry.entry_id), entry.entry_id
+        )
+        location = (device.name_by_user or device.name) if device else None
+        for event in events:
+            self.hass.bus.async_fire(
+                EVENT_OUTAGE,
+                {
+                    "event_type": event.type.value,
+                    "device_id": device.id if device else None,
+                    "entry_id": entry.entry_id,
+                    "location": location or entry.title,
+                    **event.attributes,
+                },
+            )
+
+    async def async_shutdown(self) -> None:
+        """Stop the reminders, then the coordinator."""
+        self._schedule_reminder(None)
+        await super().async_shutdown()
 
     async def _async_fetch(self) -> OutageFeed:
         """Fetch the region's feed, learning or verifying the region first."""
@@ -448,6 +564,7 @@ class PgeDystrybucjaCoordinator(DataUpdateCoordinator[PgeDystrybucjaData]):
             "region_checked_at": (
                 self._region_checked_at.isoformat() if self._region_checked_at else None
             ),
+            "reminded": sorted(self._reminded),
         }
         if state != self._saved:
             self._saved = state

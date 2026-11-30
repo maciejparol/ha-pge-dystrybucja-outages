@@ -37,6 +37,7 @@ from .const import (
     CONF_INCLUDE_UNCERTAIN,
     CONF_LOOKAHEAD_DAYS,
     CONF_OUTAGE_KINDS,
+    CONF_REMINDER_HOURS,
     CONF_SCOPE,
     CONF_SHOW_REVOKED,
     CONF_STREET,
@@ -226,6 +227,15 @@ OPTIONS_SCHEMA = probatio.Schema(
             )
         ),
         probatio.Required(CONF_SHOW_REVOKED): BooleanSelector(),
+        probatio.Required(CONF_REMINDER_HOURS): NumberSelector(
+            NumberSelectorConfig(
+                min=0,
+                max=72,
+                step=1,
+                unit_of_measurement="h",
+                mode=NumberSelectorMode.BOX,
+            )
+        ),
     }
 )
 
@@ -243,6 +253,7 @@ class PgeDystrybucjaOptionsFlow(OptionsFlowWithReload):
                 errors[CONF_OUTAGE_KINDS] = "no_outage_kinds"
             else:
                 user_input[CONF_LOOKAHEAD_DAYS] = int(user_input[CONF_LOOKAHEAD_DAYS])
+                user_input[CONF_REMINDER_HOURS] = int(user_input[CONF_REMINDER_HOURS])
                 return self.async_create_entry(data=user_input)
         return self.async_show_form(
             step_id="init",

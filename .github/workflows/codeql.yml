@@ -37,9 +37,17 @@ jobs:
           build-mode: none
           queries: security-and-quality
           # The built card is a bundle of frontend/src, analyzed there.
+          # CodeQL does not resolve the relative imports of the integration,
+          # a package in the custom_components namespace, so these two find
+          # only names used elsewhere; ruff checks both properly.
           config: |
             paths-ignore:
               - custom_components/pge_dystrybucja_outages/www
+            query-filters:
+              - exclude:
+                  id:
+                    - py/unused-global-variable
+                    - py/unused-import
       - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           category: /language:${{ matrix.language }}

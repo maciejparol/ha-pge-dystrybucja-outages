@@ -131,6 +131,12 @@ STRINGS = {
             "show_revoked_description": (
                 "Keep cancelled planned outages in the calendar, marked as such."
             ),
+            "reminder_hours": "Reminder before a planned outage",
+            "reminder_hours_description": (
+                "Hours before a planned outage starts to send the planned outage "
+                "reminder event, which the notifications blueprint turns into a "
+                "notification. 0 sends none."
+            ),
             "no_outage_kinds": "Choose at least one kind of outage.",
         },
         "scope": {
@@ -164,6 +170,7 @@ STRINGS = {
             "outage_rescheduled": "Outage rescheduled",
             "outage_revoked": "Outage cancelled",
             "outage_cleared": "Outage cleared",
+            "planned_outage_reminder": "Planned outage reminder",
         },
         "exceptions": {
             "feed_blocked": "The PGE Dystrybucja outage list refused the request.",
@@ -248,6 +255,12 @@ STRINGS = {
             "show_revoked_description": (
                 "Zostawia odwołane planowane wyłączenia w kalendarzu, z oznaczeniem."
             ),
+            "reminder_hours": "Przypomnienie przed planowanym wyłączeniem",
+            "reminder_hours_description": (
+                "Na ile godzin przed początkiem planowanego wyłączenia wysłać "
+                "zdarzenie przypomnienia, które blueprint powiadomień zamienia w "
+                "powiadomienie. 0 wyłącza przypomnienia."
+            ),
             "no_outage_kinds": "Wybierz co najmniej jeden rodzaj wyłączeń.",
         },
         "scope": {
@@ -281,6 +294,7 @@ STRINGS = {
             "outage_rescheduled": "Zmieniono termin wyłączenia",
             "outage_revoked": "Odwołano wyłączenie",
             "outage_cleared": "Wyłączenie zakończone przed czasem",
+            "planned_outage_reminder": "Przypomnienie o planowanym wyłączeniu",
         },
         "exceptions": {
             "feed_blocked": "Lista wyłączeń PGE Dystrybucja odrzuciła zapytanie.",
@@ -378,6 +392,7 @@ def build(language: str) -> dict:
                             "outage_kinds",
                             "lookahead_days",
                             "show_revoked",
+                            "reminder_hours",
                         )
                     },
                     "data_description": {
@@ -388,6 +403,7 @@ def build(language: str) -> dict:
                             "outage_kinds",
                             "lookahead_days",
                             "show_revoked",
+                            "reminder_hours",
                         )
                     },
                 }
