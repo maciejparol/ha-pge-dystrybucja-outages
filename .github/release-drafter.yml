@@ -1,3 +1,45 @@
+name-template: v$RESOLVED_VERSION
+tag-template: v$RESOLVED_VERSION
+change-template: "- $TITLE (#$NUMBER)"
+change-title-escapes: '\<*_&'
+template: |
+  $CHANGES
+
+  Update through HACS, then restart Home Assistant.
+
+categories:
+  - type: pre-exclude
+    when:
+      label: ignore-for-release
+  - title: Breaking changes
+    semver-increment: major
+    exclusive: true
+    when:
+      label: breaking-change
+  - title: New features
+    semver-increment: minor
+    exclusive: true
+    when:
+      label: enhancement
+  - title: Bug fixes
+    exclusive: true
+    when:
+      label: bug
+  - title: Documentation
+    exclusive: true
+    when:
+      label: documentation
+  - title: Dependencies
+    collapse-after: 3
+    exclusive: true
+    when:
+      label: dependencies
+  - title: Maintenance
+    exclusive: true
+    when:
+      label: maintenance
+  - title: Other changes
+
 autolabeler:
   - labels: ["area: integration"]
     files:

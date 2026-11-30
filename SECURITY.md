@@ -20,3 +20,14 @@ The integration downloads public data from PGE Dystrybucja and, during
 setup, from the GUGiK geocoder. It stores the watched address in Home
 Assistant's configuration and sends it nowhere else; reports about leaking
 it, or about the dashboard card, are especially welcome.
+
+## Verifying a release
+
+Releases are immutable, and `pge_dystrybucja_outages.zip` carries signed
+build provenance: GitHub Actions built it from the tagged commit of this
+repository. With the [GitHub CLI](https://cli.github.com):
+
+```sh
+gh release verify v0.1.0 --repo maciejparol/ha-pge-dystrybucja-outages
+gh attestation verify pge_dystrybucja_outages.zip --repo maciejparol/ha-pge-dystrybucja-outages
+```

@@ -95,6 +95,16 @@ more), both test suites, hassfest and the HACS validation.
 
 ## Releasing
 
-1. Update `version` in `custom_components/pge_dystrybucja_outages/manifest.json`.
-2. Merge to `main` and publish a GitHub release tagged `vX.Y.Z`.
-3. The release workflow attaches `pge_dystrybucja_outages.zip`, which HACS installs.
+After every merge to `main`, the *Release draft* workflow updates a draft of
+the next release:
+
+- the notes, grouped by the kind labels of the merged pull requests;
+- the version: `breaking-change` bumps the major version, `enhancement` the
+  minor one, anything else the patch;
+- `pge_dystrybucja_outages.zip`, which HACS installs, built from that commit
+  with the version in its manifest and signed build provenance.
+
+To release, open the draft under **Releases**, review the notes and publish
+it; the tag is created then. Published releases are immutable. For another
+version than the labels give, run the workflow by hand with that version:
+**Actions → Release draft → Run workflow**.

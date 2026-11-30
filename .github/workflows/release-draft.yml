@@ -1,0 +1,54 @@
+name: Release draft
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to draft instead of the one the labels give, such as 1.0.0
+        type: string
+
+concurrency:
+  group: release-draft
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  draft:
+    name: Draft the next release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: read
+      id-token: write # signs the build provenance
+      attestations: write
+    steps:
+      - id: draft
+        uses: release-drafter/release-drafter@d1a19e60e81a7e650d00a7de9277f87e439117ea # v7.11.0
+        with:
+          # The tag is created on this commit when the draft is published.
+          commitish: ${{ github.sha }}
+          version: ${{ inputs.version }}
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Stamp the version
+        env:
+          VERSION: ${{ steps.draft.outputs.resolved_version }}
+        run: |
+          jq --arg version "$VERSION" '.version = $version' \
+            custom_components/pge_dystrybucja_outages/manifest.json > manifest.json
+          mv manifest.json custom_components/pge_dystrybucja_outages/manifest.json
+      - name: Zip the integration
+        working-directory: custom_components/pge_dystrybucja_outages
+        run: zip -r "$GITHUB_WORKSPACE/pge_dystrybucja_outages.zip" . -x '__pycache__/*' '*.pyc'
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: pge_dystrybucja_outages.zip
+      - name: Attach the zip to the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.draft.outputs.tag_name }}
+        run: gh release upload "$TAG" pge_dystrybucja_outages.zip --repo "$GITHUB_REPOSITORY" --clobber
