@@ -19,6 +19,14 @@ Without mise, install [uv](https://docs.astral.sh/uv/) and
 [pnpm](https://pnpm.io/) and run the commands of the `setup` task in
 `mise.toml`.
 
+Or skip the setup: open the repository in VS Code and choose **Reopen in
+Container**, or create a GitHub Codespace. The
+[development container](.devcontainer/devcontainer.json) installs the same
+tools, the editor extensions and Docker, so `mise run dev` works inside it.
+
+Before a larger change, read [the architecture](docs/architecture.md): how
+an update flows, how matching and regions work, and why.
+
 ## Everyday tasks
 
 | Task | |
@@ -54,7 +62,8 @@ pick up the new build without clearing their cache.
 | `frontend/` | The card and dashboard strategy: TypeScript, Lit, esbuild, vitest. |
 | `blueprints/` | The notifications blueprint. |
 | `scripts/translations.py` | The source of `strings.json` and `translations/`. |
-| `tests/` | Integration tests, with real recordings of the PGE feed in `fixtures/`. |
+| `tests/` | Integration tests, with anonymized recordings of the PGE feed in `fixtures/`. |
+| `docs/` | [The architecture](docs/architecture.md) and the README images. |
 | `tools/collector/` | A standalone recorder of the feed, for studying how outages evolve. |
 
 ## Conventions

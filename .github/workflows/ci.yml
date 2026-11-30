@@ -50,7 +50,11 @@ jobs:
         with:
           enable-cache: true
       - run: uv sync --locked
-      - run: uv run --frozen pytest --cov --cov-report=term --cov-fail-under=95
+      - name: Tests with coverage, summarized on the run page
+        run: |
+          echo "### Integration coverage" >> "$GITHUB_STEP_SUMMARY"
+          uv run --frozen pytest --cov --cov-report=term \
+            --cov-report="markdown-append:$GITHUB_STEP_SUMMARY" --cov-fail-under=95
 
   frontend:
     name: Card tests
@@ -70,7 +74,16 @@ jobs:
           cache: pnpm
           cache-dependency-path: frontend/pnpm-lock.yaml
       - run: pnpm --dir frontend install --frozen-lockfile
-      - run: pnpm --dir frontend test
+      - run: pnpm --dir frontend run coverage
+      - name: Coverage summary on the run page
+        if: always()
+        run: |
+          {
+            echo "### Card coverage"
+            echo '```'
+            cat frontend/coverage/coverage.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
   hassfest:
     name: Hassfest

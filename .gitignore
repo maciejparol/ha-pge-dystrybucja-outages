@@ -15,6 +15,7 @@ pge-log/
 
 # Card development
 frontend/node_modules/
+frontend/coverage/
 
 # Local Home Assistant used to try the integration
 .devhome/
