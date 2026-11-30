@@ -137,7 +137,7 @@ enter the address:
 
 | You enter | It watches |
 | --- | --- |
-| a town, street and house number, e.g. `Łódź, Piotrkowska 100` | one house |
+| a town, street and house number, e.g. `Łódź, Piotrkowska 104` | one house |
 | a village and house number | one house in a village without streets |
 | a town and street, e.g. `Łódź, Piotrkowska` | the whole street |
 | a locality alone | the whole locality |
@@ -402,7 +402,7 @@ each user's language.
 pobierz *PGE Dystrybucja Outages* i zrestartuj Home Assistant.
 
 **Konfiguracja:** *Ustawienia → Urządzenia oraz usługi → Dodaj integrację →
-PGE Dystrybucja Outages* i wpisz adres, np. `Łódź, Piotrkowska 100`, wieś z numerem
+PGE Dystrybucja Outages* i wpisz adres, np. `Łódź, Piotrkowska 104`, wieś z numerem
 domu, jeśli nie ma tam ulic, albo samą ulicę lub miejscowość, żeby obserwować
 całą. Każdy kolejny adres (działka, rodzice) dodajesz osobno. W opcjach
 ustawisz, jak daleko od adresu wyłączenie jeszcze się liczy (adres, ulica,

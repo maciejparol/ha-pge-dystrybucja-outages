@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Adres do obserwowania",
-        "description": "Podaj adres w Polsce, np. `Łódź, Piotrkowska 100`, albo wieś i numer domu, jeśli nie ma tam ulic. Adres jest jednorazowo wyszukiwany w publicznym geokoderze GUGiK, żeby ustalić jego kody TERYT; później integracja odpytuje już tylko listę wyłączeń PGE Dystrybucja.",
+        "description": "Podaj adres w Polsce, np. `Łódź, Piotrkowska 104`, albo wieś i numer domu, jeśli nie ma tam ulic. Adres jest jednorazowo wyszukiwany w publicznym geokoderze GUGiK, żeby ustalić jego kody TERYT; później integracja odpytuje już tylko listę wyłączeń PGE Dystrybucja.",
         "data": {
           "address": "Adres"
         },
@@ -13,7 +13,7 @@
       },
       "reconfigure": {
         "title": "Zmień adres",
-        "description": "Podaj adres w Polsce, np. `Łódź, Piotrkowska 100`, albo wieś i numer domu, jeśli nie ma tam ulic. Adres jest jednorazowo wyszukiwany w publicznym geokoderze GUGiK, żeby ustalić jego kody TERYT; później integracja odpytuje już tylko listę wyłączeń PGE Dystrybucja.",
+        "description": "Podaj adres w Polsce, np. `Łódź, Piotrkowska 104`, albo wieś i numer domu, jeśli nie ma tam ulic. Adres jest jednorazowo wyszukiwany w publicznym geokoderze GUGiK, żeby ustalić jego kody TERYT; później integracja odpytuje już tylko listę wyłączeń PGE Dystrybucja.",
         "data": {
           "address": "Adres"
         },

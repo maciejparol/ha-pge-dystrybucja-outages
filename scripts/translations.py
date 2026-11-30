@@ -33,7 +33,7 @@ TEXT = {
         },
         "ongoing": {"on": "Ongoing", "off": "None"},
         "address_description": (
-            "Enter a Polish address, e.g. `Łódź, Piotrkowska 100`, or a village "
+            "Enter a Polish address, e.g. `Łódź, Piotrkowska 104`, or a village "
             "and house number where there are no streets. It is looked up once "
             "in the public geocoder of GUGiK to find its TERYT codes; afterwards "
             "only the PGE Dystrybucja outage list is queried."
@@ -66,7 +66,7 @@ TEXT = {
         },
         "ongoing": {"on": "Trwa", "off": "Brak"},
         "address_description": (
-            "Podaj adres w Polsce, np. `Łódź, Piotrkowska 100`, albo wieś i "
+            "Podaj adres w Polsce, np. `Łódź, Piotrkowska 104`, albo wieś i "
             "numer domu, jeśli nie ma tam ulic. Adres jest jednorazowo "
             "wyszukiwany w publicznym geokoderze GUGiK, żeby ustalić jego kody "
             "TERYT; później integracja odpytuje już tylko listę wyłączeń PGE "
