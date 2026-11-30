@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 import re
 
+from .districts import locality_ids
 from .house_numbers import NumberMatch
 from .models import Outage, OutageAddress
 
@@ -112,7 +113,7 @@ def normalize_name(name: str) -> str:
 
 def _same_locality(address: OutageAddress, location: Location) -> bool:
     if address.city_id and location.city_id:
-        return address.city_id == location.city_id
+        return address.city_id in locality_ids(location.city_id)
     if (
         address.commune_id
         and location.commune_id

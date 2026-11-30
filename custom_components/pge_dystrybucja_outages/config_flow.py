@@ -97,7 +97,7 @@ class PgeDystrybucjaConfigFlow(ConfigFlow, domain=DOMAIN):
         if user_input is not None:
             geocoder = GugikGeocoder(async_get_clientsession(self.hass))
             try:
-                places = await geocoder.async_search(user_input[CONF_ADDRESS])
+                places = await geocoder.async_find(user_input[CONF_ADDRESS])
             except GeocoderError:
                 errors["base"] = "geocoder_unavailable"
             else:

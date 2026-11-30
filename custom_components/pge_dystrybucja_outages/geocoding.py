@@ -14,6 +14,7 @@ from typing import Any, Final
 from aiohttp import ClientError, ClientSession
 
 from .const import GEOCODER_URL
+from .districts import District, split_district
 from .matching import Location
 
 DEFAULT_TIMEOUT: Final = 15.0
@@ -65,6 +66,24 @@ class GeocodedPlace:
         )
 
     @classmethod
+    def for_district(cls, district: District) -> GeocodedPlace:
+        """Return a whole district, which the geocoder does not know."""
+        return cls(
+            city=district.name,
+            city_id=district.city_id,
+            commune_id=district.commune_id,
+            street=None,
+            street_id=None,
+            house_number=None,
+            postal_code=None,
+            latitude=None,
+            longitude=None,
+            voivodeship=district.voivodeship,
+            county=district.city,
+            commune=district.name,
+        )
+
+    @classmethod
     def from_api(cls, data: Mapping[str, Any]) -> GeocodedPlace | None:
         """Build from one result of the geocoder; ``None`` if unusable."""
         city, city_id = _text(data.get("city")), _code(data.get("simc"), 7)
@@ -104,6 +123,21 @@ class GugikGeocoder:
         self._session = session
         self._url = url
         self._timeout = timeout
+
+    async def async_find(self, query: str) -> list[GeocodedPlace]:
+        """Find places like :meth:`async_search`, and districts of Łódź too.
+
+        The geocoder knows Łódź as a whole: a district alone is watched as
+        it is, and a street in one is looked up in the city, whose addresses
+        match the district's outages.
+        """
+        places = await self.async_search(query)
+        if places or (found := split_district(query)) is None:
+            return places
+        district, rest = found
+        if not rest:
+            return [GeocodedPlace.for_district(district)]
+        return await self.async_search(f"{district.city}, {rest}")
 
     async def async_search(self, query: str) -> list[GeocodedPlace]:
         """Find places matching free text such as ``"Łódź, Piotrkowska 104"``."""

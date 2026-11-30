@@ -70,6 +70,11 @@ falls back to normalized names only when a code is missing. A ULIC code
 names a street *name*, shared by every "Polna" in the country, so a street
 matches only together with its locality.
 
+The feed lists Łódź by its five districts, each with a SIMC and a commune
+code of its own, while the geocoder only knows the whole city.
+`districts.py` holds the five: a location in Łódź matches any of them, and
+the config flow accepts a district by name.
+
 The outline polygons in the feed are not used: in a sample, most affected
 addresses lay outside their outage's outline.
 
