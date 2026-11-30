@@ -97,6 +97,8 @@ labels are defined in [`.github/labels.yml`](.github/labels.yml).
 
 CI runs the pre-commit hooks (ruff, mypy, eslint, prettier, tsc, zizmor and
 more), both test suites, hassfest and the HACS validation.
+Every CI job starts with StepSecurity's Harden-Runner, which records the
+network connections the job makes (audit mode), to spot an unexpected one.
 
 ## Releasing
 
@@ -107,7 +109,9 @@ the next release:
 - the version: `breaking-change` bumps the major version, `enhancement` the
   minor one, anything else the patch;
 - `pge_dystrybucja_outages.zip`, which HACS installs, built from that commit
-  with the version in its manifest and signed build provenance.
+  with the version in its manifest and signed build provenance;
+- `pge_dystrybucja_outages.spdx.json`, the software bill of materials of the
+  zip: the card's production dependencies, as the integration has none.
 
 To release, open the draft under **Releases**, review the notes and publish
 it; the tag is created then. Published releases are immutable. For another
