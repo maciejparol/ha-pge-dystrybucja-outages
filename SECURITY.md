@@ -25,9 +25,14 @@ it, or about the dashboard card, are especially welcome.
 
 Releases are immutable, and `pge_dystrybucja_outages.zip` carries signed
 build provenance: GitHub Actions built it from the tagged commit of this
-repository. With the [GitHub CLI](https://cli.github.com):
+repository. From v0.1.1 on, each release also includes
+`pge_dystrybucja_outages.spdx.json`, a software bill of materials (SPDX) of
+what the zip contains, attested for the zip the same way. With the
+[GitHub CLI](https://cli.github.com):
 
 ```sh
-gh release verify v0.1.0 --repo maciejparol/ha-pge-dystrybucja-outages
+gh release verify v0.1.1 --repo maciejparol/ha-pge-dystrybucja-outages
 gh attestation verify pge_dystrybucja_outages.zip --repo maciejparol/ha-pge-dystrybucja-outages
+gh attestation verify pge_dystrybucja_outages.zip --repo maciejparol/ha-pge-dystrybucja-outages \
+  --predicate-type https://spdx.dev/Document/v2.3
 ```

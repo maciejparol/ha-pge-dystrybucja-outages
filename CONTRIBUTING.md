@@ -107,7 +107,9 @@ the next release:
 - the version: `breaking-change` bumps the major version, `enhancement` the
   minor one, anything else the patch;
 - `pge_dystrybucja_outages.zip`, which HACS installs, built from that commit
-  with the version in its manifest and signed build provenance.
+  with the version in its manifest and signed build provenance;
+- `pge_dystrybucja_outages.spdx.json`, the software bill of materials of the
+  zip: the card's production dependencies, as the integration has none.
 
 To release, open the draft under **Releases**, review the notes and publish
 it; the tag is created then. Published releases are immutable. For another
