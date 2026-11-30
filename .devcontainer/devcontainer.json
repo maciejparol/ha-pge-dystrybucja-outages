@@ -4,7 +4,7 @@
   "features": {
     "ghcr.io/devcontainers-extra/features/mise:1": {},
     // Docker CE: the default Moby packages do not exist for Debian trixie.
-    "ghcr.io/devcontainers/features/docker-in-docker:2": { "moby": false }
+    "ghcr.io/devcontainers/features/docker-in-docker:4": { "moby": false }
   },
   // Linux builds of the Python and Node packages live in volumes, apart from
   // the ones a macOS or Windows host keeps in the same folder.
