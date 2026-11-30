@@ -1,0 +1,93 @@
+[project]
+name = "ha-pge-dystrybucja"
+version = "0.1.0"
+description = "Home Assistant integration for PGE Dystrybucja planned outages and power failures"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.14.2"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "mypy==2.4.1",
+    "pytest-homeassistant-custom-component==0.13.375",
+    "ruff==0.17.6",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+target-version = "py314"
+line-length = 88
+extend-exclude = ["tests/fixtures"]
+
+[tool.ruff.per-file-target-version]
+# The collector runs on whatever always-on box is at hand.
+"tools/collector/*.py" = "py39"
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = [
+    "COM812",  # conflicts with the formatter
+    "CPY001",
+    "D203",
+    "D213",
+    "EM101",
+    "EM102",
+    "TRY003",
+    "TC001",   # annotations are lazy since Python 3.14 (PEP 649)
+    "TC002",
+    "TC003",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = [
+    "ARG001",  # fixtures are injected by name
+    "D",
+    "PLR0913",
+    "PLR0917",
+    "PLR2004",
+    "S101",
+    "SLF001",
+]
+"tools/collector/*.py" = [
+    "S310",
+    "T201",
+]
+
+[tool.ruff.lint.isort]
+force-sort-within-sections = true
+known-first-party = ["custom_components.pge_dystrybucja"]
+combine-as-imports = true
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.mypy]
+python_version = "3.14"
+strict = true
+warn_unreachable = true
+enable_error_code = ["ignore-without-code", "redundant-self", "truthy-bool"]
+explicit_package_bases = true
+files = ["custom_components", "tests", "tools"]
+
+[[tool.mypy.overrides]]
+module = ["pytest_homeassistant_custom_component.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+addopts = "--strict-markers --strict-config"
+filterwarnings = ["error::pytest.PytestUnraisableExceptionWarning"]
+
+[tool.coverage.run]
+source = ["custom_components.pge_dystrybucja"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+exclude_also = ["if TYPE_CHECKING:"]
