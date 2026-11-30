@@ -27,14 +27,19 @@ _DASHES = str.maketrans(dict.fromkeys("\u2010\u2011\u2012\u2013\u2014\u2212", "-
 
 _LONE_LETTER = r"(?![a-ząćęłńóśźż])"
 
-_RANGE = re.compile(
-    r"(?:(?P<parity>(?:nie)?parzyst[a-ząćęłńóśźż]*)\s+)?"
+_PARITY = r"(?P<parity>(?:nie)?parzyst[a-ząćęłńóśźż]*)"
+_BOUNDS = (
     r"(?:(?:nr|numery)\.?\s*:?\s*)?"
     r"(?:od\s+)?(?:(?:nr|numeru)\.?\s*)?"
     rf"(?P<first>\d+)\s?[a-z]?{_LONE_LETTER}"
     r"\s*(?:-|do\s+(?:(?:nr|numeru)\.?\s*)?)\s*"
     rf"(?P<last>\d+)\s?[a-z]?{_LONE_LETTER}"
 )
+# The side of the street is written either before the ranges ("nr parzyste
+# od 2 do 18") or after them ("2-34 parzyste 1-15 nieparzyste").
+_RANGE_PARITY_BEFORE = re.compile(rf"(?:{_PARITY}\s+)?{_BOUNDS}")
+_RANGE_PARITY_AFTER = re.compile(rf"{_BOUNDS}(?:\s*\(?\s*{_PARITY})?")
+_FIRST_DIGIT = re.compile(r"\d")
 # A number with an optional letter suffix ("12a", "11aa", or "12 a" for the
 # letters a-h only, so that conjunctions such as "1 i 1A" stay apart) and an
 # optional slash part ("2/4", "45 /4", "16/A"). A number may follow a letter
@@ -118,6 +123,14 @@ def normalize_house_number(value: str) -> str:
     return _SLASH_LETTER.sub("", _WHITESPACE.sub("", value).casefold())
 
 
+def _range_pattern(text: str) -> re.Pattern[str]:
+    parity = _PARITY_ONLY.search(text)
+    digit = _FIRST_DIGIT.search(text)
+    if parity and digit and digit.start() < parity.start():
+        return _RANGE_PARITY_AFTER
+    return _RANGE_PARITY_BEFORE
+
+
 def _numeric_part(value: str) -> int | None:
     match = _LEADING_NUMBER.match(value)
     return int(match.group()) if match else None
@@ -151,7 +164,7 @@ class HouseNumbers:
             )
             return " "
 
-        text = _RANGE.sub(take_range, text)
+        text = _range_pattern(text).sub(take_range, text)
         numbers = frozenset(
             normalize_house_number(match["number"]) for match in _SINGLE.finditer(text)
         )
