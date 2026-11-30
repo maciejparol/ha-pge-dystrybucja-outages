@@ -97,6 +97,12 @@ STRINGS = {
             "geocoder_unavailable": (
                 "The address lookup service (GUGiK) is not responding. Try again later."
             ),
+            "cannot_connect": (
+                "The PGE Dystrybucja outage list is not responding. Try again later."
+            ),
+            "feed_blocked": (
+                "The PGE Dystrybucja outage list refused the request. Try again later."
+            ),
             "already_configured": "This address is already being watched.",
             "reconfigure_successful": "The address has been changed.",
             "unknown": "Unexpected error",
@@ -202,6 +208,14 @@ STRINGS = {
             ),
             "geocoder_unavailable": (
                 "Usługa wyszukiwania adresów (GUGiK) nie odpowiada. "
+                "Spróbuj ponownie później."
+            ),
+            "cannot_connect": (
+                "Lista wyłączeń PGE Dystrybucja nie odpowiada. "
+                "Spróbuj ponownie później."
+            ),
+            "feed_blocked": (
+                "Lista wyłączeń PGE Dystrybucja odrzuciła zapytanie. "
                 "Spróbuj ponownie później."
             ),
             "already_configured": "Ten adres jest już obserwowany.",
@@ -341,6 +355,8 @@ def build(language: str) -> dict:
             "error": {
                 "address_not_found": c["address_not_found"],
                 "geocoder_unavailable": c["geocoder_unavailable"],
+                "cannot_connect": c["cannot_connect"],
+                "feed_blocked": c["feed_blocked"],
             },
             "abort": {
                 "already_configured": c["already_configured"],

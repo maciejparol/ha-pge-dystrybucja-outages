@@ -31,7 +31,9 @@
     },
     "error": {
       "address_not_found": "Nie znaleziono takiego adresu. Sprawdź pisownię albo dopisz gminę.",
-      "geocoder_unavailable": "Usługa wyszukiwania adresów (GUGiK) nie odpowiada. Spróbuj ponownie później."
+      "geocoder_unavailable": "Usługa wyszukiwania adresów (GUGiK) nie odpowiada. Spróbuj ponownie później.",
+      "cannot_connect": "Lista wyłączeń PGE Dystrybucja nie odpowiada. Spróbuj ponownie później.",
+      "feed_blocked": "Lista wyłączeń PGE Dystrybucja odrzuciła zapytanie. Spróbuj ponownie później."
     },
     "abort": {
       "already_configured": "Ten adres jest już obserwowany.",

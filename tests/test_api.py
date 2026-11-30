@@ -9,6 +9,7 @@ from pytest_homeassistant_custom_component.test_util.aiohttp import (
 )
 
 from custom_components.pge_dystrybucja_outages.api import (
+    PROBE_REGION,
     PgeDystrybucjaBlockedError,
     PgeDystrybucjaClient,
     PgeDystrybucjaConnectionError,
@@ -93,3 +94,23 @@ async def test_errors(
     aioclient_mock.get(FEED_URL, **response)
     with pytest.raises(error, match=message):
         await PgeDystrybucjaClient(mocked_session).async_get_outages()
+
+
+async def test_check(
+    aioclient_mock: AiohttpClientMocker, mocked_session: ClientSession
+) -> None:
+    aioclient_mock.get(
+        FEED_URL, params={"regionIdentifier": PROBE_REGION}, json=[], headers=JSON
+    )
+    await PgeDystrybucjaClient(mocked_session).async_check()
+    assert aioclient_mock.mock_calls[0][1].query == {"regionIdentifier": "999"}
+
+
+async def test_check_rejects_unexpected_answers(
+    aioclient_mock: AiohttpClientMocker, mocked_session: ClientSession
+) -> None:
+    aioclient_mock.get(
+        FEED_URL, params={"regionIdentifier": PROBE_REGION}, json={}, headers=JSON
+    )
+    with pytest.raises(PgeDystrybucjaResponseError, match="dict"):
+        await PgeDystrybucjaClient(mocked_session).async_check()

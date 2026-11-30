@@ -13,6 +13,7 @@
 [![HACS](https://img.shields.io/badge/HACS-custom-41BDF5.svg)](https://hacs.xyz/docs/faq/custom_repositories/)
 [![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.10%2B-18BCF2.svg)](https://www.home-assistant.io/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Quality scale: Platinum, self-assessed](https://img.shields.io/badge/quality%20scale-platinum%20(self--assessed)-6E4A9E.svg)](custom_components/pge_dystrybucja_outages/quality_scale.yaml)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/dashboard-dark.png">
@@ -29,6 +30,7 @@
 ## Contents
 
 - [Features](#features)
+- [Use cases](#use-cases)
 - [How it works](#how-it-works)
 - [Installation](#installation)
 - [Configuration](#configuration)
@@ -37,7 +39,9 @@
 - [Notifications blueprint](#notifications-blueprint)
 - [Dashboard](#dashboard)
 - [How close is an outage?](#how-close-is-an-outage)
+- [Known limitations](#known-limitations)
 - [FAQ and troubleshooting](#faq-and-troubleshooting)
+- [Removal](#removal)
 - [Privacy](#privacy)
 - [Po polsku](#po-polsku)
 - [Contributing](#contributing)
@@ -65,6 +69,20 @@
 - **Light on PGE's servers.** Only your distribution region is downloaded,
   once per 5 minutes, shared by all addresses in it.
 - **English and Polish.**
+
+## Use cases
+
+- **Plan around a maintenance outage**: a notification when it is
+  announced, a reminder the evening before, and the calendar for the week.
+- **Shut equipment down cleanly** before power goes: a server, a NAS, a
+  heat pump, with a calendar trigger a few minutes before the start.
+- **Know when power should come back** during a failure, and get told when
+  the failure is cleared early.
+- **Keep an eye on another place**: a holiday cottage, your parents' house,
+  a small business, a farm.
+- **Watch a whole street or locality**, for example as a building
+  administrator or a village administrator.
+- **A wall tablet** with the ready-made dashboard.
 
 ## How it works
 
@@ -289,6 +307,23 @@ the classification as a label; automations get it as `proximity`.
 | `same_locality` | Other streets of the same locality. | with *this locality* or wider |
 | `same_commune` | Other localities of the same commune. | with *this commune* |
 
+## Known limitations
+
+- **PGE Dystrybucja's area only.** It covers most of eastern and central
+  Poland; other operators (Enea, Energa, Tauron, Stoen) are not covered.
+- **An unofficial source.** The outage list is not a documented API. It can
+  change or start rejecting requests; a repair issue then says so.
+- **Failures arrive late.** PGE lists a failure once it has been reported,
+  and its expected end is an estimate that may move.
+- **House numbers are free text.** Unusual wording is reported as
+  *uncertain* rather than skipped, which can mean an occasional false alarm.
+  A missed outage is worth an issue with PGE's exact wording.
+- **The region is learned.** It needs at least one outage published in the
+  same county; until then the national list is checked every 30 minutes.
+- **No power, no Home Assistant.** Failure news at your own address only
+  reaches you if Home Assistant and its internet connection run on a UPS.
+- **Polish addresses only**, as the geocoder covers Poland.
+
 ## FAQ and troubleshooting
 
 <details>
@@ -341,6 +376,16 @@ language (**Settings → System → General**), while the dashboard follows
 each user's language.
 
 </details>
+
+## Removal
+
+1. **Settings → Devices & services → PGE Dystrybucja Outages**, then for each
+   address **⋮ → Delete**. Its entities, its device and what it remembered
+   about seen outages are removed.
+2. Remove dashboards built from the card or the ready-made dashboard, and
+   automations created from the blueprint; they do not go away on their own.
+3. **HACS → PGE Dystrybucja Outages → ⋮ → Remove**, then restart Home
+   Assistant.
 
 ## Privacy
 

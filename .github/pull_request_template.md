@@ -17,4 +17,5 @@
 - [ ] Tests cover the change; a new house number phrasing has a case in `tests/test_house_numbers.py`
 - [ ] User-facing text changed in `scripts/translations.py` or `frontend/src/localize.ts`, in English and Polish
 - [ ] README and CONTRIBUTING describe any new behaviour or option
+- [ ] `quality_scale.yaml` still holds
 - [ ] No real addresses or place names in fixtures, tests or screenshots

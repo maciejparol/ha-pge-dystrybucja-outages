@@ -22,6 +22,9 @@ from .models import InvalidOutageError, Outage
 _LOGGER = logging.getLogger(__name__)
 
 DEFAULT_TIMEOUT: Final = 30.0
+# No region has this id, so the feed answers with an empty list: the
+# cheapest request that proves the feed is reachable and serves JSON.
+PROBE_REGION: Final = "999"
 DEFAULT_USER_AGENT: Final = "HomeAssistant-PGE-Dystrybucja"
 
 _REFUSED: Final = frozenset(
@@ -93,6 +96,14 @@ class PgeDystrybucjaClient:
         if skipped:
             _LOGGER.debug("Skipped %d of %d outage entries", skipped, len(payload))
         return OutageFeed(tuple(outages), skipped, datetime.now(PGE_TIMEZONE))
+
+    async def async_check(self) -> None:
+        """Raise if the feed cannot be reached or does not answer with a list."""
+        payload = await self._async_get_json({"regionIdentifier": PROBE_REGION})
+        if not isinstance(payload, list):
+            raise PgeDystrybucjaResponseError(
+                f"expected a list of outages, got {type(payload).__name__}"
+            )
 
     async def _async_get_json(self, params: Mapping[str, str] | None) -> Any:  # noqa: ANN401
         try:
