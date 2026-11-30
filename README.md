@@ -1,6 +1,11 @@
 <div align="center">
 
-# PGE Dystrybucja for Home Assistant
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="custom_components/pge_dystrybucja/brand/dark_logo@2x.png">
+  <img alt="PGE Dystrybucja Outages" src="custom_components/pge_dystrybucja/brand/logo@2x.png" height="88">
+</picture>
+
+# PGE Dystrybucja Outages for Home Assistant
 
 **Planned power outages and power failures announced by PGE Dystrybucja, for your address.**
 
@@ -94,7 +99,7 @@ better than a missed outage.
 
 1. Open HACS, then **⋮ → Custom repositories**, add
    `https://github.com/maciejparol/ha-pge-dystrybucja` as an **Integration**.
-2. Find **PGE Dystrybucja** and download it.
+2. Find **PGE Dystrybucja Outages** and download it.
 3. Restart Home Assistant.
 
 ### Manually
@@ -106,9 +111,9 @@ Home Assistant.
 
 ## Configuration
 
-[![Open your Home Assistant instance and start setting up PGE Dystrybucja.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=pge_dystrybucja)
+[![Open your Home Assistant instance and start setting up PGE Dystrybucja Outages.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=pge_dystrybucja)
 
-**Settings → Devices & services → Add integration → PGE Dystrybucja**, then
+**Settings → Devices & services → Add integration → PGE Dystrybucja Outages**, then
 enter the address:
 
 | You enter | It watches |
@@ -240,14 +245,14 @@ the same outage replace each other instead of piling up.
 
 ### Ready-made dashboard
 
-**Settings → Dashboards → Add dashboard → PGE Dystrybucja** (under
+**Settings → Dashboards → Add dashboard → PGE Dystrybucja Outages** (under
 *Custom*). It shows every watched address and a shared calendar, and updates
 itself when addresses are added or renamed.
 
 ### Card
 
 The card comes with the integration: there is no resource to add. Pick
-**PGE Dystrybucja** in the card picker, or:
+**PGE Dystrybucja Outages** in the card picker, or:
 
 ```yaml
 type: custom:pge-dystrybucja-card
@@ -290,7 +295,7 @@ the classification as a label; automations get it as `proximity`.
 <summary><b>PGE lists an outage for my address, but Home Assistant does not.</b></summary>
 
 Download the diagnostics (**Settings → Devices & services → PGE
-Dystrybucja → ⋮ → Download diagnostics**; the address is redacted) and
+Dystrybucja Outages → ⋮ → Download diagnostics**; the address is redacted) and
 [open an issue](https://github.com/maciejparol/ha-pge-dystrybucja/issues/new/choose)
 with it and PGE's exact wording of the affected houses. House number lists
 are free text, and every new phrasing found in the wild becomes a test case.
@@ -348,18 +353,18 @@ each user's language.
 
 **Instalacja:** HACS → ⋮ → *Custom repositories* → dodaj
 `https://github.com/maciejparol/ha-pge-dystrybucja` jako *Integration*,
-pobierz *PGE Dystrybucja* i zrestartuj Home Assistant.
+pobierz *PGE Dystrybucja Outages* i zrestartuj Home Assistant.
 
 **Konfiguracja:** *Ustawienia → Urządzenia oraz usługi → Dodaj integrację →
-PGE Dystrybucja* i wpisz adres, np. `Łódź, Piotrkowska 100`, wieś z numerem
+PGE Dystrybucja Outages* i wpisz adres, np. `Łódź, Piotrkowska 100`, wieś z numerem
 domu, jeśli nie ma tam ulic, albo samą ulicę lub miejscowość, żeby obserwować
 całą. Każdy kolejny adres (działka, rodzice) dodajesz osobno. W opcjach
 ustawisz, jak daleko od adresu wyłączenie jeszcze się liczy (adres, ulica,
 miejscowość, gmina), czy zgłaszać niepewne dopasowania, rodzaje wyłączeń
 i horyzont.
 
-**Dashboard:** *Ustawienia → Dashboardy → Dodaj dashboard → PGE Dystrybucja*,
-albo karta *PGE Dystrybucja* na dowolnym dashboardzie.
+**Dashboard:** *Ustawienia → Dashboardy → Dodaj dashboard → PGE Dystrybucja Outages*,
+albo karta *PGE Dystrybucja Outages* na dowolnym dashboardzie.
 
 **Powiadomienia:** zaimportuj [blueprint](#notifications-blueprint), wybierz
 encję *Zmiany w wyłączeniach*, telefon i język wiadomości.

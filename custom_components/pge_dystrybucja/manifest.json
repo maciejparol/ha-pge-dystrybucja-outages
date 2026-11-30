@@ -1,6 +1,6 @@
 {
   "domain": "pge_dystrybucja",
-  "name": "PGE Dystrybucja",
+  "name": "PGE Dystrybucja Outages",
   "after_dependencies": ["frontend"],
   "codeowners": ["@maciejparol"],
   "config_flow": true,

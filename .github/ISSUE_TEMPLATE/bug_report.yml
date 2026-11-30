@@ -40,7 +40,7 @@ body:
     attributes:
       label: Diagnostics
       description: >-
-        Settings → Devices & services → PGE Dystrybucja → ⋮ → Download
+        Settings → Devices & services → PGE Dystrybucja Outages → ⋮ → Download
         diagnostics, then drag the file here. The address is redacted.
   - type: textarea
     id: logs

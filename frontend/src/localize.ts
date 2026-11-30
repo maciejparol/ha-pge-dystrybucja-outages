@@ -39,7 +39,7 @@ const en = {
   "dashboard.title": "Power outages",
   "dashboard.calendar": "Calendar",
   "dashboard.empty":
-    "No address is watched yet. Add one in Settings → Devices & services → Add integration → PGE Dystrybucja.",
+    "No address is watched yet. Add one in Settings → Devices & services → Add integration → PGE Dystrybucja Outages.",
 } as const;
 
 export type Key = keyof typeof en;
@@ -85,7 +85,7 @@ const pl: Record<Key, string> = {
   "dashboard.title": "Wyłączenia prądu",
   "dashboard.calendar": "Kalendarz",
   "dashboard.empty":
-    "Żaden adres nie jest jeszcze obserwowany. Dodaj go w Ustawienia → Urządzenia oraz usługi → Dodaj integrację → PGE Dystrybucja.",
+    "Żaden adres nie jest jeszcze obserwowany. Dodaj go w Ustawienia → Urządzenia oraz usługi → Dodaj integrację → PGE Dystrybucja Outages.",
 };
 
 export const TRANSLATIONS: Record<string, Record<Key, string>> = { en, pl };

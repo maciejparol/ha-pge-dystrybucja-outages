@@ -36,7 +36,7 @@ const t = localizer(document.documentElement.lang || navigator.language);
 window.customCards ??= [];
 register(window.customCards, {
   type: CARD_TYPE,
-  name: "PGE Dystrybucja",
+  name: "PGE Dystrybucja Outages",
   description: t("card.description"),
   preview: true,
   documentationURL: DOCUMENTATION,
@@ -46,9 +46,9 @@ window.customStrategies ??= [];
 register(window.customStrategies, {
   type: STRATEGY_TYPE,
   strategyType: "dashboard",
-  name: "PGE Dystrybucja",
+  name: "PGE Dystrybucja Outages",
   description: t("strategy.description"),
   documentationURL: DOCUMENTATION,
 });
 
-console.info(`PGE Dystrybucja card ${__VERSION__}`);
+console.info(`PGE Dystrybucja Outages card ${__VERSION__}`);
