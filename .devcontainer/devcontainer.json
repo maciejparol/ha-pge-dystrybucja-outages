@@ -1,0 +1,54 @@
+{
+  "name": "PGE Dystrybucja Outages",
+  "image": "mcr.microsoft.com/devcontainers/base:2-trixie",
+  "features": {
+    "ghcr.io/devcontainers-extra/features/mise:1": {},
+    // Docker CE: the default Moby packages do not exist for Debian trixie.
+    "ghcr.io/devcontainers/features/docker-in-docker:2": { "moby": false }
+  },
+  // Linux builds of the Python and Node packages live in volumes, apart from
+  // the ones a macOS or Windows host keeps in the same folder.
+  "mounts": [
+    "source=pge-outages-venv,target=${containerWorkspaceFolder}/.venv,type=volume",
+    "source=pge-outages-node-modules,target=${containerWorkspaceFolder}/frontend/node_modules,type=volume"
+  ],
+  "containerEnv": {
+    "MISE_TRUSTED_CONFIG_PATHS": "${containerWorkspaceFolder}",
+    "MISE_YES": "1",
+    // pnpm keeps its store on the project's drive, which here is the host.
+    "pnpm_config_store_dir": "/home/vscode/.cache/pnpm-store"
+  },
+  "postCreateCommand": ".devcontainer/post-create.sh",
+  "forwardPorts": [8123],
+  "portsAttributes": {
+    "8123": { "label": "Home Assistant (mise run dev)", "onAutoForward": "notify" }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "charliermarsh.ruff",
+        "ms-python.python",
+        "ms-python.mypy-type-checker",
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode",
+        "runem.lit-plugin",
+        "redhat.vscode-yaml",
+        "keesschollaart.vscode-home-assistant"
+      ],
+      "settings": {
+        "python.defaultInterpreterPath": "${containerWorkspaceFolder}/.venv/bin/python",
+        "python.testing.pytestEnabled": true,
+        "mypy-type-checker.importStrategy": "fromEnvironment",
+        "[python]": {
+          "editor.defaultFormatter": "charliermarsh.ruff",
+          "editor.formatOnSave": true,
+          "editor.codeActionsOnSave": { "source.organizeImports": "explicit" }
+        },
+        "[typescript][javascript][json][jsonc]": {
+          "editor.defaultFormatter": "esbenp.prettier-vscode",
+          "editor.formatOnSave": true
+        }
+      }
+    }
+  }
+}
