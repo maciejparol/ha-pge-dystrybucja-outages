@@ -70,6 +70,24 @@ describe("poland-power-outages-card", () => {
     );
   });
 
+  it("shows the description where an operator lists no addresses", async () => {
+    const card = await mount(hass("en", subscribe), {
+      device_id: "dev1",
+      show_addresses: true,
+    });
+    listener?.(
+      data([
+        {
+          ...outage(),
+          addresses: [],
+          description: "Pino Guowo: Mymki 2-2a, Dirina 10.",
+        },
+      ]),
+    );
+    await card.updateComplete;
+    expect(text(card)).toContain("Pino Guowo: Mymki 2-2a, Dirina 10.");
+  });
+
   it("subscribes again after the integration reloads", async () => {
     const card = await mount(hass("en", subscribe), { device_id: "dev1" });
     listener?.({ reload: true });

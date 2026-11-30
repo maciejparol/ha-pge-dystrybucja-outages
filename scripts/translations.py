@@ -96,8 +96,9 @@ STRINGS = {
                 "Which distribution system operator delivers electricity to "
                 "{address}? Its name is on the electricity bill, as the "
                 "distribution system operator (OSD); it is not always the "
-                "company that sells the electricity. The operators listed are "
-                "those supported so far."
+                "company that sells the electricity. An operator that confirms "
+                "it serves the address is selected; check it against the bill. "
+                "The operators listed are those supported so far."
             ),
             "operator_data": "Operator",
             "address_not_found": (
@@ -228,11 +229,12 @@ STRINGS = {
             "place_data": "Adres",
             "operator_title": "Operator",
             "operator_description": (
-                "Który operator systemu dystrybucyjnego dostarcza prąd pod adres "
-                "{address}? Jego nazwę znajdziesz na rachunku za prąd jako "
-                "operatora systemu dystrybucyjnego (OSD); nie zawsze jest to "
-                "firma, która sprzedaje prąd. Na liście są operatorzy "
-                "obsługiwani na razie."
+                "Który operator systemu dystrybucyjnego (OSD) dostarcza prąd pod "
+                "adres {address}? Jego nazwa jest na rachunku za prąd; nie "
+                "zawsze to ta sama firma, która sprzedaje prąd. Jeśli operator "
+                "potwierdził, że obsługuje ten adres, jest już zaznaczony, ale "
+                "warto porównać to z rachunkiem. Integracja obsługuje na razie "
+                "tylko operatorów z tej listy."
             ),
             "operator_data": "Operator",
             "address_not_found": (
@@ -334,23 +336,26 @@ STRINGS = {
                 "komunikat zniknie wtedy sam. Jeśli się utrzymuje, sprawdź, czy "
                 "jest aktualizacja integracji."
             ),
-            "region_unknown_title": "Brak wyłączeń {operator} w pobliżu: {location}",
+            "region_unknown_title": (
+                "Brak wyłączeń operatora {operator} w pobliżu adresu {location}"
+            ),
             "region_unknown_description": (
-                "{operator} nie opublikował jeszcze żadnego wyłączenia w pobliżu "
-                "adresu {location}, więc nie wiadomo, który z jego rejonów go "
-                "obsługuje. Integracja sprawdza to dalej, coraz rzadziej, i "
-                "ustali rejon, gdy tylko w pobliżu pojawi się wyłączenie; ten "
-                "komunikat zniknie wtedy sam.\n\n"
-                "Jeśli {operator} nie obsługuje tego adresu, nic nie zostanie "
-                "dla niego zgłoszone: zmień konfigurację (⋮ → Zmień "
-                "konfigurację) i wybierz operatora z rachunku za prąd."
+                "Operator {operator} nie opublikował jeszcze żadnego wyłączenia "
+                "w pobliżu adresu {location}, więc nie wiadomo, który z jego "
+                "rejonów obsługuje ten adres. Integracja dalej to sprawdza, coraz "
+                "rzadziej, i ustali rejon, gdy tylko w pobliżu pojawi się jakieś "
+                "wyłączenie; wtedy ten komunikat zniknie sam.\n\n"
+                "Jeśli ten adres obsługuje inny operator, integracja nic dla "
+                "niego nie zgłosi. W ustawieniach integracji zmień konfigurację "
+                "adresu (menu ⋮) i wybierz operatora z rachunku za prąd."
             ),
             "not_served_title": "{operator} nie obsługuje adresu {location}",
             "not_served_description": (
-                "{operator} podaje, że nie dostarcza prądu pod adres {location}, "
-                "więc nie są dla niego zgłaszane żadne wyłączenia. Zmień "
-                "konfigurację adresu (⋮ → Zmień konfigurację) i wybierz "
-                "operatora systemu dystrybucyjnego (OSD) z rachunku za prąd."
+                "Według operatora {operator} adres {location} nie leży na jego "
+                "obszarze, więc integracja nie zgłosi dla niego żadnych "
+                "wyłączeń. W ustawieniach integracji zmień konfigurację adresu "
+                "(menu ⋮) i wybierz operatora systemu dystrybucyjnego (OSD) z "
+                "rachunku za prąd."
             ),
         },
     },

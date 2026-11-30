@@ -21,6 +21,10 @@ from custom_components.poland_power_outages.operators.pge.api import (
     PgeDystrybucjaConnectionError,
 )
 from custom_components.poland_power_outages.operators.pge.districts import DISTRICTS
+from custom_components.poland_power_outages.operators.tauron.api import (
+    TauronConnectionError,
+)
+from custom_components.poland_power_outages.operators.tauron.operator import Tauron
 
 from .conftest import load_fixture
 
@@ -40,6 +44,12 @@ def mock_geocoder() -> Iterator[AsyncMock]:
 @pytest.fixture(autouse=True)
 def mock_feed_check() -> Iterator[AsyncMock]:
     with patch.object(PgeDystrybucjaClient, "async_check", autospec=True) as mock:
+        yield mock
+
+
+@pytest.fixture(autouse=True)
+def mock_tauron_serves() -> Iterator[AsyncMock]:
+    with patch.object(Tauron, "async_serves", autospec=True, return_value=None) as mock:
         yield mock
 
 
@@ -337,5 +347,55 @@ async def test_operators_offered(hass: HomeAssistant, mock_geocoder: AsyncMock) 
     assert "suggested_value" not in (field.description or {})
     selector = result["data_schema"].schema[field]
     assert [option["label"] for option in selector.config["options"]] == [
-        "PGE Dystrybucja"
+        "PGE Dystrybucja",
+        "TAURON Dystrybucja",
     ]
+
+
+@pytest.mark.parametrize(
+    ("answer", "suggested"),
+    [
+        (True, "tauron"),
+        (False, None),
+        (None, None),
+        (TauronConnectionError("down"), None),
+        (TimeoutError(), None),
+    ],
+)
+async def test_operator_suggested(
+    hass: HomeAssistant,
+    mock_geocoder: AsyncMock,
+    mock_tauron_serves: AsyncMock,
+    answer: object,
+    suggested: str | None,
+) -> None:
+    """An operator that confirms it serves the address is chosen for the user."""
+    if isinstance(answer, BaseException):
+        mock_tauron_serves.side_effect = answer
+    else:
+        mock_tauron_serves.return_value = answer
+    mock_geocoder.return_value = places("village_house")
+    flow_id = await start(hass)
+    result = await hass.config_entries.flow.async_configure(
+        flow_id, {"address": "Pino Guowo 33"}
+    )
+    assert result["data_schema"] is not None
+    (field,) = result["data_schema"].schema
+    assert (field.description or {}).get("suggested_value") == suggested
+    location = mock_tauron_serves.call_args.args[1]
+    assert (location.city_id, location.house_number) == ("9000625", "33")
+
+
+async def test_tauron_chosen(hass: HomeAssistant, mock_geocoder: AsyncMock) -> None:
+    mock_geocoder.return_value = places("village_house")
+    flow_id = await start(hass)
+    result = await hass.config_entries.flow.async_configure(
+        flow_id, {"address": "Pino Guowo 33"}
+    )
+    with patch.object(Tauron, "async_check", autospec=True) as check:
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {"operator": "tauron"}
+        )
+    assert check.called
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["data"]["operator"] == "tauron"

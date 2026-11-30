@@ -1,6 +1,7 @@
 """Config flow: look up an address to watch and tune what is reported."""
 
-from typing import Any
+import asyncio
+from typing import Any, Final
 
 from homeassistant.config_entries import (
     SOURCE_RECONFIGURE,
@@ -51,6 +52,7 @@ from .operators import OperatorBlockedError, OperatorError
 from .operators.registry import OPERATORS
 
 CONF_PLACE = "place"
+SUGGESTION_TIMEOUT: Final = 15.0
 
 
 def location_unique_id(place: GeocodedPlace) -> str:
@@ -69,6 +71,7 @@ class OutagesConfigFlow(ConfigFlow, domain=DOMAIN):
         """Initialize the flow."""
         self._places: list[GeocodedPlace] = []
         self._place: GeocodedPlace | None = None
+        self._suggested: str | None = None
 
     @staticmethod
     @callback
@@ -178,6 +181,9 @@ class OutagesConfigFlow(ConfigFlow, domain=DOMAIN):
             suggested = {
                 CONF_OPERATOR: self._get_reconfigure_entry().data[CONF_OPERATOR]
             }
+        elif not suggested:
+            self._suggested = self._suggested or await self._async_suggest(place)
+            suggested = {CONF_OPERATOR: self._suggested} if self._suggested else {}
         return self.async_show_form(
             step_id="operator",
             data_schema=self.add_suggested_values_to_schema(
@@ -186,6 +192,24 @@ class OutagesConfigFlow(ConfigFlow, domain=DOMAIN):
             errors=errors,
             description_placeholders={"address": place.name},
         )
+
+    async def _async_suggest(self, place: GeocodedPlace) -> str | None:
+        """Return the one operator that confirms it serves the place, if any."""
+        session = async_get_clientsession(self.hass)
+        location = place.to_location()
+
+        async def serves(key: str) -> bool | None:
+            operator = OPERATORS[key](session, USER_AGENT)
+            try:
+                async with asyncio.timeout(SUGGESTION_TIMEOUT):
+                    return await operator.async_serves(location)
+            except OperatorError, TimeoutError:
+                return None
+
+        keys = list(OPERATORS)
+        answers = await asyncio.gather(*(serves(key) for key in keys))
+        serving = [key for key, answer in zip(keys, answers, strict=True) if answer]
+        return serving[0] if len(serving) == 1 else None
 
     async def _async_check_operator(self, key: str) -> str | None:
         """Make sure the operator's service answers before setting anything up."""

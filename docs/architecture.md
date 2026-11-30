@@ -42,9 +42,10 @@ operators only through the contract in `operators/__init__.py`:
   whether it knows that area, and when to update next if not as usual; its
   `state` is kept across restarts.
 
-The config entry names its operator. Only PGE Dystrybucja is registered in
-`operators/registry.py` so far; the diagram describes it. TAURON
-Dystrybucja's client and text matching are ready to become its operator.
+The config entry names its operator, which the user chooses; an operator
+that can tell it serves the address (`Operator.async_serves`) is suggested.
+PGE Dystrybucja and TAURON Dystrybucja are registered in
+`operators/registry.py`; the diagram describes PGE.
 
 | Module | Home Assistant? | Responsibility |
 | --- | --- | --- |
@@ -54,7 +55,7 @@ Dystrybucja's client and text matching are ready to become its operator.
 | `operators/` | no | The contract between the integration and its operators (`Operator`, `Watch`, `Report`, errors), and the registry of operators. |
 | `geocoding.py` | aiohttp | The GUGiK client: free text to localities, streets and TERYT codes. |
 | `operators/pge/` | aiohttp | PGE Dystrybucja: the feed client with its errors and a two-byte reachability check (`api`), reading entries into the shared model (`feed`), learning the region of a location (`regions`), and the districts of Łódź (`districts`); matching by TERYT code (`matching`); the operator, which shares region feeds between locations and learns their regions (`operator`). |
-| `operators/tauron/` | aiohttp | TAURON Dystrybucja: its register looked up by TERYT code, and outages by address or commune (`api`, `models`); a watched place found in the hand-written text of an outage (`messages`). Not wired in yet. |
+| `operators/tauron/` | aiohttp | TAURON Dystrybucja: its register looked up by TERYT code, and outages by address or commune (`api`, `models`); a watched place found in the hand-written text of an outage (`messages`); the operator, which reads the outages of a location's commune, shared between its locations (`operator`). |
 | `coordinator.py` | yes | Updating through the operator, filtering by the options, event detection, reminders, persistence, repair issues. |
 | `entity.py` and the platforms | yes | Entities, and their refresh at outage window boundaries. |
 | `config_flow.py` | yes | Address lookup, choice among ambiguous places, the operator the user names, reconfiguration, options. |

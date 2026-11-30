@@ -94,6 +94,13 @@ class Operator(ABC):
     async def async_check(self) -> None:
         """Raise :class:`OperatorError` if the service cannot be used now."""
 
+    async def async_serves(self, location: Location) -> bool | None:
+        """Tell whether the operator serves the location, or None if unsure.
+
+        Only suggests the operator to the user, who chooses.
+        """
+        return None
+
     @abstractmethod
     def watch(self, location: Location, state: Mapping[str, Any]) -> Watch:
         """Start watching a location, resuming from what was kept."""

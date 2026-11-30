@@ -328,16 +328,20 @@ export class PowerOutagesCard extends LitElement {
           ${
             this.config?.show_addresses
               ? html`<div class="addresses">
-                  ${outage.addresses
-                    .map((address) =>
-                      [
-                        [address.city, address.street].filter(Boolean).join(", "),
-                        address.numbers,
-                      ]
-                        .filter(Boolean)
-                        .join(": "),
-                    )
-                    .join(" · ")}
+                  ${
+                    outage.addresses.length
+                      ? outage.addresses
+                          .map((address) =>
+                            [
+                              [address.city, address.street].filter(Boolean).join(", "),
+                              address.numbers,
+                            ]
+                              .filter(Boolean)
+                              .join(": "),
+                          )
+                          .join(" · ")
+                      : outage.description
+                  }
                 </div>`
               : nothing
           }

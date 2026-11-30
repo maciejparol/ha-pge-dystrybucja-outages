@@ -1,1 +1,1 @@
-"""TAURON Dystrybucja: southern Poland. Not wired in yet."""
+"""TAURON Dystrybucja: southern Poland."""

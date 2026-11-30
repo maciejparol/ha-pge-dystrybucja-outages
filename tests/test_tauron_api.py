@@ -125,6 +125,26 @@ async def test_get_commune_outages(
     assert len(answer.outages) == 1
 
 
+async def test_check(
+    aioclient_mock: AiohttpClientMocker, mocked_session: ClientSession
+) -> None:
+    aioclient_mock.get(
+        CITY_URL,
+        params={"cityName": "Probe", "citySIMC": "0000000"},
+        status=404,
+        headers=PROBLEM,
+    )
+    await TauronClient(mocked_session).async_check()
+
+
+async def test_check_blocked(
+    aioclient_mock: AiohttpClientMocker, mocked_session: ClientSession
+) -> None:
+    aioclient_mock.get(CITY_URL, status=403)
+    with pytest.raises(TauronBlockedError):
+        await TauronClient(mocked_session).async_check()
+
+
 async def test_unknown_code(
     aioclient_mock: AiohttpClientMocker, mocked_session: ClientSession
 ) -> None:

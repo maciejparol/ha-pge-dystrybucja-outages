@@ -158,7 +158,7 @@ var L=globalThis,U=L.ShadowRoot&&(L.ShadyCSS===void 0||L.ShadyCSS.nativeShadow)&
             ${i.proximity==="address"?l:u`<span class="chip">${s(`proximity.${i.proximity}`)}</span>`}
           </div>
           ${this.config?.show_addresses?u`<div class="addresses">
-                  ${i.addresses.map(a=>[[a.city,a.street].filter(Boolean).join(", "),a.numbers].filter(Boolean).join(": ")).join(" · ")}
+                  ${i.addresses.length?i.addresses.map(a=>[[a.city,a.street].filter(Boolean).join(", "),a.numbers].filter(Boolean).join(": ")).join(" · "):i.description}
                 </div>`:l}
         </div>
       </li>

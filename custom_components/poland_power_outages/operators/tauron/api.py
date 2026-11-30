@@ -1,9 +1,9 @@
 """Client for the outage service of TAURON Dystrybucja.
 
-Not used by the integration yet. A place is looked up in TAURON's register
-by its TERYT codes, then its outages are searched for: by address where it
-has a street, or by commune, which also covers villages without streets
-(the address search requires a street).
+A place is looked up in TAURON's register by its TERYT codes, then its
+outages are searched for: by address where it has a street, or by commune,
+which also covers villages without streets (the address search requires a
+street).
 """
 
 import asyncio
@@ -16,6 +16,7 @@ from typing import Any, Final
 from aiohttp import ClientError, ClientSession
 
 from ...const import HTTP_TIMEOUT, TIMEZONE, USER_AGENT
+from .. import OperatorBlockedError, OperatorError
 from .const import API_URL
 from .models import TauronCity, TauronOutageList, TauronStreet
 
@@ -24,7 +25,7 @@ _REFUSED: Final = frozenset(
 )
 
 
-class TauronError(Exception):
+class TauronError(OperatorError):
     """Base class for errors talking to the TAURON Dystrybucja service."""
 
 
@@ -32,7 +33,7 @@ class TauronConnectionError(TauronError):
     """The service could not be reached."""
 
 
-class TauronBlockedError(TauronError):
+class TauronBlockedError(TauronError, OperatorBlockedError):
     """The request was refused, most likely by bot protection."""
 
 
@@ -42,6 +43,11 @@ class TauronResponseError(TauronError):
 
 class TauronNotFoundError(TauronError):
     """TAURON's register has no locality or street with the given code."""
+
+
+# No locality has this code, so the register answers 404: the cheapest
+# request that proves the service is reachable and serves JSON.
+_PROBE: Final = ("Probe", "0000000")
 
 
 def _timestamp(moment: datetime) -> str:
@@ -65,6 +71,13 @@ class TauronClient:
         self._url = url
         self._headers = {"User-Agent": user_agent, "Accept": "application/json"}
         self._timeout = timeout
+
+    async def async_check(self) -> None:
+        """Raise if the service cannot be reached or answers unexpectedly."""
+        try:
+            await self.async_get_city(*_PROBE)
+        except TauronNotFoundError:
+            return
 
     async def async_get_city(self, name: str, simc: str) -> TauronCity:
         """Return the locality with a TERYT SIMC code, anywhere in Poland."""

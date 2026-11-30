@@ -30,7 +30,7 @@
       },
       "operator": {
         "title": "Operator",
-        "description": "Which distribution system operator delivers electricity to {address}? Its name is on the electricity bill, as the distribution system operator (OSD); it is not always the company that sells the electricity. The operators listed are those supported so far.",
+        "description": "Which distribution system operator delivers electricity to {address}? Its name is on the electricity bill, as the distribution system operator (OSD); it is not always the company that sells the electricity. An operator that confirms it serves the address is selected; check it against the bill. The operators listed are those supported so far.",
         "data": {
           "operator": "Operator"
         }
