@@ -46,9 +46,9 @@ DIGITS = re.compile(r"\d+")
         ("202 - 206A(parzyste);", set(), [(202, 206, EVEN)], ""),
         (
             "(nr parzyste od 2 do 18, nr nieparzyste od 3 do 19, działki nr: 92/7)",
-            {"92/7"},
+            set(),
             [(2, 18, EVEN), (3, 19, ODD)],
-            "działki",
+            "",
         ),
         ("(posesje nr 1 i 1A)", {"1", "1a"}, [], ""),
         ("(bloki nr: 188", {"188"}, [], ""),
@@ -56,11 +56,16 @@ DIGITS = re.compile(r"\d+")
         ("K/520, K/526 B", {"520", "526b"}, [], "k k"),
         ("16/A, 25 /A, 45 /4", {"16a", "25a", "45/4"}, [], ""),
         ("11AA, 11A", {"11aa", "11a"}, [], ""),
-        ("DZ.451/", {"451"}, [], "dz"),
-        ("uliczka z numerami 2 + ZK 1/2/2/1", {"2", "1/2"}, [], "uliczka z zk 2/1"),
+        ("DZ.451/", set(), [], ""),
+        ("uliczka z numerami 2 + ZK 1/2/2/1", {"2"}, [], "uliczka z zk 1/2/2/1"),
+        ("7 N, 7 M, 21 C", {"7n", "7m", "21c"}, [], ""),
+        ("15 I 17, 19 W GŁĘBI", {"15", "17", "19"}, [], "w głębi"),
         ("cała", set(), [], ""),
         ("wszystkie numery", set(), [], ""),
         ("(posesja nr 1 - firma KIKIN)", {"1"}, [], "firma kikin"),
+        ("Od 32 do końca.", set(), [(32, WHOLE_SIDE, ANY)], ""),
+        ("od nr 163 i 166 do konca", {"163"}, [(166, WHOLE_SIDE, ANY)], ""),
+        ("nr parzyste od 2 do końca", set(), [(2, WHOLE_SIDE, EVEN)], ""),
         ("1 PGR", {"1"}, [], "pgr"),
         ("(wieś i kolonia)", set(), [], "wieś kolonia"),
         ("(dawna Promki Nowa)", set(), [], "dawna promki nowa"),
@@ -79,6 +84,23 @@ def test_parse(
     assert parsed.ranges == tuple(HouseNumberRange(*r) for r in ranges)
     assert parsed.remainder == remainder
     assert parsed.raw == raw
+
+
+@pytest.mark.parametrize(
+    ("raw", "plots", "vague"),
+    [
+        ("Krótka 21 C, dz.33/26 i dz.33/25", {"33/26", "33/25"}, False),
+        ("działka nr 375, dz. nr 445", {"375", "445"}, False),
+        ("8 i dz. przyległe", set(), True),
+        ("stacja 2861 obwód numer 1", set(), True),
+        ("2, 4 oraz odbiorcy ze złącza kablowego nr 23543", set(), True),
+        ("2, 4", set(), False),
+    ],
+)
+def test_plots_and_network_elements(raw: str, plots: set[str], *, vague: bool) -> None:
+    parsed = HouseNumbers.parse(raw)
+    assert parsed.plots == plots
+    assert parsed.vague is vague
 
 
 def test_parse_none_is_unrestricted() -> None:
@@ -110,6 +132,14 @@ def test_parse_none_is_unrestricted() -> None:
         ("", None, NumberMatch.ALL),
         ("(wieś i kolonia)", "7", NumberMatch.UNKNOWN),
         ("33", "bez numeru", NumberMatch.NOT_LISTED),
+        ("2, 4, dz. 15/3", "4", NumberMatch.LISTED),
+        ("2, 4, dz. 15/3", "6", NumberMatch.NOT_LISTED),
+        ("2, 4, dz. 15/3", None, NumberMatch.NOT_LISTED),
+        ("dz. 15/3", "6", NumberMatch.UNKNOWN),
+        ("dz. 15/3", None, NumberMatch.NOT_LISTED),
+        ("stacja 2861 obwód numer 1", "1", NumberMatch.UNKNOWN),
+        ("Od 32 do końca", "170", NumberMatch.LISTED),
+        ("Od 32 do końca", "30", NumberMatch.NOT_LISTED),
     ],
 )
 def test_match(raw: str, house_number: str | None, expected: NumberMatch) -> None:
@@ -149,8 +179,9 @@ def test_real_feed_loses_no_numbers(full_feed: list[dict[str, Any]]) -> None:
         understood = {int(n) for n in DIGITS.findall(" ".join(parsed.numbers))}
         for bounds in parsed.ranges:
             understood |= {bounds.first, bounds.last}
+        understood |= {int(n) for n in DIGITS.findall(" ".join(parsed.plots))}
         kept = {int(n) for n in DIGITS.findall(parsed.remainder)}
         leftovers += bool(kept)
         assert {int(n) for n in DIGITS.findall(raw)} <= understood | kept, raw
-    # Unparsed digits are plot numbers and cable joint ids ("ZK 1/2/2/1").
+    # Unparsed digits are cable joint and station ids ("ZK 1/2/2/1").
     assert leftovers <= len(lists) // 100

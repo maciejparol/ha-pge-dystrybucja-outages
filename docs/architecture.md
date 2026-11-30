@@ -86,10 +86,12 @@ addresses lay outside their outage's outline.
 
 House numbers are free text: lists, ranges (`1 - 6`, `od nr 1 do 17`),
 sides of a street written before or after a range (`nr parzyste od 2 do 18`,
-`2-34 parzyste`), forms like `K/520` or `16/A`, and prose. Parsing is
-deliberately generous: every number in the text counts, and a list that is
-only prose counts as *uncertain*. A false alarm is better than a missed
-outage.
+`2-34 parzyste`), to the end of a street (`od 32 do końca`), forms like
+`K/520`, `16/A` or `7 M`, and prose. Parsing is deliberately generous: every
+number in the text counts, and a list that is only prose counts as
+*uncertain*. Plots (`dz. 24/35`), stations and cable joints are no house
+numbers but may be any house: a list that names only those is *uncertain*
+too. A false alarm is better than a missed outage.
 
 A location without a house number watches its whole street or locality:
 an outage of any house in it affects the place itself, so it is `address`,
