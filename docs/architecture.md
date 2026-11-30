@@ -1,0 +1,165 @@
+# Architecture
+
+How the integration turns PGE Dystrybucja's outage list into entities, events
+and a dashboard, and why it is built the way it is. Read this before a larger
+change; [CONTRIBUTING.md](../CONTRIBUTING.md) covers the setup and the checks.
+
+## At a glance
+
+```mermaid
+flowchart LR
+    subgraph internet[Internet]
+        feed[(PGE Dystrybucja<br>outage feed)]
+        gugik[(GUGiK<br>geocoder)]
+    end
+
+    subgraph ha[Home Assistant]
+        flow[Config flow] -- "address → TERYT codes, once" --> gugik
+        flow -- "is the feed up?" --> feed
+        cache[RegionFeedCache] -- "region list, every 5 min" --> feed
+        coord[Coordinator<br>one per address] --> cache
+        coord --> match[matching<br>house_numbers]
+        coord <--> store[(Store<br>seen outages, region)]
+        coord --> entities[Binary sensors · Sensors<br>Calendar · Event]
+        coord --> repairs[Repair issues]
+        coord --> ws[WebSocket<br>subscription]
+    end
+
+    ws --> card[Dashboard card<br>and strategy]
+```
+
+One config entry watches one address. Everything that knows nothing about
+Home Assistant lives in its own module and is tested on its own.
+
+| Module | Home Assistant? | Responsibility |
+| --- | --- | --- |
+| `models.py` | no | The feed's entries as typed objects: `Outage`, `OutageAddress`, `TimeWindow`, times in Europe/Warsaw. |
+| `house_numbers.py` | no | Parses PGE's free-text house number lists into numbers, ranges and sides of a street. |
+| `matching.py` | no | Relates an outage to a `Location` on the `Proximity` scale; `Scope` decides what is reported. |
+| `regions.py` | no | Learns the distribution region of a location from outages published around it. |
+| `api.py` | aiohttp | The feed client, its errors, and a two-byte reachability check. |
+| `geocoding.py` | aiohttp | The GUGiK client: free text to localities, streets and TERYT codes. |
+| `coordinator.py` | yes | Fetching, filtering by the options, region learning, event detection, persistence. |
+| `entity.py` and the platforms | yes | Entities, and their refresh at outage window boundaries. |
+| `config_flow.py` | yes | Address lookup, choice among ambiguous places, reconfiguration, options. |
+| `websocket_api.py`, `frontend.py` | yes | Data for the card, and serving the card itself. |
+| `frontend/` | browser | The card and the dashboard strategy (TypeScript, Lit). |
+
+## One update, step by step
+
+1. The coordinator asks the `RegionFeedCache` for its region's list. Locations
+   in the same region share one download for four minutes; the server caches
+   the feed for five, so polling faster gains nothing.
+2. Each entry becomes an `Outage`. Entries that cannot be read are skipped and
+   counted, never fatal.
+3. `match_outages` classifies every outage against the location. Outages
+   whose proximity is not reported under the current `Scope`, or whose kind
+   is switched off, or which have ended, are dropped.
+4. `detect_events` compares the result with what was stored after the last
+   update and yields `planned_outage_announced`, `failure_reported`,
+   `outage_rescheduled`, `outage_revoked` and `outage_cleared`.
+5. The new state is saved, listeners are notified: entities write their
+   state, the event entity fires once per event, and every subscribed card
+   receives the outages.
+
+## Matching
+
+PGE lists affected places with [TERYT](https://eteryt.stat.gov.pl/) codes:
+SIMC for localities and ULIC for street names. Matching compares codes and
+falls back to normalized names only when a code is missing. A ULIC code
+names a street *name*, shared by every "Polna" in the country, so a street
+matches only together with its locality.
+
+The outline polygons in the feed are not used: in a sample, most affected
+addresses lay outside their outage's outline.
+
+House numbers are free text: lists, ranges (`1 - 6`, `od nr 1 do 17`),
+sides of a street written before or after a range (`nr parzyste od 2 do 18`,
+`2-34 parzyste`), forms like `K/520` or `16/A`, and prose. Parsing is
+deliberately generous: every number in the text counts, and a list that is
+only prose counts as *uncertain*. A false alarm is better than a missed
+outage.
+
+The `Proximity` scale, from most to least specific: `address`, `street`,
+`locality`, `uncertain`, `same_street`, `same_locality`, `same_commune`. The
+first four affect the location itself; the rest are reported only under a
+wider `Scope`.
+
+## Regions
+
+Filtering the feed by region cuts a download from megabytes to tens of
+kilobytes, but there is no published list of regions. The first update
+therefore downloads the national list and picks the region that most
+outages in the same locality, then commune, then county belong to. The
+region is stored and verified against the national list once a day. Until
+it is known, the national list is polled every 30 minutes and a repair
+issue explains that the address may be outside PGE Dystrybucja's area.
+
+## Events
+
+Each reported outage is remembered as a small fingerprint: kind, proximity,
+description, windows and whether it was revoked. The first update after
+setup is a baseline and fires nothing; so does the first update after the
+options change, since the set of reported outages changes with them. The
+fingerprints are stored, so a restart does not repeat news. An outage that
+disappears before the end of its last window is *cleared*; one that ends on
+time disappears silently.
+
+## Time
+
+States depend on the clock as much as on the feed: an outage starts at
+08:00 whether or not an update happens at 08:00. Every entity schedules a
+refresh at the next window boundary of any reported outage, so binary
+sensors, the restoration sensor and the calendar change on the minute.
+
+## The card
+
+The card is bundled with esbuild into `www/` and committed, so HACS
+installs it with the integration. `frontend.py` serves it under a URL that
+carries a hash of its content and registers it as an extra module, so it
+loads on every dashboard without a resource, is cached for a month, and is
+replaced right after an update.
+
+The card subscribes to `pge_dystrybucja_outages/subscribe_outages` for its
+device and receives the outages after every update. When the config entry
+reloads, the subscription ends with `{"reload": true}` and the card
+subscribes again. Status, countdowns and formatting are computed in the
+browser, in Home Assistant's time zone and clock format.
+
+The dashboard strategy builds a section per address and a shared calendar,
+and regenerates when the entity or device registry changes.
+
+## Tests
+
+- The Python suite runs against Home Assistant through
+  `pytest-homeassistant-custom-component`. Fixtures are recordings of the
+  live feed and geocoder with every place name, code and coordinate replaced
+  by consistent stand-ins.
+- `test_house_numbers.py` checks every list of a full national snapshot:
+  no number written by PGE may be lost.
+- The card is tested with vitest in happy-dom; formatting tests pin the time
+  zone to Europe/Warsaw.
+
+## Decisions
+
+| Decision | Why |
+| --- | --- |
+| Codes, not polygons | The polygons miss most addresses; TERYT codes match exactly. |
+| Generous parsing, *uncertain* | Missing an outage is worse than an occasional false alarm. |
+| Learned region | No published list; filtering saves PGE's servers and users' bandwidth. |
+| One entry per address | Each address has its own region, options and device. |
+| No services | Entities, the calendar and the event entity cover the use cases. |
+| Card bundled, URL hashed | Works right after installation and never shows a stale build. |
+| No third-party library | Two small HTTP clients do not justify a package to maintain. |
+
+## Where to change what
+
+| Change | Files |
+| --- | --- |
+| A new house number phrasing | `house_numbers.py`, `tests/test_house_numbers.py` |
+| How outages relate to an address | `matching.py`, `tests/test_matching.py` |
+| A new entity | a platform module, `scripts/translations.py`, `icons.json`, README |
+| User-facing text | `scripts/translations.py` (then `mise run translations`), `frontend/src/localize.ts` |
+| An event type | `coordinator.py` (`OutageEventType`, `detect_events`), translations, the blueprint |
+| The card | `frontend/src/`, then `mise run build` |
+| An option | `const.py`, `config_flow.py`, `coordinator.py` (`Preferences`), translations, README |

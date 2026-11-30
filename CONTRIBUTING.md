@@ -24,6 +24,9 @@ Container**, or create a GitHub Codespace. The
 [development container](.devcontainer/devcontainer.json) installs the same
 tools, the editor extensions and Docker, so `mise run dev` works inside it.
 
+Before a larger change, read [the architecture](docs/architecture.md): how
+an update flows, how matching and regions work, and why.
+
 ## Everyday tasks
 
 | Task | |
@@ -60,6 +63,7 @@ pick up the new build without clearing their cache.
 | `blueprints/` | The notifications blueprint. |
 | `scripts/translations.py` | The source of `strings.json` and `translations/`. |
 | `tests/` | Integration tests, with anonymized recordings of the PGE feed in `fixtures/`. |
+| `docs/` | [The architecture](docs/architecture.md) and the README images. |
 | `tools/collector/` | A standalone recorder of the feed, for studying how outages evolve. |
 
 ## Conventions
