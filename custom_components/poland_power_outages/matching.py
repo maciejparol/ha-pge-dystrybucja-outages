@@ -136,7 +136,7 @@ _LOCALITY_WIDE = {
     NumberMatch.UNKNOWN: Proximity.UNCERTAIN,
     NumberMatch.NOT_LISTED: Proximity.SAME_LOCALITY,
 }
-_ON_STREET = {
+ON_STREET = {
     NumberMatch.LISTED: Proximity.ADDRESS,
     NumberMatch.ALL: Proximity.STREET,
     NumberMatch.UNKNOWN: Proximity.UNCERTAIN,
@@ -179,7 +179,7 @@ def classify_address(address: OutageAddress, location: Location) -> Proximity | 
             return Proximity.ADDRESS if location.street is None else Proximity.UNCERTAIN
         return _LOCALITY_WIDE[numbers]
     if _same_street(address, location):
-        return _ON_STREET[numbers]
+        return ON_STREET[numbers]
     return Proximity.SAME_LOCALITY
 
 

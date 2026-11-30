@@ -44,7 +44,7 @@ operator.
 | `matching.py` | no | Relates an outage to a `Location` on the `Proximity` scale; `Scope` decides what is reported. |
 | `geocoding.py` | aiohttp | The GUGiK client: free text to localities, streets and TERYT codes. |
 | `operators/pge/` | aiohttp | PGE Dystrybucja: the feed client with its errors and a two-byte reachability check (`api`), reading entries into the shared model (`feed`), learning the region of a location (`regions`), and the districts of Łódź (`districts`). |
-| `operators/tauron/` | aiohttp | TAURON Dystrybucja: its register looked up by TERYT code, and outages by address or commune (`api`, `models`). Not wired in yet. |
+| `operators/tauron/` | aiohttp | TAURON Dystrybucja: its register looked up by TERYT code, and outages by address or commune (`api`, `models`); a watched place found in the hand-written text of an outage (`messages`). Not wired in yet. |
 | `coordinator.py` | yes | Fetching, filtering by the options, region learning, event detection, persistence. |
 | `entity.py` and the platforms | yes | Entities, and their refresh at outage window boundaries. |
 | `config_flow.py` | yes | Address lookup, choice among ambiguous places, reconfiguration, options. |
@@ -103,6 +103,14 @@ The `Proximity` scale, from most to least specific: `address`, `street`,
 `locality`, `uncertain`, `same_street`, `same_locality`, `same_commune`. The
 first four affect the location itself; the rest are reported only under a
 wider `Scope`.
+
+TAURON Dystrybucja writes the affected places as free text only, each
+region in its own way. Its text is not parsed into addresses: it is searched
+for the watched place, the locality first (also declined after *w*, as in
+*w Nowym Targu*), then the street within that locality's part of the text,
+then the house numbers after the street. Plots, stations, estates, hamlets
+and prose make the result *uncertain*. Where TAURON lists the address
+points of an outage and knows the watched house, that decides first.
 
 ## Regions
 
