@@ -301,7 +301,7 @@ the classification as a label; automations get it as `proximity`.
 
 | `proximity` | Meaning | Reported |
 | --- | --- | --- |
-| `address` | The house is listed, or falls into a listed range. | always |
+| `address` | The house is listed, or falls into a listed range. When a whole street or locality is watched: any of its houses. | always |
 | `street` | The whole street is affected. | always |
 | `locality` | The whole locality is affected. | always |
 | `uncertain` | Affected houses are described in words, e.g. *"odbiorcy zasilani ze stacji…"*, or numbered without a street. | by default |

@@ -80,6 +80,12 @@ deliberately generous: every number in the text counts, and a list that is
 only prose counts as *uncertain*. A false alarm is better than a missed
 outage.
 
+A location without a house number watches its whole street or locality:
+an outage of any house in it affects the place itself, so it is `address`,
+and `street` or `locality` only when all of it is affected. Numbers listed
+without a street are `uncertain` for a watched street, which they may not be
+on.
+
 The `Proximity` scale, from most to least specific: `address`, `street`,
 `locality`, `uncertain`, `same_street`, `same_locality`, `same_commune`. The
 first four affect the location itself; the rest are reported only under a
