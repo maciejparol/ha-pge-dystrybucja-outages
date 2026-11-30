@@ -9,7 +9,7 @@ repos:
       - id: check-merge-conflict
       - id: check-toml
       - id: check-yaml
-        args: [--allow-multiple-documents]  # pnpm-lock.yaml
+        args: [--allow-multiple-documents, --unsafe]  # pnpm-lock, blueprint !input
       - id: detect-private-key
       - id: end-of-file-fixer
         exclude: &bundle ^custom_components/pge_dystrybucja/www/
