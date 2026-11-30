@@ -1,0 +1,85 @@
+# Contributing
+
+Thanks for helping. The most valuable contributions are reports of outages
+that were missed or wrongly matched: PGE writes the affected houses as free
+text, and every new phrasing becomes a test case. Please attach the
+diagnostics and PGE's exact wording to such reports.
+
+## Setup
+
+The tools are pinned in [`mise.toml`](mise.toml), [`.python-version`](.python-version)
+and [`.nvmrc`](.nvmrc). With [mise](https://mise.jdx.dev):
+
+```sh
+mise install       # Python, Node, uv and pnpm
+mise run setup     # dependencies and the pre-commit hook
+```
+
+Without mise, install [uv](https://docs.astral.sh/uv/) and
+[pnpm](https://pnpm.io/) and run the commands of the `setup` task in
+`mise.toml`.
+
+## Everyday tasks
+
+| Task | |
+| --- | --- |
+| `mise run check` | Everything CI checks: lint, types and both test suites. |
+| `mise run lint` | All pre-commit hooks on the whole repository. |
+| `mise run test` | Python and card tests. `test:python` and `test:frontend` run one. |
+| `mise run test:docker` | Both test suites in containers, nothing installed locally. |
+| `mise run dev` | Home Assistant with the integration at http://localhost:8123. |
+| `mise run dev:restart` | Load changed Python code or a new card build. |
+| `mise run build` / `watch` | Bundle the card once, or on every change. |
+| `mise run translations` | Regenerate the translation files. |
+
+`mise tasks` lists them all.
+
+## Trying it in Home Assistant
+
+`mise run dev` starts Home Assistant in Docker with `custom_components/`
+and the blueprint mounted, and its configuration in `.devhome/` (ignored by
+git). After onboarding, add the integration with a real address: it talks
+to the live PGE and GUGiK services. Set `HA_PORT` for another port.
+
+For card work, run `mise run watch` next to it and `mise run dev:restart`
+after a change: the card's URL carries a hash of its content, so browsers
+pick up the new build without clearing their cache.
+
+## Project layout
+
+| Path | |
+| --- | --- |
+| `custom_components/pge_dystrybucja/` | The integration. `api`, `models`, `house_numbers`, `matching`, `regions` and `geocoding` do not depend on Home Assistant. |
+| `custom_components/pge_dystrybucja/www/` | The built card. Generated: do not edit. |
+| `frontend/` | The card and dashboard strategy: TypeScript, Lit, esbuild, vitest. |
+| `blueprints/` | The notifications blueprint. |
+| `scripts/translations.py` | The source of `strings.json` and `translations/`. |
+| `tests/` | Integration tests, with real recordings of the PGE feed in `fixtures/`. |
+| `tools/collector/` | A standalone recorder of the feed, for studying how outages evolve. |
+
+## Conventions
+
+- Code, identifiers, comments and commit messages are in English; Polish
+  belongs in `scripts/translations.py` and the card's `localize.ts`.
+- Change user-facing text in `scripts/translations.py`, then run
+  `mise run translations`. The pre-commit hook rejects stale files.
+- The built card is committed so HACS users get it. The pre-commit hook
+  rebuilds it and fails if the result differs from what is staged.
+- A new house number phrasing gets a case in `tests/test_house_numbers.py`;
+  a matching rule gets one in `tests/test_matching.py`.
+- Commit messages: a short imperative subject, a body that explains why.
+
+## Pull requests
+
+1. Branch from `main`.
+2. `mise run check` passes.
+3. Describe what changes for users, and how you tested it.
+
+CI runs the pre-commit hooks (ruff, mypy, eslint, prettier, tsc, zizmor and
+more), both test suites, hassfest and the HACS validation.
+
+## Releasing
+
+1. Update `version` in `custom_components/pge_dystrybucja/manifest.json`.
+2. Merge to `main` and publish a GitHub release tagged `vX.Y.Z`.
+3. The release workflow attaches `pge_dystrybucja.zip`, which HACS installs.

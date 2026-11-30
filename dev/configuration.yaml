@@ -1,0 +1,22 @@
+# Configuration of the local Home Assistant started by `mise run dev`.
+# It is copied to .devhome/ on the first start; edit that copy, not this one.
+default_config:
+
+homeassistant:
+  name: PGE Dystrybucja dev
+  time_zone: Europe/Warsaw
+  country: PL
+  unit_system: metric
+  currency: PLN
+  latitude: 52.07
+  longitude: 19.48
+  elevation: 120
+
+automation: !include automations.yaml
+script: !include scripts.yaml
+scene: !include scenes.yaml
+
+logger:
+  default: warning
+  logs:
+    custom_components.pge_dystrybucja: debug

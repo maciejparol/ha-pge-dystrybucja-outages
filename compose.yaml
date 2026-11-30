@@ -1,0 +1,56 @@
+# Local Home Assistant to try the integration, and the test suites in
+# containers. Usually driven through mise (see mise.toml):
+#   mise run dev          Home Assistant at http://localhost:8123
+#   mise run test:docker  both test suites, nothing installed locally
+name: pge-dystrybucja
+
+services:
+  homeassistant:
+    image: ghcr.io/home-assistant/home-assistant:2026.11.3
+    ports:
+      - "${HA_PORT:-8123}:8123"
+    environment:
+      TZ: Europe/Warsaw
+    volumes:
+      - ./.devhome:/config
+      - ./custom_components:/config/custom_components:ro
+      - ./blueprints/automation/pge_dystrybucja:/config/blueprints/automation/pge_dystrybucja:ro
+
+  tests-python:
+    profiles: [test]
+    image: ghcr.io/astral-sh/uv:0.13.10-python3.14-trixie-slim
+    working_dir: /src
+    environment:
+      UV_PROJECT_ENVIRONMENT: /venv
+      UV_LINK_MODE: copy
+      COVERAGE_FILE: /tmp/.coverage
+      PYTHONDONTWRITEBYTECODE: "1"
+    volumes:
+      - .:/src:ro
+      - uv-cache:/root/.cache/uv
+    command: >-
+      sh -c "uv sync --locked --quiet
+      && uv run --frozen pytest -p no:cacheprovider --cov"
+
+  tests-frontend:
+    profiles: [test]
+    image: node:26.13.1-trixie-slim
+    working_dir: /src/frontend
+    environment:
+      CI: "true"
+    volumes:
+      - .:/src
+      # Keeps the container's Linux packages apart from the host's.
+      - frontend-node-modules:/src/frontend/node_modules
+      - pnpm-store:/pnpm-store
+    # Node 25+ ships without corepack, so npm only bootstraps pnpm itself.
+    command: >-
+      sh -c "npm install --global --silent pnpm@12.23.0
+      && pnpm config set store-dir /pnpm-store
+      && pnpm install --frozen-lockfile --reporter=silent
+      && pnpm test"
+
+volumes:
+  uv-cache:
+  frontend-node-modules:
+  pnpm-store:
