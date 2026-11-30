@@ -1,0 +1,21 @@
+{
+ "type": "street",
+ "found objects": 1,
+ "results": {
+  "1": {
+   "street": "Trikuty",
+   "teryt": "900900",
+   "simc": "9001175",
+   "ulic": "90313",
+   "city": "Chyrno",
+   "x": "27.3430000000000",
+   "y": "12.7130000000000",
+   "geometry_wkt": "POINT(27.3430000000000 12.7130000000000)",
+   "accuracy": "1",
+   "id": 1,
+   "jednostka": "{Chyrno,900900}",
+   "citypart": null,
+   "code": null
+  }
+ }
+}

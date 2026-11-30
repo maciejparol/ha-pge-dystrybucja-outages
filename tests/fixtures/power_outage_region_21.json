@@ -1,0 +1,4234 @@
+[
+ {
+  "description": "Pino Guowo; Pino-Promki",
+  "id": 641927,
+  "uuid": "a175b8c7-a60e-5f1d-9356-1ae69e3f1ec9",
+  "type": 1,
+  "regionIdentifier": "21",
+  "regionName": "Trynina-Steno",
+  "startAt": "2026-11-30 07:52:48",
+  "stopAt": "2026-11-30 09:00:00",
+  "dateRanges": [
+   {
+    "startAt": "2026-11-30 07:52:48",
+    "stopAt": "2026-11-30 09:00:00"
+   }
+  ],
+  "revoked": false,
+  "revokedDescription": null,
+  "addresses": [
+   {
+    "numbers": "33, 33b, 34, 36, 38, 39, 40, 41, 43, 44, 47, 9",
+    "teryt": {
+     "voivodeshipName": "KRUKICE",
+     "voivodeshipCode": "81",
+     "countyName": "tresosz",
+     "countyCode": "9034",
+     "communeName": "Stemin",
+     "communeCode": "903405",
+     "cityName": "Pino Guowo",
+     "citySym": "9000625",
+     "streetName": null,
+     "streetSymUl": null
+    }
+   },
+   {
+    "numbers": "1, 36",
+    "teryt": {
+     "voivodeshipName": "KRUKICE",
+     "voivodeshipCode": "81",
+     "countyName": "tresosz",
+     "countyCode": "9034",
+     "communeName": "Stemin",
+     "communeCode": "903405",
+     "cityName": "Pino-Promki",
+     "citySym": "9000626",
+     "streetName": null,
+     "streetSymUl": null
+    }
+   }
+  ],
+  "coordinates": [
+   {
+    "longitude": 28.263,
+    "latitude": 11.464
+   },
+   {
+    "longitude": 28.2618546,
+    "latitude": 11.4686472
+   },
+   {
+    "longitude": 28.2586806,
+    "latitude": 11.4722298
+   },
+   {
+    "longitude": 28.2542054,
+    "latitude": 11.4739271
+   },
+   {
+    "longitude": 28.249454,
+    "latitude": 11.4733502
+   },
+   {
+    "longitude": 28.2455149,
+    "latitude": 11.4706312
+   },
+   {
+    "longitude": 28.2432906,
+    "latitude": 11.4663932
+   },
+   {
+    "longitude": 28.2432906,
+    "latitude": 11.4616068
+   },
+   {
+    "longitude": 28.2455149,
+    "latitude": 11.4573688
+   },
+   {
+    "longitude": 28.249454,
+    "latitude": 11.4546498
+   },
+   {
+    "longitude": 28.2542054,
+    "latitude": 11.4540729
+   },
+   {
+    "longitude": 28.2586806,
+    "latitude": 11.4557702
+   },
+   {
+    "longitude": 28.2618546,
+    "latitude": 11.4593528
+   }
+  ],
+  "updatedAt": null,
+  "createdAt": "2026-11-30 07:52:48"
+ },
+ {
+  "description": "Toark; Trymewo",
+  "id": 641924,
+  "uuid": "ca646401-59f9-5532-9114-58b871995be6",
+  "type": 1,
+  "regionIdentifier": "21",
+  "regionName": "Trynina-Steno",
+  "startAt": "2026-11-30 07:41:44",
+  "stopAt": "2026-11-30 09:45:00",
+  "dateRanges": [
+   {
+    "startAt": "2026-11-30 07:41:44",
+    "stopAt": "2026-11-30 09:45:00"
+   }
+  ],
+  "revoked": false,
+  "revokedDescription": null,
+  "addresses": [
+   {
+    "numbers": "153",
+    "teryt": {
+     "voivodeshipName": "KRUKICE",
+     "voivodeshipCode": "81",
+     "countyName": "nyin",
+     "countyCode": "9036",
+     "communeName": "Maki",
+     "communeCode": "903601",
+     "cityName": "Toark",
+     "citySym": "9000598",
+     "streetName": null,
+     "streetSymUl": null
+    }
+   },
+   {
+    "numbers": "1, 10, 11, 12, 15, 15a, 16, 17, 18, 19, 2, 20, 21, 3, 4, 5, 6, 7, 8, 9",
+    "teryt": {
+     "voivodeshipName": "KRUKICE",
+     "voivodeshipCode": "81",
+     "countyName": "nyin",
+     "countyCode": "9036",
+     "communeName": "Burki",
+     "communeCode": "903602",
+     "cityName": "Trymewo",
+     "citySym": "9000609",
+     "streetName": null,
+     "streetSymUl": null
+    }
+   }
+  ],
+  "coordinates": [
+   {
+    "longitude": 26.799,
+    "latitude": 12.253
+   },
+   {
+    "longitude": 26.7986593,
+    "latitude": 12.2555882
+   },
+   {
+    "longitude": 26.7976603,
+    "latitude": 12.258
+   },
+   {
+    "longitude": 26.7960711,
+    "latitude": 12.2600711
+   },
+   {
+    "longitude": 26.794,
+    "latitude": 12.2616603
+   },
+   {
+    "longitude": 26.7915882,
+    "latitude": 12.2626593
+   },
+   {
+    "longitude": 26.789,
+    "latitude": 12.263
+   },
+   {
+    "longitude": 26.7864118,
+    "latitude": 12.2626593
+   },
+   {
+    "longitude": 26.784,
+    "latitude": 12.2616603
+   },
+   {
+    "longitude": 26.7819289,
+    "latitude": 12.2600711
+   },
+   {
+    "longitude": 26.7803397,
+    "latitude": 12.258
+   },
+   {
+    "longitude": 26.7793407,
+    "latitude": 12.2555882
+   },
+   {
+    "longitude": 26.779,
+    "latitude": 12.253
+   },
+   {
+    "longitude": 26.7793407,
+    "latitude": 12.2504118
+   },
+   {
+    "longitude": 26.7803397,
+    "latitude": 12.248
+   },
+   {
+    "longitude": 26.7819289,
+    "latitude": 12.2459289
+   },
+   {
+    "longitude": 26.784,
+    "latitude": 12.2443397
+   },
+   {
+    "longitude": 26.7864118,
+    "latitude": 12.2433407
+   },
+   {
+    "longitude": 26.789,
+    "latitude": 12.243
+   },
+   {
+    "longitude": 26.7915882,
+    "latitude": 12.2433407
+   },
+   {
+    "longitude": 26.794,
+    "latitude": 12.2443397
+   },
+   {
+    "longitude": 26.7960711,
+    "latitude": 12.2459289
+   },
+   {
+    "longitude": 26.7976603,
+    "latitude": 12.248
+   },
+   {
+    "longitude": 26.7986593,
+    "latitude": 12.2504118
+   }
+  ],
+  "updatedAt": null,
+  "createdAt": "2026-11-30 07:41:45"
+ },
+ {
+  "description": "Branewo",
+  "id": 638243,
+  "uuid": "d16927e0-eb73-5935-84f0-453de861722c",
+  "type": 2,
+  "regionIdentifier": "21",
+  "regionName": "Trynina-Steno",
+  "startAt": "2026-11-30 11:30:00",
+  "stopAt": "2026-11-30 14:00:00",
+  "dateRanges": [
+   {
+    "startAt": "2026-11-30 11:30:00",
+    "stopAt": "2026-11-30 14:00:00"
+   }
+  ],
+  "revoked": false,
+  "revokedDescription": null,
+  "addresses": [
+   {
+    "numbers": "1 2 3 4 5 7 8 9 10 11 15 16 17 18 19 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 64 65 82",
+    "teryt": {
+     "voivodeshipName": "KRUKICE",
+     "voivodeshipCode": "81",
+     "countyName": "tresosz",
+     "countyCode": "9034",
+     "communeName": "Briuty Dunki",
+     "communeCode": "903403",
+     "cityName": "Branewo",
+     "citySym": "9000610",
+     "streetName": null,
+     "streetSymUl": null
+    }
+   }
+  ],
+  "coordinates": [
+   {
+    "longitude": 25.244,
+    "latitude": 18.513
+   },
+   {
+    "longitude": 25.2437815,
+    "latitude": 18.5150791
+   },
+   {
+    "longitude": 25.2431355,
+    "latitude": 18.5170674
+   },
+   {
+    "longitude": 25.2420902,
+    "latitude": 18.5188779
+   },
+   {
+    "longitude": 25.2406913,
+    "latitude": 18.5204314
+   },
+   {
+    "longitude": 25.239,
+    "latitude": 18.5216603
+   },
+   {
+    "longitude": 25.2370902,
+    "latitude": 18.5225106
+   },
+   {
+    "longitude": 25.2350453,
+    "latitude": 18.5229452
+   },
+   {
+    "longitude": 25.2329547,
+    "latitude": 18.5229452
+   },
+   {
+    "longitude": 25.2309098,
+    "latitude": 18.5225106
+   },
+   {
+    "longitude": 25.229,
+    "latitude": 18.5216603
+   },
+   {
+    "longitude": 25.2273087,
+    "latitude": 18.5204314
+   },
+   {
+    "longitude": 25.2259098,
+    "latitude": 18.5188779
+   },
+   {
+    "longitude": 25.2248645,
+    "latitude": 18.5170674
+   },
+   {
+    "longitude": 25.2242185,
+    "latitude": 18.5150791
+   },
+   {
+    "longitude": 25.224,
+    "latitude": 18.513
+   },
+   {
+    "longitude": 25.2242185,
+    "latitude": 18.5109209
+   },
+   {
+    "longitude": 25.2248645,
+    "latitude": 18.5089326
+   },
+   {
+    "longitude": 25.2259098,
+    "latitude": 18.5071221
+   },
+   {
+    "longitude": 25.2273087,
+    "latitude": 18.5055686
+   },
+   {
+    "longitude": 25.229,
+    "latitude": 18.5043397
+   },
+   {
+    "longitude": 25.2309098,
+    "latitude": 18.5034894
+   },
+   {
+    "longitude": 25.2329547,
+    "latitude": 18.5030548
+   },
+   {
+    "longitude": 25.2350453,
+    "latitude": 18.5030548
+   },
+   {
+    "longitude": 25.2370902,
+    "latitude": 18.5034894
+   },
+   {
+    "longitude": 25.239,
+    "latitude": 18.5043397
+   },
+   {
+    "longitude": 25.2406913,
+    "latitude": 18.5055686
+   },
+   {
+    "longitude": 25.2420902,
+    "latitude": 18.5071221
+   },
+   {
+    "longitude": 25.2431355,
+    "latitude": 18.5089326
+   },
+   {
+    "longitude": 25.2437815,
+    "latitude": 18.5109209
+   }
+  ],
+  "updatedAt": "2026-11-23 13:09:27",
+  "createdAt": "2026-11-23 13:06:18"
+ },
+ {
+  "description": "Graica Graluty; Neark Wenosz",
+  "id": 639464,
+  "uuid": "982b22c6-73f1-540a-848d-77d217484d56",
+  "type": 2,
+  "regionIdentifier": "21",
+  "regionName": "Trynina-Steno",
+  "startAt": "2026-11-30 08:00:00",
+  "stopAt": "2026-11-30 16:00:00",
+  "dateRanges": [
+   {
+    "startAt": "2026-11-30 08:00:00",
+    "stopAt": "2026-11-30 16:00:00"
+   }
+  ],
+  "revoked": false,
+  "revokedDescription": null,
+  "addresses": [
+   {
+    "numbers": "1-5",
+    "teryt": {
+     "voivodeshipName": "KRUKICE",
+     "voivodeshipCode": "81",
+     "countyName": "tresosz",
+     "countyCode": "9034",
+     "communeName": "Plumany",
+     "communeCode": "903401",
+     "cityName": "Graica Graluty",
+     "citySym": "9000602",
+     "streetName": null,
+     "streetSymUl": null
+    }
+   },
+   {
+    "numbers": "1 2 4 5 6 10 11 12 15 18",
+    "teryt": {
+     "voivodeshipName": "KRUKICE",
+     "voivodeshipCode": "81",
+     "countyName": "tresosz",
+     "countyCode": "9034",
+     "communeName": "Stemin",
+     "communeCode": "903405",
+     "cityName": "Neark Wenosz",
+     "citySym": "9000624",
+     "streetName": null,
+     "streetSymUl": null
+    }
+   }
+  ],
+  "coordinates": [
+   {
+    "longitude": 27.024,
+    "latitude": 18.704
+   },
+   {
+    "longitude": 27.0232388,
+    "latitude": 18.7078268
+   },
+   {
+    "longitude": 27.0210711,
+    "latitude": 18.7110711
+   },
+   {
+    "longitude": 27.0178268,
+    "latitude": 18.7132388
+   },
+   {
+    "longitude": 27.014,
+    "latitude": 18.714
+   },
+   {
+    "longitude": 27.0101732,
+    "latitude": 18.7132388
+   },
+   {
+    "longitude": 27.0069289,
+    "latitude": 18.7110711
+   },
+   {
+    "longitude": 27.0047612,
+    "latitude": 18.7078268
+   },
+   {
+    "longitude": 27.004,
+    "latitude": 18.704
+   },
+   {
+    "longitude": 27.0047612,
+    "latitude": 18.7001732
+   },
+   {
+    "longitude": 27.0069289,
+    "latitude": 18.6969289
+   },
+   {
+    "longitude": 27.0101732,
+    "latitude": 18.6947612
+   },
+   {
+    "longitude": 27.014,
+    "latitude": 18.694
+   },
+   {
+    "longitude": 27.0178268,
+    "latitude": 18.6947612
+   },
+   {
+    "longitude": 27.0210711,
+    "latitude": 18.6969289
+   },
+   {
+    "longitude": 27.0232388,
+    "latitude": 18.7001732
+   }
+  ],
+  "updatedAt": null,
+  "createdAt": "2026-11-25 08:07:25"
+ },
+ {
+  "description": "Trynina Steno: ul. mjr. Klisin Gasuty-Kreno, ul. mjr. Skuski Kruski, ul. mjr. Lamina Gauty, ul. gen. Wekark Trykark, ul. Tikica Torica, ul. Skenow Krymark, ul. płk. Grekina Pruica, ul. por. Klalice Kusany, ul. 25 Donina Brysice",
+  "id": 639626,
+  "uuid": "90b1be88-c73c-5c22-a477-2f38fa8745cd",
+  "type": 2,
+  "regionIdentifier": "21",
+  "regionName": "Trynina-Steno",
+  "startAt": "2026-11-25 10:15:00",
+  "stopAt": "2026-11-30 17:00:00",
+  "dateRanges": [
+   {
+    "startAt": "2026-11-25 10:15:00",
+    "stopAt": "2026-11-30 17:00:00"
+   }
+  ],
+  "revoked": false,
+  "revokedDescription": null,
+  "addresses": [
+   {
+    "numbers": null,
+    "teryt": {
+     "voivodeshipName": "KRUKICE",
+     "voivodeshipCode": "81",
+     "countyName": "Trynina Steno",
+     "countyCode": "9046",
+     "communeName": "Trynina Steno",
+     "communeCode": "904600",
+     "cityName": "Trynina Steno",
+     "citySym": "9001197",
+     "streetName": "ul. mjr. Klisin Gasuty-Kreno",
+     "streetSymUl": "90800"
+    }
+   },
+   {
+    "numbers": null,
+    "teryt": {
+     "voivodeshipName": "KRUKICE",
+     "voivodeshipCode": "81",
+     "countyName": "Trynina Steno",
+     "countyCode": "9046",
+     "communeName": "Trynina Steno",
+     "communeCode": "904600",
+     "cityName": "Trynina Steno",
+     "citySym": "9001197",
+     "streetName": "ul. mjr. Skuski Kruski",
+     "streetSymUl": "90455"
+    }
+   },
+   {
+    "numbers": null,
+    "teryt": {
+     "voivodeshipName": "KRUKICE",
+     "voivodeshipCode": "81",
+     "countyName": "Trynina Steno",
+     "countyCode": "9046",
+     "communeName": "Trynina Steno",
+     "communeCode": "904600",
+     "cityName": "Trynina Steno",
+     "citySym": "9001197",
+     "streetName": "ul. mjr. Lamina Gauty",
+     "streetSymUl": "90337"
+    }
+   },
+   {
+    "numbers": null,
+    "teryt": {
+     "voivodeshipName": "KRUKICE",
+     "voivodeshipCode": "81",
+     "countyName": "Trynina Steno",
+     "countyCode": "9046",
+     "communeName": "Trynina Steno",
+     "communeCode": "904600",
+     "cityName": "Trynina Steno",
+     "citySym": "9001197",
+     "streetName": "ul. gen. Wekark Trykark",
+     "streetSymUl": "90110"
+    }
+   },
+   {
+    "numbers": null,
+    "teryt": {
+     "voivodeshipName": "KRUKICE",
+     "voivodeshipCode": "81",
+     "countyName": "Trynina Steno",
+     "countyCode": "9046",
+     "communeName": "Trynina Steno",
+     "communeCode": "904600",
+     "cityName": "Trynina Steno",
+     "citySym": "9001197",
+     "streetName": "ul. Tikica Torica",
+     "streetSymUl": "90486"
+    }
+   },
+   {
+    "numbers": null,
+    "teryt": {
+     "voivodeshipName": "KRUKICE",
+     "voivodeshipCode": "81",
+     "countyName": "Trynina Steno",
+     "countyCode": "9046",
+     "communeName": "Trynina Steno",
+     "communeCode": "904600",
+     "cityName": "Trynina Steno",
+     "citySym": "9001197",
+     "streetName": "ul. Skenow Krymark",
+     "streetSymUl": "90824"
+    }
+   },
+   {
+    "numbers": null,
+    "teryt": {
+     "voivodeshipName": "KRUKICE",
+     "voivodeshipCode": "81",
+     "countyName": "Trynina Steno",
+     "countyCode": "9046",
+     "communeName": "Trynina Steno",
+     "communeCode": "904600",
+     "cityName": "Trynina Steno",
+     "citySym": "9001197",
+     "streetName": "ul. płk. Grekina Pruica",
+     "streetSymUl": "90641"
+    }
+   },
+   {
+    "numbers": null,
+    "teryt": {
+     "voivodeshipName": "KRUKICE",
+     "voivodeshipCode": "81",
+     "countyName": "Trynina Steno",
+     "countyCode": "9046",
+     "communeName": "Trynina Steno",
+     "communeCode": "904600",
+     "cityName": "Trynina Steno",
+     "citySym": "9001197",
+     "streetName": "ul. por. Klalice Kusany",
+     "streetSymUl": "90325"
+    }
+   },
+   {
+    "numbers": null,
+    "teryt": {
+     "voivodeshipName": "KRUKICE",
+     "voivodeshipCode": "81",
+     "countyName": "Trynina Steno",
+     "countyCode": "9046",
+     "communeName": "Trynina Steno",
+     "communeCode": "904600",
+     "cityName": "Trynina Steno",
+     "citySym": "9001197",
+     "streetName": "ul. 25 Donina Brysice",
+     "streetSymUl": "90000"
+    }
+   }
+  ],
+  "coordinates": [
+   {
+    "longitude": 24.832,
+    "latitude": 11.477
+   },
+   {
+    "longitude": 24.8290711,
+    "latitude": 11.4840711
+   },
+   {
+    "longitude": 24.822,
+    "latitude": 11.487
+   },
+   {
+    "longitude": 24.8149289,
+    "latitude": 11.4840711
+   },
+   {
+    "longitude": 24.812,
+    "latitude": 11.477
+   },
+   {
+    "longitude": 24.8149289,
+    "latitude": 11.4699289
+   },
+   {
+    "longitude": 24.822,
+    "latitude": 11.467
+   },
+   {
+    "longitude": 24.8290711,
+    "latitude": 11.4699289
+   }
+  ],
+  "updatedAt": "2026-11-25 10:11:03",
+  "createdAt": "2026-11-25 10:10:18"
+ },
+ {
+  "description": "Gorina",
+  "id": 635426,
+  "uuid": "cd91b884-1221-57bf-a824-bf40b9606b3a",
+  "type": 2,
+  "regionIdentifier": "21",
+  "regionName": "Trynina-Steno",
+  "startAt": "2026-12-01 10:00:00",
+  "stopAt": "2026-12-01 12:00:00",
+  "dateRanges": [
+   {
+    "startAt": "2026-12-01 10:00:00",
+    "stopAt": "2026-12-01 12:00:00"
+   }
+  ],
+  "revoked": false,
+  "revokedDescription": null,
+  "addresses": [
+   {
+    "numbers": "57-68",
+    "teryt": {
+     "voivodeshipName": "KRUKICE",
+     "voivodeshipCode": "81",
+     "countyName": "nyin",
+     "countyCode": "9036",
+     "communeName": "Kaany",
+     "communeCode": "903604",
+     "cityName": "Gorina",
+     "citySym": "9000621",
+     "streetName": null,
+     "streetSymUl": null
+    }
+   }
+  ],
+  "coordinates": [
+   {
+    "longitude": 23.683,
+    "latitude": 10.393
+   },
+   {
+    "longitude": 23.6826858,
+    "latitude": 10.3954869
+   },
+   {
+    "longitude": 23.6817631,
+    "latitude": 10.3978175
+   },
+   {
+    "longitude": 23.6802897,
+    "latitude": 10.3998455
+   },
+   {
+    "longitude": 23.6783583,
+    "latitude": 10.4014433
+   },
+   {
+    "longitude": 23.6760902,
+    "latitude": 10.4025106
+   },
+   {
+    "longitude": 23.6736279,
+    "latitude": 10.4029803
+   },
+   {
+    "longitude": 23.6711262,
+    "latitude": 10.4028229
+   },
+   {
+    "longitude": 23.6687422,
+    "latitude": 10.4020483
+   },
+   {
+    "longitude": 23.6666258,
+    "latitude": 10.4007051
+   },
+   {
+    "longitude": 23.6649098,
+    "latitude": 10.3988779
+   },
+   {
+    "longitude": 23.6637022,
+    "latitude": 10.3966812
+   },
+   {
+    "longitude": 23.6630789,
+    "latitude": 10.3942533
+   },
+   {
+    "longitude": 23.6630789,
+    "latitude": 10.3917467
+   },
+   {
+    "longitude": 23.6637022,
+    "latitude": 10.3893188
+   },
+   {
+    "longitude": 23.6649098,
+    "latitude": 10.3871221
+   },
+   {
+    "longitude": 23.6666258,
+    "latitude": 10.3852949
+   },
+   {
+    "longitude": 23.6687422,
+    "latitude": 10.3839517
+   },
+   {
+    "longitude": 23.6711262,
+    "latitude": 10.3831771
+   },
+   {
+    "longitude": 23.6736279,
+    "latitude": 10.3830197
+   },
+   {
+    "longitude": 23.6760902,
+    "latitude": 10.3834894
+   },
+   {
+    "longitude": 23.6783583,
+    "latitude": 10.3845567
+   },
+   {
+    "longitude": 23.6802897,
+    "latitude": 10.3861545
+   },
+   {
+    "longitude": 23.6817631,
+    "latitude": 10.3881825
+   },
+   {
+    "longitude": 23.6826858,
+    "latitude": 10.3905131
+   }
+  ],
+  "updatedAt": null,
+  "createdAt": "2026-11-18 13:01:22"
+ },
+ {
+  "description": "Kremica",
+  "id": 636854,
+  "uuid": "59835bc2-6e44-5378-a57b-9794b6a44b93",
+  "type": 2,
+  "regionIdentifier": "21",
+  "regionName": "Trynina-Steno",
+  "startAt": "2026-12-02 09:00:00",
+  "stopAt": "2026-12-02 14:00:00",
+  "dateRanges": [
+   {
+    "startAt": "2026-12-02 09:00:00",
+    "stopAt": "2026-12-02 14:00:00"
+   }
+  ],
+  "revoked": false,
+  "revokedDescription": null,
+  "addresses": [
+   {
+    "numbers": "12-27 30",
+    "teryt": {
+     "voivodeshipName": "KRUKICE",
+     "voivodeshipCode": "81",
+     "countyName": "tresosz",
+     "countyCode": "9034",
+     "communeName": "Kenina Klynina",
+     "communeCode": "903407",
+     "cityName": "Kremica",
+     "citySym": "9000641",
+     "streetName": null,
+     "streetSymUl": null
+    }
+   }
+  ],
+  "coordinates": [
+   {
+    "longitude": 21.389,
+    "latitude": 11.514
+   },
+   {
+    "longitude": 21.3874125,
+    "latitude": 11.5194064
+   },
+   {
+    "longitude": 21.3831542,
+    "latitude": 11.5230963
+   },
+   {
+    "longitude": 21.3775769,
+    "latitude": 11.5238982
+   },
+   {
+    "longitude": 21.3724514,
+    "latitude": 11.5215575
+   },
+   {
+    "longitude": 21.3694051,
+    "latitude": 11.5168173
+   },
+   {
+    "longitude": 21.3694051,
+    "latitude": 11.5111827
+   },
+   {
+    "longitude": 21.3724514,
+    "latitude": 11.5064425
+   },
+   {
+    "longitude": 21.3775769,
+    "latitude": 11.5041018
+   },
+   {
+    "longitude": 21.3831542,
+    "latitude": 11.5049037
+   },
+   {
+    "longitude": 21.3874125,
+    "latitude": 11.5085936
+   }
+  ],
+  "updatedAt": null,
+  "createdAt": "2026-11-20 09:21:04"
+ },
+ {
+  "description": "Stonowo: ul. Chiin, ul. Nuuty",
+  "id": 637028,
+  "uuid": "2c031224-6efb-5362-901d-2c63d0fb675c",
+  "type": 2,
+  "regionIdentifier": "21",
+  "regionName": "Trynina-Steno",
+  "startAt": "2026-12-02 08:00:00",
+  "stopAt": "2026-12-03 14:00:00",
+  "dateRanges": [
+   {
+    "startAt": "2026-12-02 08:00:00",
+    "stopAt": "2026-12-02 14:00:00"
+   },
+   {
+    "startAt": "2026-12-03 08:00:00",
+    "stopAt": "2026-12-03 14:00:00"
+   }
+  ],
+  "revoked": false,
+  "revokedDescription": null,
+  "addresses": [
+   {
+    "numbers": "1",
+    "teryt": {
+     "voivodeshipName": "KRUKICE",
+     "voivodeshipCode": "81",
+     "countyName": "nyin",
+     "countyCode": "9036",
+     "communeName": "Stonowo",
+     "communeCode": "903603",
+     "cityName": "Stonowo",
+     "citySym": "9001199",
+     "streetName": "ul. Chiin",
+     "streetSymUl": "90260"
+    }
+   },
+   {
+    "numbers": "2-40 parzyste 9-47 nieparzyste",
+    "teryt": {
+     "voivodeshipName": "KRUKICE",
+     "voivodeshipCode": "81",
+     "countyName": "nyin",
+     "countyCode": "9036",
+     "communeName": "Stonowo",
+     "communeCode": "903603",
+     "cityName": "Stonowo",
+     "citySym": "9001199",
+     "streetName": "ul. Nuuty",
+     "streetSymUl": "90232"
+    }
+   }
+  ],
+  "coordinates": [
+   {
+    "longitude": 24.696,
+    "latitude": 17.386
+   },
+   {
+    "longitude": 24.6951355,
+    "latitude": 17.3900674
+   },
+   {
+    "longitude": 24.6926913,
+    "latitude": 17.3934314
+   },
+   {
+    "longitude": 24.6890902,
+    "latitude": 17.3955106
+   },
+   {
+    "longitude": 24.6849547,
+    "latitude": 17.3959452
+   },
+   {
+    "longitude": 24.681,
+    "latitude": 17.3946603
+   },
+   {
+    "longitude": 24.6779098,
+    "latitude": 17.3918779
+   },
+   {
+    "longitude": 24.6762185,
+    "latitude": 17.3880791
+   },
+   {
+    "longitude": 24.6762185,
+    "latitude": 17.3839209
+   },
+   {
+    "longitude": 24.6779098,
+    "latitude": 17.3801221
+   },
+   {
+    "longitude": 24.681,
+    "latitude": 17.3773397
+   },
+   {
+    "longitude": 24.6849547,
+    "latitude": 17.3760548
+   },
+   {
+    "longitude": 24.6890902,
+    "latitude": 17.3764894
+   },
+   {
+    "longitude": 24.6926913,
+    "latitude": 17.3785686
+   },
+   {
+    "longitude": 24.6951355,
+    "latitude": 17.3819326
+   }
+  ],
+  "updatedAt": "2026-11-26 10:36:03",
+  "createdAt": "2026-11-20 12:37:17"
+ },
+ {
+  "description": "Mymki: ul. Dirina, ul. Plikno, ul. Praowo, ul. Sain,",
+  "id": 641336,
+  "uuid": "ff8eb2e4-a31c-5ab7-875a-ad4dff7542df",
+  "type": 2,
+  "regionIdentifier": "21",
+  "regionName": "Trynina-Steno",
+  "startAt": "2026-12-03 08:00:00",
+  "stopAt": "2026-12-03 14:00:00",
+  "dateRanges": [
+   {
+    "startAt": "2026-12-03 08:00:00",
+    "stopAt": "2026-12-03 14:00:00"
+   }
+  ],
+  "revoked": false,
+  "revokedDescription": null,
+  "addresses": [
+   {
+    "numbers": "1-74",
+    "teryt": {
+     "voivodeshipName": "KRUKICE",
+     "voivodeshipCode": "81",
+     "countyName": "nyin",
+     "countyCode": "9036",
+     "communeName": "Maki",
+     "communeCode": "903601",
+     "cityName": "Mymki",
+     "citySym": "9000597",
+     "streetName": "ul. Dirina",
+     "streetSymUl": "90170"
+    }
+   },
+   {
+    "numbers": "1",
+    "teryt": {
+     "voivodeshipName": "KRUKICE",
+     "voivodeshipCode": "81",
+     "countyName": "nyin",
+     "countyCode": "9036",
+     "communeName": "Maki",
+     "communeCode": "903601",
+     "cityName": "Mymki",
+     "citySym": "9000597",
+     "streetName": "ul. Plikno",
+     "streetSymUl": "90409"
+    }
+   },
+   {
+    "numbers": "49",
+    "teryt": {
+     "voivodeshipName": "KRUKICE",
+     "voivodeshipCode": "81",
+     "countyName": "nyin",
+     "countyCode": "9036",
+     "communeName": "Maki",
+     "communeCode": "903601",
+     "cityName": "Mymki",
+     "citySym": "9000597",
+     "streetName": "ul. Praowo",
+     "streetSymUl": "90498"
+    }
+   },
+   {
+    "numbers": "1 8 10",
+    "teryt": {
+     "voivodeshipName": "KRUKICE",
+     "voivodeshipCode": "81",
+     "countyName": "nyin",
+     "countyCode": "9036",
+     "communeName": "Maki",
+     "communeCode": "903601",
+     "cityName": "Mymki",
+     "citySym": "9000597",
+     "streetName": "ul. Sain",
+     "streetSymUl": "90481"
+    }
+   },
+   {
+    "numbers": "77 95 96 138",
+    "teryt": {
+     "voivodeshipName": "KRUKICE",
+     "voivodeshipCode": "81",
+     "countyName": "nyin",
+     "countyCode": "9036",
+     "communeName": "Maki",
+     "communeCode": "903601",
+     "cityName": "Mymki",
+     "citySym": "9000597",
+     "streetName": null,
+     "streetSymUl": null
+    }
+   }
+  ],
+  "coordinates": [
+   {
+    "longitude": 27.438,
+    "latitude": 12.503
+   },
+   {
+    "longitude": 27.4379433,
+    "latitude": 12.5040629
+   },
+   {
+    "longitude": 27.437774,
+    "latitude": 12.5051138
+   },
+   {
+    "longitude": 27.437494,
+    "latitude": 12.5061408
+   },
+   {
+    "longitude": 27.4371063,
+    "latitude": 12.5071321
+   },
+   {
+    "longitude": 27.4366155,
+    "latitude": 12.5080767
+   },
+   {
+    "longitude": 27.4360271,
+    "latitude": 12.5089637
+   },
+   {
+    "longitude": 27.4353477,
+    "latitude": 12.5097831
+   },
+   {
+    "longitude": 27.4345851,
+    "latitude": 12.5105257
+   },
+   {
+    "longitude": 27.4337479,
+    "latitude": 12.511183
+   },
+   {
+    "longitude": 27.4328455,
+    "latitude": 12.5117476
+   },
+   {
+    "longitude": 27.4318882,
+    "latitude": 12.5122131
+   },
+   {
+    "longitude": 27.4308869,
+    "latitude": 12.5125742
+   },
+   {
+    "longitude": 27.4298529,
+    "latitude": 12.5128268
+   },
+   {
+    "longitude": 27.4287979,
+    "latitude": 12.5129681
+   },
+   {
+    "longitude": 27.4277338,
+    "latitude": 12.5129965
+   },
+   {
+    "longitude": 27.4266727,
+    "latitude": 12.5129115
+   },
+   {
+    "longitude": 27.4256267,
+    "latitude": 12.5127143
+   },
+   {
+    "longitude": 27.4246076,
+    "latitude": 12.512407
+   },
+   {
+    "longitude": 27.4236269,
+    "latitude": 12.5119931
+   },
+   {
+    "longitude": 27.4226958,
+    "latitude": 12.5114773
+   },
+   {
+    "longitude": 27.4218248,
+    "latitude": 12.5108655
+   },
+   {
+    "longitude": 27.4210237,
+    "latitude": 12.5101646
+   },
+   {
+    "longitude": 27.4203017,
+    "latitude": 12.5093824
+   },
+   {
+    "longitude": 27.4196669,
+    "latitude": 12.508528
+   },
+   {
+    "longitude": 27.4191265,
+    "latitude": 12.5076109
+   },
+   {
+    "longitude": 27.4186866,
+    "latitude": 12.5066416
+   },
+   {
+    "longitude": 27.4183523,
+    "latitude": 12.505631
+   },
+   {
+    "longitude": 27.4181273,
+    "latitude": 12.5045906
+   },
+   {
+    "longitude": 27.4180142,
+    "latitude": 12.5035322
+   },
+   {
+    "longitude": 27.4180142,
+    "latitude": 12.5024678
+   },
+   {
+    "longitude": 27.4181273,
+    "latitude": 12.5014094
+   },
+   {
+    "longitude": 27.4183523,
+    "latitude": 12.500369
+   },
+   {
+    "longitude": 27.4186866,
+    "latitude": 12.4993584
+   },
+   {
+    "longitude": 27.4191265,
+    "latitude": 12.4983891
+   },
+   {
+    "longitude": 27.4196669,
+    "latitude": 12.497472
+   },
+   {
+    "longitude": 27.4203017,
+    "latitude": 12.4966176
+   },
+   {
+    "longitude": 27.4210237,
+    "latitude": 12.4958354
+   },
+   {
+    "longitude": 27.4218248,
+    "latitude": 12.4951345
+   },
+   {
+    "longitude": 27.4226958,
+    "latitude": 12.4945227
+   },
+   {
+    "longitude": 27.4236269,
+    "latitude": 12.4940069
+   },
+   {
+    "longitude": 27.4246076,
+    "latitude": 12.493593
+   },
+   {
+    "longitude": 27.4256267,
+    "latitude": 12.4932857
+   },
+   {
+    "longitude": 27.4266727,
+    "latitude": 12.4930885
+   },
+   {
+    "longitude": 27.4277338,
+    "latitude": 12.4930035
+   },
+   {
+    "longitude": 27.4287979,
+    "latitude": 12.4930319
+   },
+   {
+    "longitude": 27.4298529,
+    "latitude": 12.4931732
+   },
+   {
+    "longitude": 27.4308869,
+    "latitude": 12.4934258
+   },
+   {
+    "longitude": 27.4318882,
+    "latitude": 12.4937869
+   },
+   {
+    "longitude": 27.4328455,
+    "latitude": 12.4942524
+   },
+   {
+    "longitude": 27.4337479,
+    "latitude": 12.494817
+   },
+   {
+    "longitude": 27.4345851,
+    "latitude": 12.4954743
+   },
+   {
+    "longitude": 27.4353477,
+    "latitude": 12.4962169
+   },
+   {
+    "longitude": 27.4360271,
+    "latitude": 12.4970363
+   },
+   {
+    "longitude": 27.4366155,
+    "latitude": 12.4979233
+   },
+   {
+    "longitude": 27.4371063,
+    "latitude": 12.4988679
+   },
+   {
+    "longitude": 27.437494,
+    "latitude": 12.4998592
+   },
+   {
+    "longitude": 27.437774,
+    "latitude": 12.5008862
+   },
+   {
+    "longitude": 27.4379433,
+    "latitude": 12.5019371
+   }
+  ],
+  "updatedAt": null,
+  "createdAt": "2026-11-27 13:07:01"
+ },
+ {
+  "description": "Linewo-Kakark; Kolonia Ryrno",
+  "id": 637685,
+  "uuid": "2eea16c5-2c55-5efb-acf9-c5903201402b",
+  "type": 2,
+  "regionIdentifier": "21",
+  "regionName": "Trynina-Steno",
+  "startAt": "2026-12-07 08:00:00",
+  "stopAt": "2026-12-07 11:30:00",
+  "dateRanges": [
+   {
+    "startAt": "2026-12-07 08:00:00",
+    "stopAt": "2026-12-07 11:30:00"
+   }
+  ],
+  "revoked": false,
+  "revokedDescription": null,
+  "addresses": [
+   {
+    "numbers": "7 9",
+    "teryt": {
+     "voivodeshipName": "KRUKICE",
+     "voivodeshipCode": "81",
+     "countyName": "tresosz",
+     "countyCode": "9034",
+     "communeName": "Plumany",
+     "communeCode": "903401",
+     "cityName": "Linewo-Kakark",
+     "citySym": "9000599",
+     "streetName": null,
+     "streetSymUl": null
+    }
+   },
+   {
+    "numbers": "1 2 3 4 6 23 24 25 26 27 28",
+    "teryt": {
+     "voivodeshipName": "KRUKICE",
+     "voivodeshipCode": "81",
+     "countyName": "tresosz",
+     "countyCode": "9034",
+     "communeName": "Plumany",
+     "communeCode": "903401",
+     "cityName": "Kolonia Ryrno",
+     "citySym": "9000600",
+     "streetName": null,
+     "streetSymUl": null
+    }
+   }
+  ],
+  "coordinates": [
+   {
+    "longitude": 29.383,
+    "latitude": 12.016
+   },
+   {
+    "longitude": 29.3810902,
+    "latitude": 12.0218779
+   },
+   {
+    "longitude": 29.3760902,
+    "latitude": 12.0255106
+   },
+   {
+    "longitude": 29.3699098,
+    "latitude": 12.0255106
+   },
+   {
+    "longitude": 29.3649098,
+    "latitude": 12.0218779
+   },
+   {
+    "longitude": 29.363,
+    "latitude": 12.016
+   },
+   {
+    "longitude": 29.3649098,
+    "latitude": 12.0101221
+   },
+   {
+    "longitude": 29.3699098,
+    "latitude": 12.0064894
+   },
+   {
+    "longitude": 29.3760902,
+    "latitude": 12.0064894
+   },
+   {
+    "longitude": 29.3810902,
+    "latitude": 12.0101221
+   }
+  ],
+  "updatedAt": null,
+  "createdAt": "2026-11-23 08:12:47"
+ },
+ {
+  "description": "Trynina Steno: ul. Zouty, ul. Malica, ul. Drurark, ul. Soica Skenow Kryewo, ul. Stirice Sasica Woowo, ul. Sumany",
+  "id": 640514,
+  "uuid": "57063f7a-2012-518e-bde9-88678ce2556f",
+  "type": 2,
+  "regionIdentifier": "21",
+  "regionName": "Trynina-Steno",
+  "startAt": "2026-12-07 08:30:00",
+  "stopAt": "2026-12-07 13:30:00",
+  "dateRanges": [
+   {
+    "startAt": "2026-12-07 08:30:00",
+    "stopAt": "2026-12-07 13:30:00"
+   }
+  ],
+  "revoked": false,
+  "revokedDescription": null,
+  "addresses": [
+   {
+    "numbers": "160",
+    "teryt": {
+     "voivodeshipName": "KRUKICE",
+     "voivodeshipCode": "81",
+     "countyName": "Trynina Steno",
+     "countyCode": "9046",
+     "communeName": "Trynina Steno",
+     "communeCode": "904600",
+     "cityName": "Trynina Steno",
+     "citySym": "9001197",
+     "streetName": "ul. Zouty",
+     "streetSymUl": "90212"
+    }
+   },
+   {
+    "numbers": "3-16 18 20 22 24 26 28 30 36 38",
+    "teryt": {
+     "voivodeshipName": "KRUKICE",
+     "voivodeshipCode": "81",
+     "countyName": "Trynina Steno",
+     "countyCode": "9046",
+     "communeName": "Trynina Steno",
+     "communeCode": "904600",
+     "cityName": "Trynina Steno",
+     "citySym": "9001197",
+     "streetName": "ul. Malica",
+     "streetSymUl": "90208"
+    }
+   },
+   {
+    "numbers": "2 3 4 5 6 8",
+    "teryt": {
+     "voivodeshipName": "KRUKICE",
+     "voivodeshipCode": "81",
+     "countyName": "Trynina Steno",
+     "countyCode": "9046",
+     "communeName": "Trynina Steno",
+     "communeCode": "904600",
+     "cityName": "Trynina Steno",
+     "citySym": "9001197",
+     "streetName": "ul. Drurark",
+     "streetSymUl": "90647"
+    }
+   },
+   {
+    "numbers": "1",
+    "teryt": {
+     "voivodeshipName": "KRUKICE",
+     "voivodeshipCode": "81",
+     "countyName": "Trynina Steno",
+     "countyCode": "9046",
+     "communeName": "Trynina Steno",
+     "communeCode": "904600",
+     "cityName": "Trynina Steno",
+     "citySym": "9001197",
+     "streetName": "ul. Soica Skenow Kryewo",
+     "streetSymUl": "90852"
+    }
+   },
+   {
+    "numbers": "5",
+    "teryt": {
+     "voivodeshipName": "KRUKICE",
+     "voivodeshipCode": "81",
+     "countyName": "Trynina Steno",
+     "countyCode": "9046",
+     "communeName": "Trynina Steno",
+     "communeCode": "904600",
+     "cityName": "Trynina Steno",
+     "citySym": "9001197",
+     "streetName": "ul. Stirice Sasica Woowo",
+     "streetSymUl": "90756"
+    }
+   },
+   {
+    "numbers": "1 3 4 5 6 8 13 15 17 19 21 23 25 27 29 31 33 35 37 39 41 43 45 47 49 51 59",
+    "teryt": {
+     "voivodeshipName": "KRUKICE",
+     "voivodeshipCode": "81",
+     "countyName": "Trynina Steno",
+     "countyCode": "9046",
+     "communeName": "Trynina Steno",
+     "communeCode": "904600",
+     "cityName": "Trynina Steno",
+     "citySym": "9001197",
+     "streetName": "ul. Sumany",
+     "streetSymUl": "90360"
+    }
+   }
+  ],
+  "coordinates": [
+   {
+    "longitude": 25.676,
+    "latitude": 10.106
+   },
+   {
+    "longitude": 25.6759271,
+    "latitude": 10.1072054
+   },
+   {
+    "longitude": 25.6757094,
+    "latitude": 10.1083932
+   },
+   {
+    "longitude": 25.6753502,
+    "latitude": 10.109546
+   },
+   {
+    "longitude": 25.6748546,
+    "latitude": 10.1106472
+   },
+   {
+    "longitude": 25.6742298,
+    "latitude": 10.1116806
+   },
+   {
+    "longitude": 25.6734851,
+    "latitude": 10.1126312
+   },
+   {
+    "longitude": 25.6726312,
+    "latitude": 10.1134851
+   },
+   {
+    "longitude": 25.6716806,
+    "latitude": 10.1142298
+   },
+   {
+    "longitude": 25.6706472,
+    "latitude": 10.1148546
+   },
+   {
+    "longitude": 25.669546,
+    "latitude": 10.1153502
+   },
+   {
+    "longitude": 25.6683932,
+    "latitude": 10.1157094
+   },
+   {
+    "longitude": 25.6672054,
+    "latitude": 10.1159271
+   },
+   {
+    "longitude": 25.666,
+    "latitude": 10.116
+   },
+   {
+    "longitude": 25.6647946,
+    "latitude": 10.1159271
+   },
+   {
+    "longitude": 25.6636068,
+    "latitude": 10.1157094
+   },
+   {
+    "longitude": 25.662454,
+    "latitude": 10.1153502
+   },
+   {
+    "longitude": 25.6613528,
+    "latitude": 10.1148546
+   },
+   {
+    "longitude": 25.6603194,
+    "latitude": 10.1142298
+   },
+   {
+    "longitude": 25.6593688,
+    "latitude": 10.1134851
+   },
+   {
+    "longitude": 25.6585149,
+    "latitude": 10.1126312
+   },
+   {
+    "longitude": 25.6577702,
+    "latitude": 10.1116806
+   },
+   {
+    "longitude": 25.6571454,
+    "latitude": 10.1106472
+   },
+   {
+    "longitude": 25.6566498,
+    "latitude": 10.109546
+   },
+   {
+    "longitude": 25.6562906,
+    "latitude": 10.1083932
+   },
+   {
+    "longitude": 25.6560729,
+    "latitude": 10.1072054
+   },
+   {
+    "longitude": 25.656,
+    "latitude": 10.106
+   },
+   {
+    "longitude": 25.6560729,
+    "latitude": 10.1047946
+   },
+   {
+    "longitude": 25.6562906,
+    "latitude": 10.1036068
+   },
+   {
+    "longitude": 25.6566498,
+    "latitude": 10.102454
+   },
+   {
+    "longitude": 25.6571454,
+    "latitude": 10.1013528
+   },
+   {
+    "longitude": 25.6577702,
+    "latitude": 10.1003194
+   },
+   {
+    "longitude": 25.6585149,
+    "latitude": 10.0993688
+   },
+   {
+    "longitude": 25.6593688,
+    "latitude": 10.0985149
+   },
+   {
+    "longitude": 25.6603194,
+    "latitude": 10.0977702
+   },
+   {
+    "longitude": 25.6613528,
+    "latitude": 10.0971454
+   },
+   {
+    "longitude": 25.662454,
+    "latitude": 10.0966498
+   },
+   {
+    "longitude": 25.6636068,
+    "latitude": 10.0962906
+   },
+   {
+    "longitude": 25.6647946,
+    "latitude": 10.0960729
+   },
+   {
+    "longitude": 25.666,
+    "latitude": 10.096
+   },
+   {
+    "longitude": 25.6672054,
+    "latitude": 10.0960729
+   },
+   {
+    "longitude": 25.6683932,
+    "latitude": 10.0962906
+   },
+   {
+    "longitude": 25.669546,
+    "latitude": 10.0966498
+   },
+   {
+    "longitude": 25.6706472,
+    "latitude": 10.0971454
+   },
+   {
+    "longitude": 25.6716806,
+    "latitude": 10.0977702
+   },
+   {
+    "longitude": 25.6726312,
+    "latitude": 10.0985149
+   },
+   {
+    "longitude": 25.6734851,
+    "latitude": 10.0993688
+   },
+   {
+    "longitude": 25.6742298,
+    "latitude": 10.1003194
+   },
+   {
+    "longitude": 25.6748546,
+    "latitude": 10.1013528
+   },
+   {
+    "longitude": 25.6753502,
+    "latitude": 10.102454
+   },
+   {
+    "longitude": 25.6757094,
+    "latitude": 10.1036068
+   },
+   {
+    "longitude": 25.6759271,
+    "latitude": 10.1047946
+   }
+  ],
+  "updatedAt": null,
+  "createdAt": "2026-11-26 11:40:10"
+ },
+ {
+  "description": "Mymki: ul. Dikek, ul. Chelica, , ul. Plikno, ul. Praowo",
+  "id": 641345,
+  "uuid": "f0f8bff3-24ac-5905-914c-ad76651e044f",
+  "type": 2,
+  "regionIdentifier": "21",
+  "regionName": "Trynina-Steno",
+  "startAt": "2026-12-07 08:00:00",
+  "stopAt": "2026-12-07 14:00:00",
+  "dateRanges": [
+   {
+    "startAt": "2026-12-07 08:00:00",
+    "stopAt": "2026-12-07 14:00:00"
+   }
+  ],
+  "revoked": false,
+  "revokedDescription": null,
+  "addresses": [
+   {
+    "numbers": "9 10 11 13 15 17 18 20 21 22 23 25 26 28 29 32 33 34 36 40 47",
+    "teryt": {
+     "voivodeshipName": "KRUKICE",
+     "voivodeshipCode": "81",
+     "countyName": "nyin",
+     "countyCode": "9036",
+     "communeName": "Maki",
+     "communeCode": "903601",
+     "cityName": "Mymki",
+     "citySym": "9000597",
+     "streetName": "ul. Dikek",
+     "streetSymUl": "90715"
+    }
+   },
+   {
+    "numbers": "4 5",
+    "teryt": {
+     "voivodeshipName": "KRUKICE",
+     "voivodeshipCode": "81",
+     "countyName": "nyin",
+     "countyCode": "9036",
+     "communeName": "Maki",
+     "communeCode": "903601",
+     "cityName": "Mymki",
+     "citySym": "9000597",
+     "streetName": "ul. Chelica",
+     "streetSymUl": "90364"
+    }
+   },
+   {
+    "numbers": "2 16 19 27 30",
+    "teryt": {
+     "voivodeshipName": "KRUKICE",
+     "voivodeshipCode": "81",
+     "countyName": "nyin",
+     "countyCode": "9036",
+     "communeName": "Maki",
+     "communeCode": "903601",
+     "cityName": "Mymki",
+     "citySym": "9000597",
+     "streetName": null,
+     "streetSymUl": null
+    }
+   },
+   {
+    "numbers": "21",
+    "teryt": {
+     "voivodeshipName": "KRUKICE",
+     "voivodeshipCode": "81",
+     "countyName": "nyin",
+     "countyCode": "9036",
+     "communeName": "Maki",
+     "communeCode": "903601",
+     "cityName": "Mymki",
+     "citySym": "9000597",
+     "streetName": "ul. Plikno",
+     "streetSymUl": "90409"
+    }
+   },
+   {
+    "numbers": "65",
+    "teryt": {
+     "voivodeshipName": "KRUKICE",
+     "voivodeshipCode": "81",
+     "countyName": "nyin",
+     "countyCode": "9036",
+     "communeName": "Maki",
+     "communeCode": "903601",
+     "cityName": "Mymki",
+     "citySym": "9000597",
+     "streetName": "ul. Praowo",
+     "streetSymUl": "90498"
+    }
+   }
+  ],
+  "coordinates": [
+   {
+    "longitude": 23.346,
+    "latitude": 13.323
+   },
+   {
+    "longitude": 23.3457094,
+    "latitude": 13.3253932
+   },
+   {
+    "longitude": 23.3448546,
+    "latitude": 13.3276472
+   },
+   {
+    "longitude": 23.3434851,
+    "latitude": 13.3296312
+   },
+   {
+    "longitude": 23.3416806,
+    "latitude": 13.3312298
+   },
+   {
+    "longitude": 23.339546,
+    "latitude": 13.3323502
+   },
+   {
+    "longitude": 23.3372054,
+    "latitude": 13.3329271
+   },
+   {
+    "longitude": 23.3347946,
+    "latitude": 13.3329271
+   },
+   {
+    "longitude": 23.332454,
+    "latitude": 13.3323502
+   },
+   {
+    "longitude": 23.3303194,
+    "latitude": 13.3312298
+   },
+   {
+    "longitude": 23.3285149,
+    "latitude": 13.3296312
+   },
+   {
+    "longitude": 23.3271454,
+    "latitude": 13.3276472
+   },
+   {
+    "longitude": 23.3262906,
+    "latitude": 13.3253932
+   },
+   {
+    "longitude": 23.326,
+    "latitude": 13.323
+   },
+   {
+    "longitude": 23.3262906,
+    "latitude": 13.3206068
+   },
+   {
+    "longitude": 23.3271454,
+    "latitude": 13.3183528
+   },
+   {
+    "longitude": 23.3285149,
+    "latitude": 13.3163688
+   },
+   {
+    "longitude": 23.3303194,
+    "latitude": 13.3147702
+   },
+   {
+    "longitude": 23.332454,
+    "latitude": 13.3136498
+   },
+   {
+    "longitude": 23.3347946,
+    "latitude": 13.3130729
+   },
+   {
+    "longitude": 23.3372054,
+    "latitude": 13.3130729
+   },
+   {
+    "longitude": 23.339546,
+    "latitude": 13.3136498
+   },
+   {
+    "longitude": 23.3416806,
+    "latitude": 13.3147702
+   },
+   {
+    "longitude": 23.3434851,
+    "latitude": 13.3163688
+   },
+   {
+    "longitude": 23.3448546,
+    "latitude": 13.3183528
+   },
+   {
+    "longitude": 23.3457094,
+    "latitude": 13.3206068
+   }
+  ],
+  "updatedAt": null,
+  "createdAt": "2026-11-27 13:16:01"
+ },
+ {
+  "description": "Wurosz; Maosz",
+  "id": 637715,
+  "uuid": "d121b13b-c167-5178-a40a-cf04e796b4d5",
+  "type": 2,
+  "regionIdentifier": "21",
+  "regionName": "Trynina-Steno",
+  "startAt": "2026-12-07 12:00:00",
+  "stopAt": "2026-12-07 14:30:00",
+  "dateRanges": [
+   {
+    "startAt": "2026-12-07 12:00:00",
+    "stopAt": "2026-12-07 14:30:00"
+   }
+  ],
+  "revoked": false,
+  "revokedDescription": null,
+  "addresses": [
+   {
+    "numbers": "1 3 19-24",
+    "teryt": {
+     "voivodeshipName": "KRUKICE",
+     "voivodeshipCode": "81",
+     "countyName": "nyin",
+     "countyCode": "9036",
+     "communeName": "Brakark",
+     "communeCode": "903605",
+     "cityName": "Wurosz",
+     "citySym": "9000640",
+     "streetName": null,
+     "streetSymUl": null
+    }
+   },
+   {
+    "numbers": "1-19 53-67",
+    "teryt": {
+     "voivodeshipName": "KRUKICE",
+     "voivodeshipCode": "81",
+     "countyName": "nyin",
+     "countyCode": "9036",
+     "communeName": "Brakark",
+     "communeCode": "903605",
+     "cityName": "Maosz",
+     "citySym": "9000639",
+     "streetName": null,
+     "streetSymUl": null
+    }
+   }
+  ],
+  "coordinates": [
+   {
+    "longitude": 29.783,
+    "latitude": 10.328
+   },
+   {
+    "longitude": 29.7810902,
+    "latitude": 10.3338779
+   },
+   {
+    "longitude": 29.7760902,
+    "latitude": 10.3375106
+   },
+   {
+    "longitude": 29.7699098,
+    "latitude": 10.3375106
+   },
+   {
+    "longitude": 29.7649098,
+    "latitude": 10.3338779
+   },
+   {
+    "longitude": 29.763,
+    "latitude": 10.328
+   },
+   {
+    "longitude": 29.7649098,
+    "latitude": 10.3221221
+   },
+   {
+    "longitude": 29.7699098,
+    "latitude": 10.3184894
+   },
+   {
+    "longitude": 29.7760902,
+    "latitude": 10.3184894
+   },
+   {
+    "longitude": 29.7810902,
+    "latitude": 10.3221221
+   }
+  ],
+  "updatedAt": null,
+  "createdAt": "2026-11-23 08:43:38"
+ },
+ {
+  "description": "Trynina Steno: ul. Skorin, ul. Grolark, ul. Proowo",
+  "id": 640913,
+  "uuid": "8171414e-0b03-5c56-90ef-86e2f5491e5f",
+  "type": 2,
+  "regionIdentifier": "21",
+  "regionName": "Trynina-Steno",
+  "startAt": "2026-12-07 08:00:00",
+  "stopAt": "2026-12-07 16:00:00",
+  "dateRanges": [
+   {
+    "startAt": "2026-12-07 08:00:00",
+    "stopAt": "2026-12-07 16:00:00"
+   }
+  ],
+  "revoked": false,
+  "revokedDescription": null,
+  "addresses": [
+   {
+    "numbers": "30",
+    "teryt": {
+     "voivodeshipName": "KRUKICE",
+     "voivodeshipCode": "81",
+     "countyName": "Trynina Steno",
+     "countyCode": "9046",
+     "communeName": "Trynina Steno",
+     "communeCode": "904600",
+     "cityName": "Trynina Steno",
+     "citySym": "9001197",
+     "streetName": "ul. Skorin",
+     "streetSymUl": "90731"
+    }
+   },
+   {
+    "numbers": "32 38 67",
+    "teryt": {
+     "voivodeshipName": "KRUKICE",
+     "voivodeshipCode": "81",
+     "countyName": "Trynina Steno",
+     "countyCode": "9046",
+     "communeName": "Trynina Steno",
+     "communeCode": "904600",
+     "cityName": "Trynina Steno",
+     "citySym": "9001197",
+     "streetName": "ul. Grolark",
+     "streetSymUl": "90673"
+    }
+   },
+   {
+    "numbers": "15-62",
+    "teryt": {
+     "voivodeshipName": "KRUKICE",
+     "voivodeshipCode": "81",
+     "countyName": "Trynina Steno",
+     "countyCode": "9046",
+     "communeName": "Trynina Steno",
+     "communeCode": "904600",
+     "cityName": "Trynina Steno",
+     "citySym": "9001197",
+     "streetName": "ul. Proowo",
+     "streetSymUl": "90227"
+    }
+   }
+  ],
+  "coordinates": [
+   {
+    "longitude": 25.893,
+    "latitude": 15.333
+   },
+   {
+    "longitude": 25.8927304,
+    "latitude": 15.3353062
+   },
+   {
+    "longitude": 25.8919363,
+    "latitude": 15.337488
+   },
+   {
+    "longitude": 25.8906604,
+    "latitude": 15.3394279
+   },
+   {
+    "longitude": 25.8889716,
+    "latitude": 15.3410212
+   },
+   {
+    "longitude": 25.8869608,
+    "latitude": 15.3421822
+   },
+   {
+    "longitude": 25.8847365,
+    "latitude": 15.3428481
+   },
+   {
+    "longitude": 25.8824186,
+    "latitude": 15.3429831
+   },
+   {
+    "longitude": 25.880132,
+    "latitude": 15.3425799
+   },
+   {
+    "longitude": 25.878,
+    "latitude": 15.3416603
+   },
+   {
+    "longitude": 25.8761376,
+    "latitude": 15.3402737
+   },
+   {
+    "longitude": 25.8746451,
+    "latitude": 15.3384951
+   },
+   {
+    "longitude": 25.8736031,
+    "latitude": 15.3364202
+   },
+   {
+    "longitude": 25.8730676,
+    "latitude": 15.3341609
+   },
+   {
+    "longitude": 25.8730676,
+    "latitude": 15.3318391
+   },
+   {
+    "longitude": 25.8736031,
+    "latitude": 15.3295798
+   },
+   {
+    "longitude": 25.8746451,
+    "latitude": 15.3275049
+   },
+   {
+    "longitude": 25.8761376,
+    "latitude": 15.3257263
+   },
+   {
+    "longitude": 25.878,
+    "latitude": 15.3243397
+   },
+   {
+    "longitude": 25.880132,
+    "latitude": 15.3234201
+   },
+   {
+    "longitude": 25.8824186,
+    "latitude": 15.3230169
+   },
+   {
+    "longitude": 25.8847365,
+    "latitude": 15.3231519
+   },
+   {
+    "longitude": 25.8869608,
+    "latitude": 15.3238178
+   },
+   {
+    "longitude": 25.8889716,
+    "latitude": 15.3249788
+   },
+   {
+    "longitude": 25.8906604,
+    "latitude": 15.3265721
+   },
+   {
+    "longitude": 25.8919363,
+    "latitude": 15.328512
+   },
+   {
+    "longitude": 25.8927304,
+    "latitude": 15.3306938
+   }
+  ],
+  "updatedAt": null,
+  "createdAt": "2026-11-27 07:58:47"
+ },
+ {
+  "description": "Kolonia Zinek",
+  "id": 639962,
+  "uuid": "5b9c66ba-f91e-525a-a594-e88479bf08f2",
+  "type": 2,
+  "regionIdentifier": "21",
+  "regionName": "Trynina-Steno",
+  "startAt": "2026-12-08 10:00:00",
+  "stopAt": "2026-12-08 12:30:00",
+  "dateRanges": [
+   {
+    "startAt": "2026-12-08 10:00:00",
+    "stopAt": "2026-12-08 12:30:00"
+   }
+  ],
+  "revoked": false,
+  "revokedDescription": null,
+  "addresses": [
+   {
+    "numbers": "9-53",
+    "teryt": {
+     "voivodeshipName": "KRUKICE",
+     "voivodeshipCode": "81",
+     "countyName": "tresosz",
+     "countyCode": "9034",
+     "communeName": "Plumany",
+     "communeCode": "903401",
+     "cityName": "Kolonia Zinek",
+     "citySym": "9000601",
+     "streetName": null,
+     "streetSymUl": null
+    }
+   }
+  ],
+  "coordinates": [
+   {
+    "longitude": 25.091,
+    "latitude": 12.101
+   },
+   {
+    "longitude": 25.0909211,
+    "latitude": 12.1022533
+   },
+   {
+    "longitude": 25.0906858,
+    "latitude": 12.1034869
+   },
+   {
+    "longitude": 25.0902978,
+    "latitude": 12.1046812
+   },
+   {
+    "longitude": 25.0897631,
+    "latitude": 12.1058175
+   },
+   {
+    "longitude": 25.0890902,
+    "latitude": 12.1068779
+   },
+   {
+    "longitude": 25.0882897,
+    "latitude": 12.1078455
+   },
+   {
+    "longitude": 25.0873742,
+    "latitude": 12.1087051
+   },
+   {
+    "longitude": 25.0863583,
+    "latitude": 12.1094433
+   },
+   {
+    "longitude": 25.0852578,
+    "latitude": 12.1100483
+   },
+   {
+    "longitude": 25.0840902,
+    "latitude": 12.1105106
+   },
+   {
+    "longitude": 25.0828738,
+    "latitude": 12.1108229
+   },
+   {
+    "longitude": 25.0816279,
+    "latitude": 12.1109803
+   },
+   {
+    "longitude": 25.0803721,
+    "latitude": 12.1109803
+   },
+   {
+    "longitude": 25.0791262,
+    "latitude": 12.1108229
+   },
+   {
+    "longitude": 25.0779098,
+    "latitude": 12.1105106
+   },
+   {
+    "longitude": 25.0767422,
+    "latitude": 12.1100483
+   },
+   {
+    "longitude": 25.0756417,
+    "latitude": 12.1094433
+   },
+   {
+    "longitude": 25.0746258,
+    "latitude": 12.1087051
+   },
+   {
+    "longitude": 25.0737103,
+    "latitude": 12.1078455
+   },
+   {
+    "longitude": 25.0729098,
+    "latitude": 12.1068779
+   },
+   {
+    "longitude": 25.0722369,
+    "latitude": 12.1058175
+   },
+   {
+    "longitude": 25.0717022,
+    "latitude": 12.1046812
+   },
+   {
+    "longitude": 25.0713142,
+    "latitude": 12.1034869
+   },
+   {
+    "longitude": 25.0710789,
+    "latitude": 12.1022533
+   },
+   {
+    "longitude": 25.071,
+    "latitude": 12.101
+   },
+   {
+    "longitude": 25.0710789,
+    "latitude": 12.0997467
+   },
+   {
+    "longitude": 25.0713142,
+    "latitude": 12.0985131
+   },
+   {
+    "longitude": 25.0717022,
+    "latitude": 12.0973188
+   },
+   {
+    "longitude": 25.0722369,
+    "latitude": 12.0961825
+   },
+   {
+    "longitude": 25.0729098,
+    "latitude": 12.0951221
+   },
+   {
+    "longitude": 25.0737103,
+    "latitude": 12.0941545
+   },
+   {
+    "longitude": 25.0746258,
+    "latitude": 12.0932949
+   },
+   {
+    "longitude": 25.0756417,
+    "latitude": 12.0925567
+   },
+   {
+    "longitude": 25.0767422,
+    "latitude": 12.0919517
+   },
+   {
+    "longitude": 25.0779098,
+    "latitude": 12.0914894
+   },
+   {
+    "longitude": 25.0791262,
+    "latitude": 12.0911771
+   },
+   {
+    "longitude": 25.0803721,
+    "latitude": 12.0910197
+   },
+   {
+    "longitude": 25.0816279,
+    "latitude": 12.0910197
+   },
+   {
+    "longitude": 25.0828738,
+    "latitude": 12.0911771
+   },
+   {
+    "longitude": 25.0840902,
+    "latitude": 12.0914894
+   },
+   {
+    "longitude": 25.0852578,
+    "latitude": 12.0919517
+   },
+   {
+    "longitude": 25.0863583,
+    "latitude": 12.0925567
+   },
+   {
+    "longitude": 25.0873742,
+    "latitude": 12.0932949
+   },
+   {
+    "longitude": 25.0882897,
+    "latitude": 12.0941545
+   },
+   {
+    "longitude": 25.0890902,
+    "latitude": 12.0951221
+   },
+   {
+    "longitude": 25.0897631,
+    "latitude": 12.0961825
+   },
+   {
+    "longitude": 25.0902978,
+    "latitude": 12.0973188
+   },
+   {
+    "longitude": 25.0906858,
+    "latitude": 12.0985131
+   },
+   {
+    "longitude": 25.0909211,
+    "latitude": 12.0997467
+   }
+  ],
+  "updatedAt": null,
+  "createdAt": "2026-11-25 14:22:25"
+ },
+ {
+  "description": "Stemin: ul. Deark Skeuty; Louty",
+  "id": 640532,
+  "uuid": "39fc53e5-9355-5c08-8e47-6643e40f5181",
+  "type": 2,
+  "regionIdentifier": "21",
+  "regionName": "Trynina-Steno",
+  "startAt": "2026-12-08 08:30:00",
+  "stopAt": "2026-12-08 13:30:00",
+  "dateRanges": [
+   {
+    "startAt": "2026-12-08 08:30:00",
+    "stopAt": "2026-12-08 13:30:00"
+   }
+  ],
+  "revoked": false,
+  "revokedDescription": null,
+  "addresses": [
+   {
+    "numbers": "25 26 33 44 46 cmentarz",
+    "teryt": {
+     "voivodeshipName": "KRUKICE",
+     "voivodeshipCode": "81",
+     "countyName": "tresosz",
+     "countyCode": "9034",
+     "communeName": "Stemin",
+     "communeCode": "903405",
+     "cityName": "Stemin",
+     "citySym": "9000627",
+     "streetName": "ul. Deark Skeuty",
+     "streetSymUl": "90300"
+    }
+   },
+   {
+    "numbers": "9 18 22 37-46",
+    "teryt": {
+     "voivodeshipName": "KRUKICE",
+     "voivodeshipCode": "81",
+     "countyName": "tresosz",
+     "countyCode": "9034",
+     "communeName": "Stemin",
+     "communeCode": "903405",
+     "cityName": "Louty",
+     "citySym": "9000623",
+     "streetName": null,
+     "streetSymUl": null
+    }
+   }
+  ],
+  "coordinates": [
+   {
+    "longitude": 20.091,
+    "latitude": 11.217
+   },
+   {
+    "longitude": 20.0905557,
+    "latitude": 11.2199476
+   },
+   {
+    "longitude": 20.0892624,
+    "latitude": 11.2226332
+   },
+   {
+    "longitude": 20.0872349,
+    "latitude": 11.2248183
+   },
+   {
+    "longitude": 20.0846534,
+    "latitude": 11.2263087
+   },
+   {
+    "longitude": 20.0817473,
+    "latitude": 11.226972
+   },
+   {
+    "longitude": 20.0787748,
+    "latitude": 11.2267493
+   },
+   {
+    "longitude": 20.076,
+    "latitude": 11.2256603
+   },
+   {
+    "longitude": 20.0736695,
+    "latitude": 11.2238017
+   },
+   {
+    "longitude": 20.0719903,
+    "latitude": 11.2213388
+   },
+   {
+    "longitude": 20.0711117,
+    "latitude": 11.2184904
+   },
+   {
+    "longitude": 20.0711117,
+    "latitude": 11.2155096
+   },
+   {
+    "longitude": 20.0719903,
+    "latitude": 11.2126612
+   },
+   {
+    "longitude": 20.0736695,
+    "latitude": 11.2101983
+   },
+   {
+    "longitude": 20.076,
+    "latitude": 11.2083397
+   },
+   {
+    "longitude": 20.0787748,
+    "latitude": 11.2072507
+   },
+   {
+    "longitude": 20.0817473,
+    "latitude": 11.207028
+   },
+   {
+    "longitude": 20.0846534,
+    "latitude": 11.2076913
+   },
+   {
+    "longitude": 20.0872349,
+    "latitude": 11.2091817
+   },
+   {
+    "longitude": 20.0892624,
+    "latitude": 11.2113668
+   },
+   {
+    "longitude": 20.0905557,
+    "latitude": 11.2140524
+   }
+  ],
+  "updatedAt": null,
+  "createdAt": "2026-11-26 11:56:41"
+ },
+ {
+  "description": "Grinice; Kolonia Grinice",
+  "id": 641363,
+  "uuid": "1d5cfbae-fecd-5a92-be44-3d542f9490cd",
+  "type": 2,
+  "regionIdentifier": "21",
+  "regionName": "Trynina-Steno",
+  "startAt": "2026-12-08 08:00:00",
+  "stopAt": "2026-12-08 14:00:00",
+  "dateRanges": [
+   {
+    "startAt": "2026-12-08 08:00:00",
+    "stopAt": "2026-12-08 14:00:00"
+   }
+  ],
+  "revoked": false,
+  "revokedDescription": null,
+  "addresses": [
+   {
+    "numbers": "3 5 6 10 11 39 40 41 43 44 45 46",
+    "teryt": {
+     "voivodeshipName": "KRUKICE",
+     "voivodeshipCode": "81",
+     "countyName": "nyin",
+     "countyCode": "9036",
+     "communeName": "Brakark",
+     "communeCode": "903605",
+     "cityName": "Grinice",
+     "citySym": "9000637",
+     "streetName": null,
+     "streetSymUl": null
+    }
+   },
+   {
+    "numbers": "1 13 14 16",
+    "teryt": {
+     "voivodeshipName": "KRUKICE",
+     "voivodeshipCode": "81",
+     "countyName": "nyin",
+     "countyCode": "9036",
+     "communeName": "Brakark",
+     "communeCode": "903605",
+     "cityName": "Kolonia Grinice",
+     "citySym": "9000638",
+     "streetName": null,
+     "streetSymUl": null
+    }
+   }
+  ],
+  "coordinates": [
+   {
+    "longitude": 29.164,
+    "latitude": 19.585
+   },
+   {
+    "longitude": 29.1633969,
+    "latitude": 19.5884202
+   },
+   {
+    "longitude": 29.1616604,
+    "latitude": 19.5914279
+   },
+   {
+    "longitude": 29.159,
+    "latitude": 19.5936603
+   },
+   {
+    "longitude": 29.1557365,
+    "latitude": 19.5948481
+   },
+   {
+    "longitude": 29.1522635,
+    "latitude": 19.5948481
+   },
+   {
+    "longitude": 29.149,
+    "latitude": 19.5936603
+   },
+   {
+    "longitude": 29.1463396,
+    "latitude": 19.5914279
+   },
+   {
+    "longitude": 29.1446031,
+    "latitude": 19.5884202
+   },
+   {
+    "longitude": 29.144,
+    "latitude": 19.585
+   },
+   {
+    "longitude": 29.1446031,
+    "latitude": 19.5815798
+   },
+   {
+    "longitude": 29.1463396,
+    "latitude": 19.5785721
+   },
+   {
+    "longitude": 29.149,
+    "latitude": 19.5763397
+   },
+   {
+    "longitude": 29.1522635,
+    "latitude": 19.5751519
+   },
+   {
+    "longitude": 29.1557365,
+    "latitude": 19.5751519
+   },
+   {
+    "longitude": 29.159,
+    "latitude": 19.5763397
+   },
+   {
+    "longitude": 29.1616604,
+    "latitude": 19.5785721
+   },
+   {
+    "longitude": 29.1633969,
+    "latitude": 19.5815798
+   }
+  ],
+  "updatedAt": null,
+  "createdAt": "2026-11-27 13:23:14"
+ },
+ {
+  "description": "Trynina Steno: ul. Brurin Brilowo",
+  "id": 641279,
+  "uuid": "dfc97544-6c2d-579e-8841-dd826c155467",
+  "type": 2,
+  "regionIdentifier": "21",
+  "regionName": "Trynina-Steno",
+  "startAt": "2026-12-09 08:30:00",
+  "stopAt": "2026-12-09 13:00:00",
+  "dateRanges": [
+   {
+    "startAt": "2026-12-09 08:30:00",
+    "stopAt": "2026-12-09 13:00:00"
+   }
+  ],
+  "revoked": false,
+  "revokedDescription": null,
+  "addresses": [
+   {
+    "numbers": "1-33",
+    "teryt": {
+     "voivodeshipName": "KRUKICE",
+     "voivodeshipCode": "81",
+     "countyName": "Trynina Steno",
+     "countyCode": "9046",
+     "communeName": "Trynina Steno",
+     "communeCode": "904600",
+     "cityName": "Trynina Steno",
+     "citySym": "9001197",
+     "streetName": "ul. Brurin Brilowo",
+     "streetSymUl": "90702"
+    }
+   }
+  ],
+  "coordinates": [
+   {
+    "longitude": 27.719,
+    "latitude": 11.748
+   },
+   {
+    "longitude": 27.7176603,
+    "latitude": 11.753
+   },
+   {
+    "longitude": 27.714,
+    "latitude": 11.7566603
+   },
+   {
+    "longitude": 27.709,
+    "latitude": 11.758
+   },
+   {
+    "longitude": 27.704,
+    "latitude": 11.7566603
+   },
+   {
+    "longitude": 27.7003397,
+    "latitude": 11.753
+   },
+   {
+    "longitude": 27.699,
+    "latitude": 11.748
+   },
+   {
+    "longitude": 27.7003397,
+    "latitude": 11.743
+   },
+   {
+    "longitude": 27.704,
+    "latitude": 11.7393397
+   },
+   {
+    "longitude": 27.709,
+    "latitude": 11.738
+   },
+   {
+    "longitude": 27.714,
+    "latitude": 11.7393397
+   },
+   {
+    "longitude": 27.7176603,
+    "latitude": 11.743
+   }
+  ],
+  "updatedAt": null,
+  "createdAt": "2026-11-27 12:09:51"
+ },
+ {
+  "description": "Kaany: ul. Grenuty Zomark; Klunno: ul. Pikica, ul. Brurno",
+  "id": 637778,
+  "uuid": "3491ad75-52d8-58dd-91ae-bd60d84af136",
+  "type": 2,
+  "regionIdentifier": "21",
+  "regionName": "Trynina-Steno",
+  "startAt": "2026-12-09 08:00:00",
+  "stopAt": "2026-12-09 14:00:00",
+  "dateRanges": [
+   {
+    "startAt": "2026-12-09 08:00:00",
+    "stopAt": "2026-12-09 14:00:00"
+   }
+  ],
+  "revoked": false,
+  "revokedDescription": null,
+  "addresses": [
+   {
+    "numbers": "110-140 parzyste 149-199 nieparzyste",
+    "teryt": {
+     "voivodeshipName": "KRUKICE",
+     "voivodeshipCode": "81",
+     "countyName": "nyin",
+     "countyCode": "9036",
+     "communeName": "Kaany",
+     "communeCode": "903600",
+     "cityName": "Kaany",
+     "citySym": "9001200",
+     "streetName": "ul. Grenuty Zomark",
+     "streetSymUl": "90724"
+    }
+   },
+   {
+    "numbers": "2B 5 7 dz. 167/1",
+    "teryt": {
+     "voivodeshipName": "KRUKICE",
+     "voivodeshipCode": "81",
+     "countyName": "nyin",
+     "countyCode": "9036",
+     "communeName": "Kaany",
+     "communeCode": "903604",
+     "cityName": "Klunno",
+     "citySym": "9000622",
+     "streetName": "ul. Pikica",
+     "streetSymUl": "90059"
+    }
+   },
+   {
+    "numbers": "2-34 parzyste 1-15 nieparzyste",
+    "teryt": {
+     "voivodeshipName": "KRUKICE",
+     "voivodeshipCode": "81",
+     "countyName": "nyin",
+     "countyCode": "9036",
+     "communeName": "Kaany",
+     "communeCode": "903604",
+     "cityName": "Klunno",
+     "citySym": "9000622",
+     "streetName": "ul. Brurno",
+     "streetSymUl": "90530"
+    }
+   }
+  ],
+  "coordinates": [
+   {
+    "longitude": 21.222,
+    "latitude": 15.763
+   },
+   {
+    "longitude": 21.2218769,
+    "latitude": 15.7645643
+   },
+   {
+    "longitude": 21.2215106,
+    "latitude": 15.7660902
+   },
+   {
+    "longitude": 21.2209101,
+    "latitude": 15.7675399
+   },
+   {
+    "longitude": 21.2200902,
+    "latitude": 15.7688779
+   },
+   {
+    "longitude": 21.2190711,
+    "latitude": 15.7700711
+   },
+   {
+    "longitude": 21.2178779,
+    "latitude": 15.7710902
+   },
+   {
+    "longitude": 21.2165399,
+    "latitude": 15.7719101
+   },
+   {
+    "longitude": 21.2150902,
+    "latitude": 15.7725106
+   },
+   {
+    "longitude": 21.2135643,
+    "latitude": 15.7728769
+   },
+   {
+    "longitude": 21.212,
+    "latitude": 15.773
+   },
+   {
+    "longitude": 21.2104357,
+    "latitude": 15.7728769
+   },
+   {
+    "longitude": 21.2089098,
+    "latitude": 15.7725106
+   },
+   {
+    "longitude": 21.2074601,
+    "latitude": 15.7719101
+   },
+   {
+    "longitude": 21.2061221,
+    "latitude": 15.7710902
+   },
+   {
+    "longitude": 21.2049289,
+    "latitude": 15.7700711
+   },
+   {
+    "longitude": 21.2039098,
+    "latitude": 15.7688779
+   },
+   {
+    "longitude": 21.2030899,
+    "latitude": 15.7675399
+   },
+   {
+    "longitude": 21.2024894,
+    "latitude": 15.7660902
+   },
+   {
+    "longitude": 21.2021231,
+    "latitude": 15.7645643
+   },
+   {
+    "longitude": 21.202,
+    "latitude": 15.763
+   },
+   {
+    "longitude": 21.2021231,
+    "latitude": 15.7614357
+   },
+   {
+    "longitude": 21.2024894,
+    "latitude": 15.7599098
+   },
+   {
+    "longitude": 21.2030899,
+    "latitude": 15.7584601
+   },
+   {
+    "longitude": 21.2039098,
+    "latitude": 15.7571221
+   },
+   {
+    "longitude": 21.2049289,
+    "latitude": 15.7559289
+   },
+   {
+    "longitude": 21.2061221,
+    "latitude": 15.7549098
+   },
+   {
+    "longitude": 21.2074601,
+    "latitude": 15.7540899
+   },
+   {
+    "longitude": 21.2089098,
+    "latitude": 15.7534894
+   },
+   {
+    "longitude": 21.2104357,
+    "latitude": 15.7531231
+   },
+   {
+    "longitude": 21.212,
+    "latitude": 15.753
+   },
+   {
+    "longitude": 21.2135643,
+    "latitude": 15.7531231
+   },
+   {
+    "longitude": 21.2150902,
+    "latitude": 15.7534894
+   },
+   {
+    "longitude": 21.2165399,
+    "latitude": 15.7540899
+   },
+   {
+    "longitude": 21.2178779,
+    "latitude": 15.7549098
+   },
+   {
+    "longitude": 21.2190711,
+    "latitude": 15.7559289
+   },
+   {
+    "longitude": 21.2200902,
+    "latitude": 15.7571221
+   },
+   {
+    "longitude": 21.2209101,
+    "latitude": 15.7584601
+   },
+   {
+    "longitude": 21.2215106,
+    "latitude": 15.7599098
+   },
+   {
+    "longitude": 21.2218769,
+    "latitude": 15.7614357
+   }
+  ],
+  "updatedAt": null,
+  "createdAt": "2026-11-23 09:13:03"
+ },
+ {
+  "description": "Sarek; Zeice",
+  "id": 640544,
+  "uuid": "053494fa-9fa0-58f6-abd4-ffb854174183",
+  "type": 2,
+  "regionIdentifier": "21",
+  "regionName": "Trynina-Steno",
+  "startAt": "2026-12-10 08:30:00",
+  "stopAt": "2026-12-10 13:30:00",
+  "dateRanges": [
+   {
+    "startAt": "2026-12-10 08:30:00",
+    "stopAt": "2026-12-10 13:30:00"
+   }
+  ],
+  "revoked": false,
+  "revokedDescription": null,
+  "addresses": [
+   {
+    "numbers": "78-114",
+    "teryt": {
+     "voivodeshipName": "KRUKICE",
+     "voivodeshipCode": "81",
+     "countyName": "tresosz",
+     "countyCode": "9034",
+     "communeName": "Skiin",
+     "communeCode": "903402",
+     "cityName": "Sarek",
+     "citySym": "9000604",
+     "streetName": null,
+     "streetSymUl": null
+    }
+   },
+   {
+    "numbers": "1 2 3 5 6 8 9",
+    "teryt": {
+     "voivodeshipName": "KRUKICE",
+     "voivodeshipCode": "81",
+     "countyName": "tresosz",
+     "countyCode": "9034",
+     "communeName": "Skiin",
+     "communeCode": "903402",
+     "cityName": "Zeice",
+     "citySym": "9000608",
+     "streetName": null,
+     "streetSymUl": null
+    }
+   }
+  ],
+  "coordinates": [
+   {
+    "longitude": 20.175,
+    "latitude": 14.731
+   },
+   {
+    "longitude": 20.1730902,
+    "latitude": 14.7368779
+   },
+   {
+    "longitude": 20.1680902,
+    "latitude": 14.7405106
+   },
+   {
+    "longitude": 20.1619098,
+    "latitude": 14.7405106
+   },
+   {
+    "longitude": 20.1569098,
+    "latitude": 14.7368779
+   },
+   {
+    "longitude": 20.155,
+    "latitude": 14.731
+   },
+   {
+    "longitude": 20.1569098,
+    "latitude": 14.7251221
+   },
+   {
+    "longitude": 20.1619098,
+    "latitude": 14.7214894
+   },
+   {
+    "longitude": 20.1680902,
+    "latitude": 14.7214894
+   },
+   {
+    "longitude": 20.1730902,
+    "latitude": 14.7251221
+   }
+  ],
+  "updatedAt": null,
+  "createdAt": "2026-11-26 12:02:35"
+ },
+ {
+  "description": "Skisosz",
+  "id": 640550,
+  "uuid": "a71e6ee9-90e2-5d6c-83b4-971a7b9c2ccb",
+  "type": 2,
+  "regionIdentifier": "21",
+  "regionName": "Trynina-Steno",
+  "startAt": "2026-12-11 08:30:00",
+  "stopAt": "2026-12-11 13:30:00",
+  "dateRanges": [
+   {
+    "startAt": "2026-12-11 08:30:00",
+    "stopAt": "2026-12-11 13:30:00"
+   }
+  ],
+  "revoked": false,
+  "revokedDescription": null,
+  "addresses": [
+   {
+    "numbers": "1 2 4 5 6 7 8 9 10 11 13 14 16 17 18 19 20 21 22 23 25 27 28 29 31",
+    "teryt": {
+     "voivodeshipName": "KRUKICE",
+     "voivodeshipCode": "81",
+     "countyName": "tresosz",
+     "countyCode": "9034",
+     "communeName": "Pliany",
+     "communeCode": "903406",
+     "cityName": "Skisosz",
+     "citySym": "9000630",
+     "streetName": null,
+     "streetSymUl": null
+    }
+   }
+  ],
+  "coordinates": [
+   {
+    "longitude": 28.867,
+    "latitude": 14.472
+   },
+   {
+    "longitude": 28.8667953,
+    "latitude": 14.474013
+   },
+   {
+    "longitude": 28.8661896,
+    "latitude": 14.4759436
+   },
+   {
+    "longitude": 28.8652076,
+    "latitude": 14.4777127
+   },
+   {
+    "longitude": 28.8638897,
+    "latitude": 14.4792479
+   },
+   {
+    "longitude": 28.8622896,
+    "latitude": 14.4804864
+   },
+   {
+    "longitude": 28.8604731,
+    "latitude": 14.4813775
+   },
+   {
+    "longitude": 28.8585143,
+    "latitude": 14.4818847
+   },
+   {
+    "longitude": 28.8564935,
+    "latitude": 14.4819872
+   },
+   {
+    "longitude": 28.8544935,
+    "latitude": 14.4816808
+   },
+   {
+    "longitude": 28.8525961,
+    "latitude": 14.480978
+   },
+   {
+    "longitude": 28.8508789,
+    "latitude": 14.4799078
+   },
+   {
+    "longitude": 28.8494124,
+    "latitude": 14.4785137
+   },
+   {
+    "longitude": 28.8482565,
+    "latitude": 14.476853
+   },
+   {
+    "longitude": 28.8474586,
+    "latitude": 14.4749936
+   },
+   {
+    "longitude": 28.8470513,
+    "latitude": 14.4730117
+   },
+   {
+    "longitude": 28.8470513,
+    "latitude": 14.4709883
+   },
+   {
+    "longitude": 28.8474586,
+    "latitude": 14.4690064
+   },
+   {
+    "longitude": 28.8482565,
+    "latitude": 14.467147
+   },
+   {
+    "longitude": 28.8494124,
+    "latitude": 14.4654863
+   },
+   {
+    "longitude": 28.8508789,
+    "latitude": 14.4640922
+   },
+   {
+    "longitude": 28.8525961,
+    "latitude": 14.463022
+   },
+   {
+    "longitude": 28.8544935,
+    "latitude": 14.4623192
+   },
+   {
+    "longitude": 28.8564935,
+    "latitude": 14.4620128
+   },
+   {
+    "longitude": 28.8585143,
+    "latitude": 14.4621153
+   },
+   {
+    "longitude": 28.8604731,
+    "latitude": 14.4626225
+   },
+   {
+    "longitude": 28.8622896,
+    "latitude": 14.4635136
+   },
+   {
+    "longitude": 28.8638897,
+    "latitude": 14.4647521
+   },
+   {
+    "longitude": 28.8652076,
+    "latitude": 14.4662873
+   },
+   {
+    "longitude": 28.8661896,
+    "latitude": 14.4680564
+   },
+   {
+    "longitude": 28.8667953,
+    "latitude": 14.469987
+   }
+  ],
+  "updatedAt": null,
+  "createdAt": "2026-11-26 12:09:41"
+ },
+ {
+  "description": "Walowo; Kremica; Drymosz",
+  "id": 640568,
+  "uuid": "928dffe3-c319-51a3-90d2-b28f156aa0a4",
+  "type": 2,
+  "regionIdentifier": "21",
+  "regionName": "Trynina-Steno",
+  "startAt": "2026-12-15 08:30:00",
+  "stopAt": "2026-12-15 13:30:00",
+  "dateRanges": [
+   {
+    "startAt": "2026-12-15 08:30:00",
+    "stopAt": "2026-12-15 13:30:00"
+   }
+  ],
+  "revoked": false,
+  "revokedDescription": null,
+  "addresses": [
+   {
+    "numbers": "51 54 55",
+    "teryt": {
+     "voivodeshipName": "KRUKICE",
+     "voivodeshipCode": "81",
+     "countyName": "tresosz",
+     "countyCode": "9034",
+     "communeName": "Kenina Klynina",
+     "communeCode": "903407",
+     "cityName": "Walowo",
+     "citySym": "9000642",
+     "streetName": null,
+     "streetSymUl": null
+    }
+   },
+   {
+    "numbers": "28 29",
+    "teryt": {
+     "voivodeshipName": "KRUKICE",
+     "voivodeshipCode": "81",
+     "countyName": "tresosz",
+     "countyCode": "9034",
+     "communeName": "Kenina Klynina",
+     "communeCode": "903407",
+     "cityName": "Kremica",
+     "citySym": "9000641",
+     "streetName": null,
+     "streetSymUl": null
+    }
+   },
+   {
+    "numbers": "2-10",
+    "teryt": {
+     "voivodeshipName": "KRUKICE",
+     "voivodeshipCode": "81",
+     "countyName": "tresosz",
+     "countyCode": "9034",
+     "communeName": "Stemin",
+     "communeCode": "903405",
+     "cityName": "Drymosz",
+     "citySym": "9000628",
+     "streetName": null,
+     "streetSymUl": null
+    }
+   }
+  ],
+  "coordinates": [
+   {
+    "longitude": 22.691,
+    "latitude": 17.284
+   },
+   {
+    "longitude": 22.6890902,
+    "latitude": 17.2898779
+   },
+   {
+    "longitude": 22.6840902,
+    "latitude": 17.2935106
+   },
+   {
+    "longitude": 22.6779098,
+    "latitude": 17.2935106
+   },
+   {
+    "longitude": 22.6729098,
+    "latitude": 17.2898779
+   },
+   {
+    "longitude": 22.671,
+    "latitude": 17.284
+   },
+   {
+    "longitude": 22.6729098,
+    "latitude": 17.2781221
+   },
+   {
+    "longitude": 22.6779098,
+    "latitude": 17.2744894
+   },
+   {
+    "longitude": 22.6840902,
+    "latitude": 17.2744894
+   },
+   {
+    "longitude": 22.6890902,
+    "latitude": 17.2781221
+   }
+  ],
+  "updatedAt": null,
+  "createdAt": "2026-11-26 12:23:10"
+ },
+ {
+  "description": "Golno Borosz; Domowo Plomina; Plysice; Skirow",
+  "id": 640577,
+  "uuid": "a89029ce-6133-56c8-9f39-9974e2b6f039",
+  "type": 2,
+  "regionIdentifier": "21",
+  "regionName": "Trynina-Steno",
+  "startAt": "2026-12-16 08:30:00",
+  "stopAt": "2026-12-16 13:30:00",
+  "dateRanges": [
+   {
+    "startAt": "2026-12-16 08:30:00",
+    "stopAt": "2026-12-16 13:30:00"
+   }
+  ],
+  "revoked": false,
+  "revokedDescription": null,
+  "addresses": [
+   {
+    "numbers": "1-7",
+    "teryt": {
+     "voivodeshipName": "KRUKICE",
+     "voivodeshipCode": "81",
+     "countyName": "tresosz",
+     "countyCode": "9034",
+     "communeName": "Skiin",
+     "communeCode": "903402",
+     "cityName": "Golno Borosz",
+     "citySym": "9000603",
+     "streetName": null,
+     "streetSymUl": null
+    }
+   },
+   {
+    "numbers": "1-7",
+    "teryt": {
+     "voivodeshipName": "KRUKICE",
+     "voivodeshipCode": "81",
+     "countyName": "tresosz",
+     "countyCode": "9034",
+     "communeName": "Skiin",
+     "communeCode": "903402",
+     "cityName": "Domowo Plomina",
+     "citySym": "9000607",
+     "streetName": null,
+     "streetSymUl": null
+    }
+   },
+   {
+    "numbers": "1-9",
+    "teryt": {
+     "voivodeshipName": "KRUKICE",
+     "voivodeshipCode": "81",
+     "countyName": "tresosz",
+     "countyCode": "9034",
+     "communeName": "Skiin",
+     "communeCode": "903402",
+     "cityName": "Plysice",
+     "citySym": "9000606",
+     "streetName": null,
+     "streetSymUl": null
+    }
+   },
+   {
+    "numbers": "29 30",
+    "teryt": {
+     "voivodeshipName": "KRUKICE",
+     "voivodeshipCode": "81",
+     "countyName": "tresosz",
+     "countyCode": "9034",
+     "communeName": "Skiin",
+     "communeCode": "903402",
+     "cityName": "Skirow",
+     "citySym": "9000605",
+     "streetName": null,
+     "streetSymUl": null
+    }
+   }
+  ],
+  "coordinates": [
+   {
+    "longitude": 25.575,
+    "latitude": 14.481
+   },
+   {
+    "longitude": 25.5736603,
+    "latitude": 14.486
+   },
+   {
+    "longitude": 25.57,
+    "latitude": 14.4896603
+   },
+   {
+    "longitude": 25.565,
+    "latitude": 14.491
+   },
+   {
+    "longitude": 25.56,
+    "latitude": 14.4896603
+   },
+   {
+    "longitude": 25.5563397,
+    "latitude": 14.486
+   },
+   {
+    "longitude": 25.555,
+    "latitude": 14.481
+   },
+   {
+    "longitude": 25.5563397,
+    "latitude": 14.476
+   },
+   {
+    "longitude": 25.56,
+    "latitude": 14.4723397
+   },
+   {
+    "longitude": 25.565,
+    "latitude": 14.471
+   },
+   {
+    "longitude": 25.57,
+    "latitude": 14.4723397
+   },
+   {
+    "longitude": 25.5736603,
+    "latitude": 14.476
+   }
+  ],
+  "updatedAt": null,
+  "createdAt": "2026-11-26 12:29:46"
+ },
+ {
+  "description": "Kenina Skumany: ul. Pleice, ul. Chuin; Skeow: ul. Dirina, ul. Stikin, ul. Suowo, ul. Munany, ul. Belica, ul. Pleice, ul. Klanki, ul. Plokany, ul. Skyany, ul. ks. Stuek, , ul. Kono; Kiica: ul. Gemina, ul. Chuin",
+  "id": 640595,
+  "uuid": "1b95dc9c-f402-555f-ae3b-1b356ad52d4f",
+  "type": 2,
+  "regionIdentifier": "21",
+  "regionName": "Trynina-Steno",
+  "startAt": "2026-12-16 08:30:00",
+  "stopAt": "2026-12-16 13:30:00",
+  "dateRanges": [
+   {
+    "startAt": "2026-12-16 08:30:00",
+    "stopAt": "2026-12-16 13:30:00"
+   }
+  ],
+  "revoked": false,
+  "revokedDescription": null,
+  "addresses": [
+   {
+    "numbers": "14 18 22 26 30 36 38 40 42 44 46 48",
+    "teryt": {
+     "voivodeshipName": "KRUKICE",
+     "voivodeshipCode": "81",
+     "countyName": "brylark telow",
+     "countyCode": "9030",
+     "communeName": "Staina",
+     "communeCode": "903002",
+     "cityName": "Kenina Skumany",
+     "citySym": "9000636",
+     "streetName": "ul. Pleice",
+     "streetSymUl": "90178"
+    }
+   },
+   {
+    "numbers": "6 20 22",
+    "teryt": {
+     "voivodeshipName": "KRUKICE",
+     "voivodeshipCode": "81",
+     "countyName": "brylark telow",
+     "countyCode": "9030",
+     "communeName": "Staina",
+     "communeCode": "903002",
+     "cityName": "Kenina Skumany",
+     "citySym": "9000636",
+     "streetName": "ul. Chuin",
+     "streetSymUl": "90727"
+    }
+   },
+   {
+    "numbers": "15 17",
+    "teryt": {
+     "voivodeshipName": "KRUKICE",
+     "voivodeshipCode": "81",
+     "countyName": "brylark telow",
+     "countyCode": "9030",
+     "communeName": "Staina",
+     "communeCode": "903002",
+     "cityName": "Skeow",
+     "citySym": "9000634",
+     "streetName": "ul. Dirina",
+     "streetSymUl": "90170"
+    }
+   },
+   {
+    "numbers": "11",
+    "teryt": {
+     "voivodeshipName": "KRUKICE",
+     "voivodeshipCode": "81",
+     "countyName": "brylark telow",
+     "countyCode": "9030",
+     "communeName": "Staina",
+     "communeCode": "903002",
+     "cityName": "Skeow",
+     "citySym": "9000634",
+     "streetName": "ul. Stikin",
+     "streetSymUl": "90392"
+    }
+   },
+   {
+    "numbers": "10",
+    "teryt": {
+     "voivodeshipName": "KRUKICE",
+     "voivodeshipCode": "81",
+     "countyName": "brylark telow",
+     "countyCode": "9030",
+     "communeName": "Staina",
+     "communeCode": "903002",
+     "cityName": "Skeow",
+     "citySym": "9000634",
+     "streetName": "ul. Suowo",
+     "streetSymUl": "90022"
+    }
+   },
+   {
+    "numbers": "5 25",
+    "teryt": {
+     "voivodeshipName": "KRUKICE",
+     "voivodeshipCode": "81",
+     "countyName": "brylark telow",
+     "countyCode": "9030",
+     "communeName": "Staina",
+     "communeCode": "903002",
+     "cityName": "Kiica",
+     "citySym": "9000635",
+     "streetName": "ul. Gemina",
+     "streetSymUl": "90109"
+    }
+   },
+   {
+    "numbers": "5 9 11 15",
+    "teryt": {
+     "voivodeshipName": "KRUKICE",
+     "voivodeshipCode": "81",
+     "countyName": "brylark telow",
+     "countyCode": "9030",
+     "communeName": "Staina",
+     "communeCode": "903002",
+     "cityName": "Skeow",
+     "citySym": "9000634",
+     "streetName": "ul. Munany",
+     "streetSymUl": "90916"
+    }
+   },
+   {
+    "numbers": "7 8",
+    "teryt": {
+     "voivodeshipName": "KRUKICE",
+     "voivodeshipCode": "81",
+     "countyName": "brylark telow",
+     "countyCode": "9030",
+     "communeName": "Staina",
+     "communeCode": "903002",
+     "cityName": "Skeow",
+     "citySym": "9000634",
+     "streetName": "ul. Belica",
+     "streetSymUl": "90907"
+    }
+   },
+   {
+    "numbers": "13 15 21 23 31 33 35 39 dz. 48/10 dz. 48/13 dz. 48/14 dz. 48/17 dz. 48/20 dz.48/18",
+    "teryt": {
+     "voivodeshipName": "KRUKICE",
+     "voivodeshipCode": "81",
+     "countyName": "brylark telow",
+     "countyCode": "9030",
+     "communeName": "Staina",
+     "communeCode": "903002",
+     "cityName": "Skeow",
+     "citySym": "9000634",
+     "streetName": "ul. Pleice",
+     "streetSymUl": "90178"
+    }
+   },
+   {
+    "numbers": "2 3 4 6 7 8 9 10 14 19 21 31 dz. 149/1 dz. 63 dz. 67 dz. 72/2",
+    "teryt": {
+     "voivodeshipName": "KRUKICE",
+     "voivodeshipCode": "81",
+     "countyName": "brylark telow",
+     "countyCode": "9030",
+     "communeName": "Staina",
+     "communeCode": "903002",
+     "cityName": "Skeow",
+     "citySym": "9000634",
+     "streetName": "ul. Klanki",
+     "streetSymUl": "90387"
+    }
+   },
+   {
+    "numbers": "9 13 15 19",
+    "teryt": {
+     "voivodeshipName": "KRUKICE",
+     "voivodeshipCode": "81",
+     "countyName": "brylark telow",
+     "countyCode": "9030",
+     "communeName": "Staina",
+     "communeCode": "903002",
+     "cityName": "Kiica",
+     "citySym": "9000635",
+     "streetName": "ul. Chuin",
+     "streetSymUl": "90727"
+    }
+   },
+   {
+    "numbers": "2 4 6 8 10 12 14",
+    "teryt": {
+     "voivodeshipName": "KRUKICE",
+     "voivodeshipCode": "81",
+     "countyName": "brylark telow",
+     "countyCode": "9030",
+     "communeName": "Staina",
+     "communeCode": "903002",
+     "cityName": "Skeow",
+     "citySym": "9000634",
+     "streetName": "ul. Plokany",
+     "streetSymUl": "90113"
+    }
+   },
+   {
+    "numbers": "działka letniskowa",
+    "teryt": {
+     "voivodeshipName": "KRUKICE",
+     "voivodeshipCode": "81",
+     "countyName": "brylark telow",
+     "countyCode": "9030",
+     "communeName": "Staina",
+     "communeCode": "903002",
+     "cityName": "Skeow",
+     "citySym": "9000634",
+     "streetName": "ul. Skyany",
+     "streetSymUl": "90597"
+    }
+   },
+   {
+    "numbers": "7 8 11 13 15 26 27 30 31 32 33 35 37 38 40 dz. 112/2 dz. 113/4 dz. 83/4 dz. nr.39/5 dz.38/9",
+    "teryt": {
+     "voivodeshipName": "KRUKICE",
+     "voivodeshipCode": "81",
+     "countyName": "brylark telow",
+     "countyCode": "9030",
+     "communeName": "Staina",
+     "communeCode": "903002",
+     "cityName": "Skeow",
+     "citySym": "9000634",
+     "streetName": "ul. ks. Stuek",
+     "streetSymUl": "90069"
+    }
+   },
+   {
+    "numbers": "8 12",
+    "teryt": {
+     "voivodeshipName": "KRUKICE",
+     "voivodeshipCode": "81",
+     "countyName": "brylark telow",
+     "countyCode": "9030",
+     "communeName": "Staina",
+     "communeCode": "903002",
+     "cityName": "Skeow",
+     "citySym": "9000634",
+     "streetName": null,
+     "streetSymUl": null
+    }
+   },
+   {
+    "numbers": "12 17 28",
+    "teryt": {
+     "voivodeshipName": "KRUKICE",
+     "voivodeshipCode": "81",
+     "countyName": "brylark telow",
+     "countyCode": "9030",
+     "communeName": "Staina",
+     "communeCode": "903002",
+     "cityName": "Skeow",
+     "citySym": "9000634",
+     "streetName": "ul. Kono",
+     "streetSymUl": "90703"
+    }
+   }
+  ],
+  "coordinates": [
+   {
+    "longitude": 20.951,
+    "latitude": 13.247
+   },
+   {
+    "longitude": 20.9496603,
+    "latitude": 13.252
+   },
+   {
+    "longitude": 20.946,
+    "latitude": 13.2556603
+   },
+   {
+    "longitude": 20.941,
+    "latitude": 13.257
+   },
+   {
+    "longitude": 20.936,
+    "latitude": 13.2556603
+   },
+   {
+    "longitude": 20.9323397,
+    "latitude": 13.252
+   },
+   {
+    "longitude": 20.931,
+    "latitude": 13.247
+   },
+   {
+    "longitude": 20.9323397,
+    "latitude": 13.242
+   },
+   {
+    "longitude": 20.936,
+    "latitude": 13.2383397
+   },
+   {
+    "longitude": 20.941,
+    "latitude": 13.237
+   },
+   {
+    "longitude": 20.946,
+    "latitude": 13.2383397
+   },
+   {
+    "longitude": 20.9496603,
+    "latitude": 13.242
+   }
+  ],
+  "updatedAt": null,
+  "createdAt": "2026-11-26 12:36:01"
+ },
+ {
+  "description": "Zenark",
+  "id": 640724,
+  "uuid": "83c3fa13-b21c-5ac0-a9a1-ece2887d237c",
+  "type": 2,
+  "regionIdentifier": "21",
+  "regionName": "Trynina-Steno",
+  "startAt": "2026-12-18 08:30:00",
+  "stopAt": "2026-12-18 13:30:00",
+  "dateRanges": [
+   {
+    "startAt": "2026-12-18 08:30:00",
+    "stopAt": "2026-12-18 13:30:00"
+   }
+  ],
+  "revoked": false,
+  "revokedDescription": null,
+  "addresses": [
+   {
+    "numbers": "77-105 114 115 125",
+    "teryt": {
+     "voivodeshipName": "KRUKICE",
+     "voivodeshipCode": "81",
+     "countyName": "tresosz",
+     "countyCode": "9034",
+     "communeName": "Pliany",
+     "communeCode": "903406",
+     "cityName": "Zenark",
+     "citySym": "9000629",
+     "streetName": null,
+     "streetSymUl": null
+    }
+   }
+  ],
+  "coordinates": [
+   {
+    "longitude": 27.591,
+    "latitude": 11.207
+   },
+   {
+    "longitude": 27.5886604,
+    "latitude": 11.2134279
+   },
+   {
+    "longitude": 27.5827365,
+    "latitude": 11.2168481
+   },
+   {
+    "longitude": 27.576,
+    "latitude": 11.2156603
+   },
+   {
+    "longitude": 27.5716031,
+    "latitude": 11.2104202
+   },
+   {
+    "longitude": 27.5716031,
+    "latitude": 11.2035798
+   },
+   {
+    "longitude": 27.576,
+    "latitude": 11.1983397
+   },
+   {
+    "longitude": 27.5827365,
+    "latitude": 11.1971519
+   },
+   {
+    "longitude": 27.5886604,
+    "latitude": 11.2005721
+   }
+  ],
+  "updatedAt": "2026-11-26 14:43:20",
+  "createdAt": "2026-11-26 14:42:48"
+ },
+ {
+  "description": "Kolonia Zinek",
+  "id": 639965,
+  "uuid": "d57c8043-431f-56ca-9c06-7052d5c44a5f",
+  "type": 2,
+  "regionIdentifier": "21",
+  "regionName": "Trynina-Steno",
+  "startAt": "2026-12-08 10:00:00",
+  "stopAt": "2026-12-08 12:30:00",
+  "dateRanges": [
+   {
+    "startAt": "2026-12-08 10:00:00",
+    "stopAt": "2026-12-08 12:30:00"
+   }
+  ],
+  "revoked": true,
+  "revokedDescription": null,
+  "addresses": [
+   {
+    "numbers": "9-53",
+    "teryt": {
+     "voivodeshipName": "KRUKICE",
+     "voivodeshipCode": "81",
+     "countyName": "tresosz",
+     "countyCode": "9034",
+     "communeName": "Plumany",
+     "communeCode": "903401",
+     "cityName": "Kolonia Zinek",
+     "citySym": "9000601",
+     "streetName": null,
+     "streetSymUl": null
+    }
+   }
+  ],
+  "coordinates": [
+   {
+    "longitude": 22.487,
+    "latitude": 15.999
+   },
+   {
+    "longitude": 22.4869211,
+    "latitude": 16.0002533
+   },
+   {
+    "longitude": 22.4866858,
+    "latitude": 16.0014869
+   },
+   {
+    "longitude": 22.4862978,
+    "latitude": 16.0026812
+   },
+   {
+    "longitude": 22.4857631,
+    "latitude": 16.0038175
+   },
+   {
+    "longitude": 22.4850902,
+    "latitude": 16.0048779
+   },
+   {
+    "longitude": 22.4842897,
+    "latitude": 16.0058455
+   },
+   {
+    "longitude": 22.4833742,
+    "latitude": 16.0067051
+   },
+   {
+    "longitude": 22.4823583,
+    "latitude": 16.0074433
+   },
+   {
+    "longitude": 22.4812578,
+    "latitude": 16.0080483
+   },
+   {
+    "longitude": 22.4800902,
+    "latitude": 16.0085106
+   },
+   {
+    "longitude": 22.4788738,
+    "latitude": 16.0088229
+   },
+   {
+    "longitude": 22.4776279,
+    "latitude": 16.0089803
+   },
+   {
+    "longitude": 22.4763721,
+    "latitude": 16.0089803
+   },
+   {
+    "longitude": 22.4751262,
+    "latitude": 16.0088229
+   },
+   {
+    "longitude": 22.4739098,
+    "latitude": 16.0085106
+   },
+   {
+    "longitude": 22.4727422,
+    "latitude": 16.0080483
+   },
+   {
+    "longitude": 22.4716417,
+    "latitude": 16.0074433
+   },
+   {
+    "longitude": 22.4706258,
+    "latitude": 16.0067051
+   },
+   {
+    "longitude": 22.4697103,
+    "latitude": 16.0058455
+   },
+   {
+    "longitude": 22.4689098,
+    "latitude": 16.0048779
+   },
+   {
+    "longitude": 22.4682369,
+    "latitude": 16.0038175
+   },
+   {
+    "longitude": 22.4677022,
+    "latitude": 16.0026812
+   },
+   {
+    "longitude": 22.4673142,
+    "latitude": 16.0014869
+   },
+   {
+    "longitude": 22.4670789,
+    "latitude": 16.0002533
+   },
+   {
+    "longitude": 22.467,
+    "latitude": 15.999
+   },
+   {
+    "longitude": 22.4670789,
+    "latitude": 15.9977467
+   },
+   {
+    "longitude": 22.4673142,
+    "latitude": 15.9965131
+   },
+   {
+    "longitude": 22.4677022,
+    "latitude": 15.9953188
+   },
+   {
+    "longitude": 22.4682369,
+    "latitude": 15.9941825
+   },
+   {
+    "longitude": 22.4689098,
+    "latitude": 15.9931221
+   },
+   {
+    "longitude": 22.4697103,
+    "latitude": 15.9921545
+   },
+   {
+    "longitude": 22.4706258,
+    "latitude": 15.9912949
+   },
+   {
+    "longitude": 22.4716417,
+    "latitude": 15.9905567
+   },
+   {
+    "longitude": 22.4727422,
+    "latitude": 15.9899517
+   },
+   {
+    "longitude": 22.4739098,
+    "latitude": 15.9894894
+   },
+   {
+    "longitude": 22.4751262,
+    "latitude": 15.9891771
+   },
+   {
+    "longitude": 22.4763721,
+    "latitude": 15.9890197
+   },
+   {
+    "longitude": 22.4776279,
+    "latitude": 15.9890197
+   },
+   {
+    "longitude": 22.4788738,
+    "latitude": 15.9891771
+   },
+   {
+    "longitude": 22.4800902,
+    "latitude": 15.9894894
+   },
+   {
+    "longitude": 22.4812578,
+    "latitude": 15.9899517
+   },
+   {
+    "longitude": 22.4823583,
+    "latitude": 15.9905567
+   },
+   {
+    "longitude": 22.4833742,
+    "latitude": 15.9912949
+   },
+   {
+    "longitude": 22.4842897,
+    "latitude": 15.9921545
+   },
+   {
+    "longitude": 22.4850902,
+    "latitude": 15.9931221
+   },
+   {
+    "longitude": 22.4857631,
+    "latitude": 15.9941825
+   },
+   {
+    "longitude": 22.4862978,
+    "latitude": 15.9953188
+   },
+   {
+    "longitude": 22.4866858,
+    "latitude": 15.9965131
+   },
+   {
+    "longitude": 22.4869211,
+    "latitude": 15.9977467
+   }
+  ],
+  "updatedAt": "2026-11-25 14:23:52",
+  "createdAt": "2026-11-25 14:23:48"
+ }
+]

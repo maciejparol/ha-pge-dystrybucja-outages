@@ -1,0 +1,27 @@
+{
+ "type": "address",
+ "max results limit": 15,
+ "min accuracy limit": 0.4,
+ "only exact numbers": 1,
+ "found objects": 15,
+ "returned objects": 1,
+ "results": {
+  "1": {
+   "city": "Pino Guowo",
+   "citypart": null,
+   "street": null,
+   "number": "33",
+   "teryt": "903405",
+   "simc": "9000625",
+   "ulic": null,
+   "code": "99-014",
+   "jednostka": "{Polska,krukice,tresosz,Stemin}",
+   "x": "28.5890000000000",
+   "y": "16.6090000000000",
+   "geometry_wkt": "POINT(28.5890000000000 16.6090000000000)",
+   "accuracy": "1",
+   "city_accuracy": "1",
+   "id": 1
+  }
+ }
+}

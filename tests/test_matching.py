@@ -1,0 +1,226 @@
+"""Tests for relating outages to a location."""
+
+from typing import Any
+
+import pytest
+
+from custom_components.pge_dystrybucja.matching import (
+    Location,
+    Proximity,
+    classify,
+    match_outages,
+    normalize_name,
+)
+from custom_components.pge_dystrybucja.models import Outage
+
+STEMIN = "903405"
+PINO_GUOWO = "9000625"
+PINO_PROMKI = "9000626"
+MYSOW = "8631649"
+WOEWO = "88968"
+
+
+def address(
+    city: str = "Pino Guowo",
+    city_id: str | None = PINO_GUOWO,
+    street: str | None = None,
+    street_id: str | None = None,
+    numbers: str | None = None,
+    commune_id: str | None = STEMIN,
+) -> dict[str, Any]:
+    return {
+        "numbers": numbers,
+        "teryt": {
+            "cityName": city,
+            "citySym": city_id,
+            "streetName": street,
+            "streetSymUl": street_id,
+            "communeCode": commune_id,
+        },
+    }
+
+
+def outage(*addresses: dict[str, Any], outage_id: int = 1, start: str = "08") -> Outage:
+    return Outage.from_api(
+        {
+            "id": outage_id,
+            "type": 2,
+            "regionIdentifier": "21",
+            "startAt": f"2026-12-03 {start}:00:00",
+            "stopAt": "2026-12-03 20:00:00",
+            "addresses": list(addresses),
+        }
+    )
+
+
+VILLAGE_HOME = Location("Pino Guowo", PINO_GUOWO, STEMIN, house_number="33")
+TOWN_HOME = Location("Mysow", MYSOW, "909601", "Woewo", WOEWO, house_number="20")
+
+
+@pytest.mark.parametrize(
+    ("entry", "location", "expected"),
+    [
+        (address(numbers="33, 34"), VILLAGE_HOME, Proximity.ADDRESS),
+        (address(numbers="1 - 40"), VILLAGE_HOME, Proximity.ADDRESS),
+        (address(numbers="34, 35"), VILLAGE_HOME, Proximity.SAME_LOCALITY),
+        (address(numbers=None), VILLAGE_HOME, Proximity.LOCALITY),
+        (address(numbers="(wieś i kolonia)"), VILLAGE_HOME, Proximity.UNCERTAIN),
+        # A street in a village that has none on record.
+        (
+            address(street="ul. Nowa", street_id="85702", numbers="33"),
+            VILLAGE_HOME,
+            Proximity.SAME_LOCALITY,
+        ),
+        (
+            address("Pino-Promki", PINO_PROMKI, numbers="33"),
+            VILLAGE_HOME,
+            Proximity.SAME_COMMUNE,
+        ),
+        (
+            address("Pino-Promki", PINO_PROMKI, commune_id="811035"),
+            VILLAGE_HOME,
+            None,
+        ),
+        (
+            address("Mysow", MYSOW, "ul. Woewo", WOEWO, "1 C, 20, 22"),
+            TOWN_HOME,
+            Proximity.ADDRESS,
+        ),
+        (
+            address("Mysow", MYSOW, "ul. Woewo", WOEWO, None),
+            TOWN_HOME,
+            Proximity.STREET,
+        ),
+        (
+            address("Mysow", MYSOW, "ul. Woewo", WOEWO, "21, 23"),
+            TOWN_HOME,
+            Proximity.SAME_STREET,
+        ),
+        (
+            address("Mysow", MYSOW, "ul. Woewo", WOEWO, "(blok PGE)"),
+            TOWN_HOME,
+            Proximity.UNCERTAIN,
+        ),
+        (
+            address("Mysow", MYSOW, "ul. Troowo", "90615", "20"),
+            TOWN_HOME,
+            Proximity.SAME_LOCALITY,
+        ),
+        (
+            address("Mysow", MYSOW, numbers=None),
+            TOWN_HOME,
+            Proximity.LOCALITY,
+        ),
+        (
+            address("Mysow", MYSOW, numbers="20"),
+            TOWN_HOME,
+            Proximity.UNCERTAIN,
+        ),
+        (
+            address("Mysow", MYSOW, numbers="21"),
+            TOWN_HOME,
+            Proximity.SAME_LOCALITY,
+        ),
+        # The ULIC code names a street name, shared between localities.
+        (
+            address("Nowa Pymek", "9001227", "ul. Woewo", WOEWO, "20", "909605"),
+            TOWN_HOME,
+            None,
+        ),
+    ],
+)
+def test_classify(
+    entry: dict[str, Any], location: Location, expected: Proximity | None
+) -> None:
+    assert classify(outage(entry), location) is expected
+
+
+def test_names_are_used_without_identifiers() -> None:
+    location = Location("Mysow", None, None, "Woewo", None, "20")
+    entry = address("MYSOW", None, "ul.  Woewo", None, "20", None)
+    assert classify(outage(entry), location) is Proximity.ADDRESS
+
+
+def test_name_fallback_respects_commune() -> None:
+    location = Location("Nowa Rakno", None, "902501", house_number="5")
+    elsewhere = address("Nowa Rakno", None, numbers="5", commune_id="911500")
+    here = address("Nowa Rakno", None, numbers="5", commune_id="902501")
+    assert classify(outage(elsewhere), location) is None
+    assert classify(outage(here), location) is Proximity.ADDRESS
+
+
+def test_street_wide_location_without_house_number() -> None:
+    location = Location("Mysow", MYSOW, None, "Woewo", WOEWO)
+    partial = address("Mysow", MYSOW, "ul. Woewo", WOEWO, "20")
+    whole = address("Mysow", MYSOW, "ul. Woewo", WOEWO, None)
+    assert classify(outage(partial), location) is Proximity.SAME_STREET
+    assert classify(outage(whole), location) is Proximity.STREET
+
+
+def test_most_specific_address_wins() -> None:
+    entry = outage(
+        address("Pino-Promki", PINO_PROMKI),
+        address(numbers="34"),
+        address(numbers="33"),
+    )
+    assert classify(entry, VILLAGE_HOME) is Proximity.ADDRESS
+
+
+def test_no_addresses() -> None:
+    assert classify(outage(), VILLAGE_HOME) is None
+
+
+def test_match_outages_orders_by_proximity_then_start() -> None:
+    nearby_early = outage(address(numbers="34"), outage_id=1, start="06")
+    home_late = outage(address(numbers="33"), outage_id=2, start="10")
+    home_early = outage(address(numbers=None), outage_id=3, start="07")
+    unrelated = outage(address("Gdzieś", "8586366", commune_id="810924"), outage_id=4)
+    matched = match_outages(
+        [nearby_early, home_late, home_early, unrelated], VILLAGE_HOME
+    )
+    assert [(m.outage.id, m.proximity) for m in matched] == [
+        (2, Proximity.ADDRESS),
+        (3, Proximity.LOCALITY),
+        (1, Proximity.SAME_LOCALITY),
+    ]
+
+
+def test_affects_location() -> None:
+    assert {p for p in Proximity if p.affects_location} == {
+        Proximity.ADDRESS,
+        Proximity.STREET,
+        Proximity.LOCALITY,
+        Proximity.UNCERTAIN,
+    }
+    assert [p.rank for p in Proximity] == list(range(len(Proximity)))
+
+
+@pytest.mark.parametrize(
+    ("name", "expected"),
+    [
+        ("ul. Woewo", "woewo"),
+        ("Al.  Skuski Churosz II", "skuski churosz ii"),
+        ("pl. Wiek", "wiek"),
+        ("Ulicowa", "ulicowa"),
+    ],
+)
+def test_normalize_name(name: str, expected: str) -> None:
+    assert normalize_name(name) == expected
+
+
+def test_real_feed_address(full_feed_outages: list[Outage]) -> None:
+    """A street address listed in the real feed is recognized as affected."""
+    target = next(
+        (o, a)
+        for o in full_feed_outages
+        for a in o.addresses
+        if a.street_id and "20" in a.house_numbers.numbers
+    )
+    found, listed = target
+    location = Location(
+        listed.city, listed.city_id, listed.commune_id, "x", listed.street_id, "20"
+    )
+    matched = match_outages(full_feed_outages, location)
+    assert any(
+        m.outage.id == found.id and m.proximity is Proximity.ADDRESS for m in matched
+    )

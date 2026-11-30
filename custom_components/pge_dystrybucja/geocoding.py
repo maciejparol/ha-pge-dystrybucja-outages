@@ -1,0 +1,151 @@
+"""Resolve a postal address to TERYT identifiers.
+
+Uses the Universal Geocoding Service (UUG) of GUGiK, the Polish head office of
+geodesy and cartography: public, keyless, and it returns the same SIMC/ULIC
+codes the outage feed uses. It is only needed while setting up a location.
+"""
+
+import asyncio
+from collections.abc import Mapping
+from dataclasses import dataclass
+import json
+from typing import Any, Final
+
+from aiohttp import ClientError, ClientSession
+
+from .const import GEOCODER_URL
+from .matching import Location
+
+DEFAULT_TIMEOUT: Final = 15.0
+_PLACE_PARTS: Final = 4  # "{Polska,voivodeship,county,commune}"
+
+
+class GeocoderError(Exception):
+    """The geocoder could not be reached or gave an unusable answer."""
+
+
+@dataclass(frozen=True, slots=True)
+class GeocodedPlace:
+    """A locality, street or address found by the geocoder."""
+
+    city: str
+    city_id: str
+    commune_id: str | None
+    street: str | None
+    street_id: str | None
+    house_number: str | None
+    postal_code: str | None
+    latitude: float | None
+    longitude: float | None
+    voivodeship: str | None
+    county: str | None
+    commune: str | None
+
+    @property
+    def label(self) -> str:
+        """Describe the place unambiguously, e.g. for a selection list."""
+        name = ", ".join(filter(None, (self.city, self.street)))
+        if self.house_number:
+            name = f"{name} {self.house_number}"
+        area = ", ".join(filter(None, (self.commune, self.county, self.voivodeship)))
+        return f"{name} ({area})" if area else name
+
+    def to_location(self) -> Location:
+        """Return the place as a location to match outages against."""
+        return Location(
+            city=self.city,
+            city_id=self.city_id,
+            commune_id=self.commune_id,
+            street=self.street,
+            street_id=self.street_id,
+            house_number=self.house_number,
+        )
+
+    @classmethod
+    def from_api(cls, data: Mapping[str, Any]) -> GeocodedPlace | None:
+        """Build from one result of the geocoder; ``None`` if unusable."""
+        city, city_id = _text(data.get("city")), _code(data.get("simc"), 7)
+        if city is None or city_id is None:
+            return None
+        parts = (_text(data.get("jednostka")) or "").strip("{}").split(",")
+        voivodeship, county, commune = (
+            parts[1:] if len(parts) == _PLACE_PARTS else (None, None, None)
+        )
+        return cls(
+            city=city,
+            city_id=city_id,
+            commune_id=_code(data.get("teryt"), 6),
+            street=_text(data.get("street")),
+            street_id=_code(data.get("ulic"), 5),
+            house_number=_text(data.get("number")),
+            postal_code=_text(data.get("code")),
+            latitude=_float(data.get("y")),
+            longitude=_float(data.get("x")),
+            voivodeship=voivodeship or None,
+            county=county or None,
+            commune=commune or None,
+        )
+
+
+class GugikGeocoder:
+    """Look up Polish addresses in the GUGiK geocoding service."""
+
+    def __init__(
+        self,
+        session: ClientSession,
+        *,
+        url: str = GEOCODER_URL,
+        timeout: float = DEFAULT_TIMEOUT,
+    ) -> None:
+        """Initialize the geocoder with a shared aiohttp session."""
+        self._session = session
+        self._url = url
+        self._timeout = timeout
+
+    async def async_search(self, query: str) -> list[GeocodedPlace]:
+        """Find places matching free text such as ``"Łódź, Piotrkowska 100"``."""
+        params = {"request": "GetAddress", "address": query.strip(), "srid": "4326"}
+        try:
+            async with (
+                asyncio.timeout(self._timeout),
+                self._session.get(self._url, params=params) as response,
+            ):
+                response.raise_for_status()
+                body = await response.read()
+        except TimeoutError as err:
+            raise GeocoderError("the geocoder did not answer") from err
+        except ClientError as err:
+            raise GeocoderError(str(err) or repr(err)) from err
+        try:
+            payload = json.loads(body)
+        except ValueError as err:
+            raise GeocoderError("the geocoder returned invalid JSON") from err
+        if not isinstance(payload, Mapping):
+            raise GeocoderError("unexpected answer from the geocoder")
+
+        results = payload.get("results") or {}
+        if not isinstance(results, Mapping):
+            raise GeocoderError("unexpected answer from the geocoder")
+        places: list[GeocodedPlace] = []
+        for key in sorted(results, key=lambda key: (len(str(key)), str(key))):
+            item = results[key]
+            if isinstance(item, Mapping) and (place := GeocodedPlace.from_api(item)):
+                places.append(place)
+        return places
+
+
+def _text(value: object) -> str | None:
+    text = str(value).strip() if value is not None else ""
+    return text or None
+
+
+def _code(value: object, width: int) -> str | None:
+    text = _text(value)
+    return text.zfill(width) if text and text.isdigit() else text
+
+
+def _float(value: object) -> float | None:
+    try:
+        return float(value)  # type: ignore[arg-type]
+    except TypeError, ValueError:
+        return None
