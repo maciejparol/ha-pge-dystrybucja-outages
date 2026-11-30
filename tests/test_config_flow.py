@@ -3,7 +3,7 @@
 from collections.abc import Iterator
 from unittest.mock import AsyncMock, patch
 
-from homeassistant.config_entries import SOURCE_USER
+from homeassistant.config_entries import SOURCE_USER, ConfigFlowResult
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 import pytest
@@ -60,6 +60,16 @@ async def start(hass: HomeAssistant) -> str:
     return result["flow_id"]
 
 
+async def choose_operator(
+    hass: HomeAssistant, result: ConfigFlowResult
+) -> ConfigFlowResult:
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "operator"
+    return await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"operator": "pge"}
+    )
+
+
 async def test_single_match(hass: HomeAssistant, mock_geocoder: AsyncMock) -> None:
     mock_geocoder.return_value = places("village_house")
     flow_id = await start(hass)
@@ -67,10 +77,13 @@ async def test_single_match(hass: HomeAssistant, mock_geocoder: AsyncMock) -> No
     result = await hass.config_entries.flow.async_configure(
         flow_id, {"address": "Pino Guowo 33"}
     )
+    assert result["description_placeholders"] == {"address": "Pino Guowo 33"}
+    result = await choose_operator(hass, result)
 
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["title"] == "Pino Guowo 33"
     assert result["data"] == {
+        "operator": "pge",
         "city": "Pino Guowo",
         "city_id": "9000625",
         "commune_id": "903405",
@@ -98,6 +111,7 @@ async def test_ambiguous_address(hass: HomeAssistant, mock_geocoder: AsyncMock) 
     assert result["description_placeholders"] == {"count": "15"}
 
     result = await hass.config_entries.flow.async_configure(flow_id, {"place": "1"})
+    result = await choose_operator(hass, result)
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["data"]["city_id"] == candidates[1].city_id
     assert result["title"] == "Nowa Rakno 5"
@@ -111,6 +125,7 @@ async def test_district_alone(hass: HomeAssistant, mock_geocoder: AsyncMock) -> 
     result = await hass.config_entries.flow.async_configure(
         flow_id, {"address": district.name.replace("-", " ").lower()}
     )
+    result = await choose_operator(hass, result)
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["title"] == district.name
     assert result["data"]["city_id"] == district.city_id
@@ -129,6 +144,7 @@ async def test_street_in_a_district(
         flow_id, {"address": f"{district.name}, Chusany 100"}
     )
     assert mock_geocoder.call_args.args[1] == f"{district.city}, Chusany 100"
+    result = await choose_operator(hass, result)
     assert result["title"] == "Kukki, Chusany 100"
 
 
@@ -138,6 +154,7 @@ async def test_street_address(hass: HomeAssistant, mock_geocoder: AsyncMock) -> 
     result = await hass.config_entries.flow.async_configure(
         flow_id, {"address": "Kukki, Chusany 100"}
     )
+    result = await choose_operator(hass, result)
     assert result["title"] == "Kukki, Chusany 100"
     assert result["result"].unique_id == "9001181-90452-100"
 
@@ -172,6 +189,7 @@ async def test_errors_then_success(
     result = await hass.config_entries.flow.async_configure(
         flow_id, {"address": "Pino Guowo 33"}
     )
+    result = await choose_operator(hass, result)
     assert result["type"] is FlowResultType.CREATE_ENTRY
 
 
@@ -203,6 +221,10 @@ async def test_reconfigure(
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"], {"address": "Kukki, Chusany 100"}
     )
+    assert result["data_schema"] is not None
+    (field,) = result["data_schema"].schema
+    assert field.description["suggested_value"] == "pge"
+    result = await choose_operator(hass, result)
 
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "reconfigure_successful"
@@ -237,6 +259,7 @@ async def test_reconfigure_same_address(
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"], {"address": "Pino Guowo 33"}
     )
+    result = await choose_operator(hass, result)
     assert result["reason"] == "reconfigure_successful"
 
 
@@ -288,15 +311,31 @@ async def test_feed_must_answer(
     mock_geocoder.return_value = places("village_house")
     mock_feed_check.side_effect = failure
     flow_id = await start(hass)
-
     result = await hass.config_entries.flow.async_configure(
         flow_id, {"address": "Any 1"}
     )
+
+    result = await choose_operator(hass, result)
     assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "operator"
     assert result["errors"] == {"base": error}
 
     mock_feed_check.side_effect = None
-    result = await hass.config_entries.flow.async_configure(
-        flow_id, {"address": "Any 1"}
-    )
+    result = await choose_operator(hass, result)
     assert result["type"] is FlowResultType.CREATE_ENTRY
+
+
+async def test_operators_offered(hass: HomeAssistant, mock_geocoder: AsyncMock) -> None:
+    """Every supported operator is offered, none chosen for the user."""
+    mock_geocoder.return_value = places("village_house")
+    flow_id = await start(hass)
+    result = await hass.config_entries.flow.async_configure(
+        flow_id, {"address": "Pino Guowo 33"}
+    )
+    assert result["data_schema"] is not None
+    (field,) = result["data_schema"].schema
+    assert "suggested_value" not in (field.description or {})
+    selector = result["data_schema"].schema[field]
+    assert [option["label"] for option in selector.config["options"]] == [
+        "PGE Dystrybucja"
+    ]

@@ -171,6 +171,10 @@ enter the address:
 If the name is ambiguous (there are many villages called *Nowa Wieś*), you
 pick the right one from a list showing the commune, county and voivodeship.
 
+Then you choose the [operator](#operators) that delivers electricity to the
+address. Its name is on the electricity bill, as the distribution system
+operator (OSD), which is not always the company that sells the electricity.
+
 PGE Dystrybucja lists outages in Łódź by its five districts (*Łódź-Bałuty*,
 *-Górna*, *-Polesie*, *-Śródmieście*, *-Widzew*), which the address lookup
 does not know. An address in Łódź is entered as usual and matches whichever
@@ -467,7 +471,8 @@ pobierz *Power Outages Poland* i zrestartuj Home Assistant.
 **Konfiguracja:** *Ustawienia → Urządzenia oraz usługi → Dodaj integrację →
 Power Outages Poland* i wpisz adres, np. `Łódź, Piotrkowska 104`, wieś z numerem
 domu, jeśli nie ma tam ulic, albo samą ulicę lub miejscowość, żeby obserwować
-całą. Każdy kolejny adres (działka, rodzice) dodajesz osobno. W opcjach
+całą, a potem wybierz operatora systemu dystrybucyjnego (OSD) z rachunku za
+prąd. Każdy kolejny adres (działka, rodzice) dodajesz osobno. W opcjach
 ustawisz, jak daleko od adresu wyłączenie jeszcze się liczy (adres, ulica,
 miejscowość, gmina), czy zgłaszać niepewne dopasowania, rodzaje wyłączeń
 i horyzont.

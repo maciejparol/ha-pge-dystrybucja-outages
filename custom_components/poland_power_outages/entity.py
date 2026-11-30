@@ -16,7 +16,6 @@ from homeassistant.util import dt as dt_util
 from .const import DOMAIN
 from .coordinator import OutagesConfigEntry, OutagesCoordinator
 from .matching import MatchedOutage
-from .operators.pge.const import OUTAGES_PAGE_URL
 
 MAX_LISTED_ADDRESSES = 10
 
@@ -41,10 +40,10 @@ class OutagesEntity(CoordinatorEntity[OutagesCoordinator]):
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, entry.entry_id)},
             name=entry.title,
-            manufacturer="PGE Dystrybucja",
-            model=coordinator.region_name,
+            manufacturer=coordinator.operator.name,
+            model=coordinator.area,
             entry_type=DeviceEntryType.SERVICE,
-            configuration_url=OUTAGES_PAGE_URL,
+            configuration_url=coordinator.operator.outages_page,
         )
         self._cancel_transition: CALLBACK_TYPE | None = None
 

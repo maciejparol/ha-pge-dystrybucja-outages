@@ -31,6 +31,7 @@ from .const import (
     CONF_HOUSE_NUMBER,
     CONF_INCLUDE_UNCERTAIN,
     CONF_LOOKAHEAD_DAYS,
+    CONF_OPERATOR,
     CONF_OUTAGE_KINDS,
     CONF_REMINDER_HOURS,
     CONF_SCOPE,
@@ -39,17 +40,15 @@ from .const import (
     CONF_STREET_ID,
     DEFAULT_OPTIONS,
     DOMAIN,
+    USER_AGENT,
 )
 from .coordinator import OutagesConfigEntry
 from .geocoding import GeocodedPlace, GeocoderError, GugikGeocoder
 from .house_numbers import normalize_house_number
 from .matching import Scope
 from .models import OutageKind
-from .operators.pge.api import (
-    PgeDystrybucjaBlockedError,
-    PgeDystrybucjaClient,
-    PgeDystrybucjaError,
-)
+from .operators import OperatorBlockedError, OperatorError
+from .operators.registry import OPERATORS
 
 CONF_PLACE = "place"
 
@@ -104,8 +103,6 @@ class OutagesConfigFlow(ConfigFlow, domain=DOMAIN):
             else:
                 if not places:
                     errors[CONF_ADDRESS] = "address_not_found"
-                elif error := await self._async_check_feed():
-                    errors["base"] = error
                 elif len(places) == 1:
                     return await self._async_use_place(places[0])
                 else:
@@ -123,17 +120,6 @@ class OutagesConfigFlow(ConfigFlow, domain=DOMAIN):
             ),
             errors=errors,
         )
-
-    async def _async_check_feed(self) -> str | None:
-        """Make sure the outage feed answers before setting anything up."""
-        client = PgeDystrybucjaClient(async_get_clientsession(self.hass))
-        try:
-            await client.async_check()
-        except PgeDystrybucjaBlockedError:
-            return "feed_blocked"
-        except PgeDystrybucjaError:
-            return "cannot_connect"
-        return None
 
     async def async_step_place(
         self, user_input: dict[str, Any] | None = None
@@ -170,14 +156,52 @@ class OutagesConfigFlow(ConfigFlow, domain=DOMAIN):
         ):
             await self.async_set_unique_id(unique_id)
             self._abort_if_unique_id_configured()
-        return self._async_finish()
+        return await self.async_step_operator()
 
-    @callback
-    def _async_finish(self) -> ConfigFlowResult:
+    async def async_step_operator(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Ask which operator delivers electricity to the place."""
         place = self._place
         if place is None:  # pragma: no cover - only reached with a place
             return self.async_abort(reason="unknown")
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            key = user_input[CONF_OPERATOR]
+            if error := await self._async_check_operator(key):
+                errors["base"] = error
+            else:
+                return self._async_finish(place, key)
+
+        suggested = user_input or {}
+        if not suggested and self.source == SOURCE_RECONFIGURE:
+            suggested = {
+                CONF_OPERATOR: self._get_reconfigure_entry().data[CONF_OPERATOR]
+            }
+        return self.async_show_form(
+            step_id="operator",
+            data_schema=self.add_suggested_values_to_schema(
+                operator_schema(), suggested
+            ),
+            errors=errors,
+            description_placeholders={"address": place.name},
+        )
+
+    async def _async_check_operator(self, key: str) -> str | None:
+        """Make sure the operator's service answers before setting anything up."""
+        operator = OPERATORS[key](async_get_clientsession(self.hass), USER_AGENT)
+        try:
+            await operator.async_check()
+        except OperatorBlockedError:
+            return "feed_blocked"
+        except OperatorError:
+            return "cannot_connect"
+        return None
+
+    @callback
+    def _async_finish(self, place: GeocodedPlace, operator: str) -> ConfigFlowResult:
         data = {
+            CONF_OPERATOR: operator,
             CONF_CITY: place.city,
             CONF_CITY_ID: place.city_id,
             CONF_COMMUNE_ID: place.commune_id,
@@ -197,6 +221,21 @@ class OutagesConfigFlow(ConfigFlow, domain=DOMAIN):
         return self.async_create_entry(
             title=place.name, data=data, options=dict(DEFAULT_OPTIONS)
         )
+
+
+def operator_schema() -> probatio.Schema:
+    """Return the choice among the operators the integration supports."""
+    options = [
+        SelectOptionDict(value=key, label=operator.name)
+        for key, operator in OPERATORS.items()
+    ]
+    return probatio.Schema(
+        {
+            probatio.Required(CONF_OPERATOR): SelectSelector(
+                SelectSelectorConfig(options=options, mode=SelectSelectorMode.LIST)
+            )
+        }
+    )
 
 
 OPTIONS_SCHEMA = probatio.Schema(

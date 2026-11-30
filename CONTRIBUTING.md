@@ -81,7 +81,8 @@ pick up the new build without clearing their cache.
   rebuilds it and fails if the result differs from what is staged.
 - New functionality and every fix come with tests in the automated suites.
   A new house number phrasing gets a case in `tests/test_house_numbers.py`;
-  a matching rule gets one in `tests/test_matching.py`.
+  a matching rule gets one in the operator's tests, e.g.
+  `tests/test_pge_matching.py`.
 - Commit messages: a short imperative subject, a body that explains why.
 
 ## Pull requests

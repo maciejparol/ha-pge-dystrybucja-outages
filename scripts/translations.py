@@ -36,7 +36,7 @@ TEXT = {
             "Enter a Polish address, e.g. `Łódź, Piotrkowska 104`, or a village "
             "and house number where there are no streets. It is looked up once "
             "in the public geocoder of GUGiK to find its TERYT codes; afterwards "
-            "only the PGE Dystrybucja outage list is queried."
+            "only the outage list of its operator is queried."
         ),
         "address_data": "Address",
         "address_data_description": (
@@ -69,8 +69,8 @@ TEXT = {
             "Podaj adres w Polsce, np. `Łódź, Piotrkowska 104`, albo wieś i "
             "numer domu, jeśli nie ma tam ulic. Adres jest jednorazowo "
             "wyszukiwany w publicznym geokoderze GUGiK, żeby ustalić jego kody "
-            "TERYT; później integracja odpytuje już tylko listę wyłączeń PGE "
-            "Dystrybucja."
+            "TERYT; później integracja odpytuje już tylko listę wyłączeń jego "
+            "operatora."
         ),
         "address_data": "Adres",
         "address_data_description": (
@@ -91,6 +91,15 @@ STRINGS = {
                 "the commune or county to the address."
             ),
             "place_data": "Address",
+            "operator_title": "Operator",
+            "operator_description": (
+                "Which distribution system operator delivers electricity to "
+                "{address}? Its name is on the electricity bill, as the "
+                "distribution system operator (OSD); it is not always the "
+                "company that sells the electricity. The operators listed are "
+                "those supported so far."
+            ),
+            "operator_data": "Operator",
             "address_not_found": (
                 "No such address was found. Check the spelling, or add the commune."
             ),
@@ -98,10 +107,10 @@ STRINGS = {
                 "The address lookup service (GUGiK) is not responding. Try again later."
             ),
             "cannot_connect": (
-                "The PGE Dystrybucja outage list is not responding. Try again later."
+                "The outage list of this operator is not responding. Try again later."
             ),
             "feed_blocked": (
-                "The PGE Dystrybucja outage list refused the request. Try again later."
+                "The outage list of this operator refused the request. Try again later."
             ),
             "already_configured": "This address is already being watched.",
             "reconfigure_successful": "The address has been changed.",
@@ -211,6 +220,15 @@ STRINGS = {
                 "twojego, wróć i dopisz do adresu gminę lub powiat."
             ),
             "place_data": "Adres",
+            "operator_title": "Operator",
+            "operator_description": (
+                "Który operator systemu dystrybucyjnego dostarcza prąd pod adres "
+                "{address}? Jego nazwę znajdziesz na rachunku za prąd jako "
+                "operatora systemu dystrybucyjnego (OSD); nie zawsze jest to "
+                "firma, która sprzedaje prąd. Na liście są operatorzy "
+                "obsługiwani na razie."
+            ),
+            "operator_data": "Operator",
             "address_not_found": (
                 "Nie znaleziono takiego adresu. Sprawdź pisownię albo dopisz gminę."
             ),
@@ -219,11 +237,10 @@ STRINGS = {
                 "Spróbuj ponownie później."
             ),
             "cannot_connect": (
-                "Lista wyłączeń PGE Dystrybucja nie odpowiada. "
-                "Spróbuj ponownie później."
+                "Lista wyłączeń tego operatora nie odpowiada. Spróbuj ponownie później."
             ),
             "feed_blocked": (
-                "Lista wyłączeń PGE Dystrybucja odrzuciła zapytanie. "
+                "Lista wyłączeń tego operatora odrzuciła zapytanie. "
                 "Spróbuj ponownie później."
             ),
             "already_configured": "Ten adres jest już obserwowany.",
@@ -366,6 +383,11 @@ def build(language: str) -> dict:
                     "title": c["place_title"],
                     "description": c["place_description"],
                     "data": {"place": c["place_data"]},
+                },
+                "operator": {
+                    "title": c["operator_title"],
+                    "description": c["operator_description"],
+                    "data": {"operator": c["operator_data"]},
                 },
             },
             "error": {

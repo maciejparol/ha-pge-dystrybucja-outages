@@ -7,16 +7,15 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.loader import async_get_integration
 
-from .const import DOMAIN
+from .const import CONF_OPERATOR, DOMAIN
 from .coordinator import (
-    DATA_FEEDS,
+    DATA_OPERATORS,
     OutagesConfigEntry,
     OutagesCoordinator,
-    RegionFeedCache,
     async_remove_store,
 )
 from .frontend import async_register_card
-from .operators.pge.api import PgeDystrybucjaClient
+from .operators.registry import OPERATORS
 from .websocket_api import async_register_websocket_commands
 
 PLATFORMS = [
@@ -38,15 +37,16 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 
 async def async_setup_entry(hass: HomeAssistant, entry: OutagesConfigEntry) -> bool:
     """Start watching one location."""
-    if (feeds := hass.data.get(DATA_FEEDS)) is None:
+    key = entry.data[CONF_OPERATOR]
+    operators = hass.data.setdefault(DATA_OPERATORS, {})
+    if (operator := operators.get(key)) is None:
         integration = await async_get_integration(hass, DOMAIN)
-        client = PgeDystrybucjaClient(
+        operator = operators[key] = OPERATORS[key](
             async_get_clientsession(hass),
-            user_agent=f"HomeAssistant/{ha_version} {DOMAIN}/{integration.version}",
+            f"HomeAssistant/{ha_version} {DOMAIN}/{integration.version}",
         )
-        feeds = hass.data[DATA_FEEDS] = RegionFeedCache(client)
 
-    coordinator = OutagesCoordinator(hass, entry, feeds)
+    coordinator = OutagesCoordinator(hass, entry, operator)
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)

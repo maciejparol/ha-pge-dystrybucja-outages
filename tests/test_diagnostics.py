@@ -20,6 +20,6 @@ async def test_diagnostics(hass: HomeAssistant, loaded_entry: MockConfigEntry) -
     assert entry["data"]["latitude"] == REDACTED
     assert entry["data"]["city"] == "Pino Guowo"
     assert diagnostics["last_update_success"]
-    assert diagnostics["feed"]["region_outages"] > 800
+    assert diagnostics["feed"]["published_outages"] > 800
     reported = {o["id"]: o for o in diagnostics["reported_outages"]}
     assert reported[641927]["proximity"] == "address"

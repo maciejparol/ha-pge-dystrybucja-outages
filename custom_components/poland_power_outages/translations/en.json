@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Address to watch",
-        "description": "Enter a Polish address, e.g. `Łódź, Piotrkowska 104`, or a village and house number where there are no streets. It is looked up once in the public geocoder of GUGiK to find its TERYT codes; afterwards only the PGE Dystrybucja outage list is queried.",
+        "description": "Enter a Polish address, e.g. `Łódź, Piotrkowska 104`, or a village and house number where there are no streets. It is looked up once in the public geocoder of GUGiK to find its TERYT codes; afterwards only the outage list of its operator is queried.",
         "data": {
           "address": "Address"
         },
@@ -13,7 +13,7 @@
       },
       "reconfigure": {
         "title": "Change the address",
-        "description": "Enter a Polish address, e.g. `Łódź, Piotrkowska 104`, or a village and house number where there are no streets. It is looked up once in the public geocoder of GUGiK to find its TERYT codes; afterwards only the PGE Dystrybucja outage list is queried.",
+        "description": "Enter a Polish address, e.g. `Łódź, Piotrkowska 104`, or a village and house number where there are no streets. It is looked up once in the public geocoder of GUGiK to find its TERYT codes; afterwards only the outage list of its operator is queried.",
         "data": {
           "address": "Address"
         },
@@ -27,13 +27,20 @@
         "data": {
           "place": "Address"
         }
+      },
+      "operator": {
+        "title": "Operator",
+        "description": "Which distribution system operator delivers electricity to {address}? Its name is on the electricity bill, as the distribution system operator (OSD); it is not always the company that sells the electricity. The operators listed are those supported so far.",
+        "data": {
+          "operator": "Operator"
+        }
       }
     },
     "error": {
       "address_not_found": "No such address was found. Check the spelling, or add the commune.",
       "geocoder_unavailable": "The address lookup service (GUGiK) is not responding. Try again later.",
-      "cannot_connect": "The PGE Dystrybucja outage list is not responding. Try again later.",
-      "feed_blocked": "The PGE Dystrybucja outage list refused the request. Try again later."
+      "cannot_connect": "The outage list of this operator is not responding. Try again later.",
+      "feed_blocked": "The outage list of this operator refused the request. Try again later."
     },
     "abort": {
       "already_configured": "This address is already being watched.",

@@ -74,6 +74,7 @@ def auto_enable_custom_integrations(enable_custom_integrations: None) -> None:
 
 
 PINO_GUOWO_33 = {
+    "operator": "pge",
     "city": "Pino Guowo",
     "city_id": "9000625",
     "commune_id": "903405",

@@ -18,6 +18,7 @@ from aiohttp import ClientError, ClientSession
 
 from ...const import HTTP_TIMEOUT, TIMEZONE, USER_AGENT
 from ...models import InvalidOutageError, Outage
+from .. import OperatorBlockedError, OperatorError
 from .const import FEED_URL
 from .feed import parse_entry
 
@@ -32,7 +33,7 @@ _REFUSED: Final = frozenset(
 )
 
 
-class PgeDystrybucjaError(Exception):
+class PgeDystrybucjaError(OperatorError):
     """Base class for errors talking to the outage feed."""
 
 
@@ -40,7 +41,7 @@ class PgeDystrybucjaConnectionError(PgeDystrybucjaError):
     """The feed could not be reached."""
 
 
-class PgeDystrybucjaBlockedError(PgeDystrybucjaError):
+class PgeDystrybucjaBlockedError(PgeDystrybucjaError, OperatorBlockedError):
     """The request was refused, most likely by bot protection."""
 
 

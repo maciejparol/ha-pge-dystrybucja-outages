@@ -1,19 +1,18 @@
-"""Tests for relating outages to a location."""
+"""Tests for relating PGE Dystrybucja outages to a location."""
 
 from typing import Any
 
 import pytest
 
-from custom_components.poland_power_outages.matching import (
-    Location,
-    Proximity,
+from custom_components.poland_power_outages.matching import Location, Proximity
+from custom_components.poland_power_outages.models import Outage
+from custom_components.poland_power_outages.operators.pge.districts import DISTRICTS
+from custom_components.poland_power_outages.operators.pge.feed import parse_outage
+from custom_components.poland_power_outages.operators.pge.matching import (
     classify,
     match_outages,
     normalize_name,
 )
-from custom_components.poland_power_outages.models import Outage
-from custom_components.poland_power_outages.operators.pge.districts import DISTRICTS
-from custom_components.poland_power_outages.operators.pge.feed import parse_outage
 
 STEMIN = "903405"
 PINO_GUOWO = "9000625"

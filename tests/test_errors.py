@@ -12,14 +12,13 @@ from pytest_homeassistant_custom_component.common import (
     async_fire_time_changed,
 )
 
-from custom_components.poland_power_outages.const import (
-    DEFAULT_OPTIONS,
-    DOMAIN,
-    UNKNOWN_REGION_UPDATE_INTERVAL,
-)
+from custom_components.poland_power_outages.const import DEFAULT_OPTIONS, DOMAIN
 from custom_components.poland_power_outages.operators.pge.api import (
     PgeDystrybucjaBlockedError,
     PgeDystrybucjaConnectionError,
+)
+from custom_components.poland_power_outages.operators.pge.const import (
+    UNKNOWN_REGION_UPDATE_INTERVAL,
 )
 
 from .conftest import DURING_FAILURE, get_state, setup_entry
@@ -78,6 +77,7 @@ async def test_address_outside_pge(
         domain=DOMAIN,
         title="Danany, Momek 1",
         data={
+            "operator": "pge",
             "city": "Danany",
             "city_id": "8743352",
             "commune_id": "876708",
@@ -132,7 +132,7 @@ async def test_removal_forgets_history(
     hass_storage: dict[str, object],
 ) -> None:
     key = f"{DOMAIN}.{loaded_entry.entry_id}"
-    assert hass_storage[key]["data"]["region_id"] == "21"  # type: ignore[index]
+    assert hass_storage[key]["data"]["watch"]["region_id"] == "21"  # type: ignore[index]
     assert await hass.config_entries.async_remove(loaded_entry.entry_id)
     await hass.async_block_till_done()
     assert key not in hass_storage
