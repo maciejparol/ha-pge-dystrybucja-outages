@@ -1,0 +1,228 @@
+"""Tests for adding, changing and tuning a watched address."""
+
+from collections.abc import Iterator
+from unittest.mock import AsyncMock, patch
+
+from homeassistant.config_entries import SOURCE_USER
+from homeassistant.core import HomeAssistant
+from homeassistant.data_entry_flow import FlowResultType
+import pytest
+from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+from custom_components.pge_dystrybucja.const import DEFAULT_OPTIONS, DOMAIN
+from custom_components.pge_dystrybucja.geocoding import (
+    GeocodedPlace,
+    GeocoderError,
+    GugikGeocoder,
+)
+
+from .conftest import load_fixture
+
+
+def places(name: str) -> list[GeocodedPlace]:
+    results = load_fixture(f"gugik_{name}.json")["results"] or {}
+    found = [GeocodedPlace.from_api(results[key]) for key in sorted(results, key=int)]
+    return [place for place in found if place is not None]
+
+
+@pytest.fixture
+def mock_geocoder() -> Iterator[AsyncMock]:
+    with patch.object(GugikGeocoder, "async_search", autospec=True) as mock:
+        yield mock
+
+
+@pytest.fixture(autouse=True)
+def mock_setup_entry() -> Iterator[AsyncMock]:
+    with patch(
+        "custom_components.pge_dystrybucja.async_setup_entry", return_value=True
+    ) as mock:
+        yield mock
+
+
+async def start(hass: HomeAssistant) -> str:
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": SOURCE_USER}
+    )
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "user"
+    return result["flow_id"]
+
+
+async def test_single_match(hass: HomeAssistant, mock_geocoder: AsyncMock) -> None:
+    mock_geocoder.return_value = places("village_house")
+    flow_id = await start(hass)
+
+    result = await hass.config_entries.flow.async_configure(
+        flow_id, {"address": "Pino Guowo 33"}
+    )
+
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["title"] == "Pino Guowo 33"
+    assert result["data"] == {
+        "city": "Pino Guowo",
+        "city_id": "9000625",
+        "commune_id": "903405",
+        "street": None,
+        "street_id": None,
+        "house_number": "33",
+        "latitude": pytest.approx(16.60900),
+        "longitude": pytest.approx(28.58900),
+    }
+    assert result["options"] == DEFAULT_OPTIONS
+    assert result["result"].unique_id == "9000625--33"
+    assert mock_geocoder.call_args.args[1:] == ("Pino Guowo 33",)
+
+
+async def test_ambiguous_address(hass: HomeAssistant, mock_geocoder: AsyncMock) -> None:
+    candidates = places("ambiguous_village")
+    mock_geocoder.return_value = candidates
+    flow_id = await start(hass)
+
+    result = await hass.config_entries.flow.async_configure(
+        flow_id, {"address": "Nowa Rakno 5"}
+    )
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "place"
+    assert result["description_placeholders"] == {"count": "15"}
+
+    result = await hass.config_entries.flow.async_configure(flow_id, {"place": "1"})
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["data"]["city_id"] == candidates[1].city_id
+    assert result["title"] == "Nowa Rakno 5"
+
+
+async def test_street_address(hass: HomeAssistant, mock_geocoder: AsyncMock) -> None:
+    mock_geocoder.return_value = places("town_house")
+    flow_id = await start(hass)
+    result = await hass.config_entries.flow.async_configure(
+        flow_id, {"address": "Kukki, Chusany 100"}
+    )
+    assert result["title"] == "Kukki, Chusany 100"
+    assert result["result"].unique_id == "9001181-90452-100"
+
+
+@pytest.mark.parametrize(
+    ("outcome", "errors"),
+    [
+        ([], {"address": "address_not_found"}),
+        (GeocoderError("down"), {"base": "geocoder_unavailable"}),
+    ],
+)
+async def test_errors_then_success(
+    hass: HomeAssistant,
+    mock_geocoder: AsyncMock,
+    outcome: object,
+    errors: dict[str, str],
+) -> None:
+    if isinstance(outcome, Exception):
+        mock_geocoder.side_effect = outcome
+    else:
+        mock_geocoder.return_value = outcome
+    flow_id = await start(hass)
+
+    result = await hass.config_entries.flow.async_configure(
+        flow_id, {"address": "Xyzzy 1"}
+    )
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] == errors
+
+    mock_geocoder.side_effect = None
+    mock_geocoder.return_value = places("village_house")
+    result = await hass.config_entries.flow.async_configure(
+        flow_id, {"address": "Pino Guowo 33"}
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+
+
+async def test_already_watched(
+    hass: HomeAssistant, mock_geocoder: AsyncMock, config_entry: MockConfigEntry
+) -> None:
+    config_entry.add_to_hass(hass)
+    mock_geocoder.return_value = places("village_house")
+    flow_id = await start(hass)
+    result = await hass.config_entries.flow.async_configure(
+        flow_id, {"address": "Pino Guowo 33"}
+    )
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "already_configured"
+
+
+async def test_reconfigure(
+    hass: HomeAssistant, mock_geocoder: AsyncMock, config_entry: MockConfigEntry
+) -> None:
+    config_entry.add_to_hass(hass)
+    result = await config_entry.start_reconfigure_flow(hass)
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "reconfigure"
+    schema = result["data_schema"].schema
+    suggested = next(iter(schema)).description["suggested_value"]
+    assert suggested == "Pino Guowo 33"
+
+    mock_geocoder.return_value = places("town_house")
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"address": "Kukki, Chusany 100"}
+    )
+
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "reconfigure_successful"
+    assert config_entry.title == "Kukki, Chusany 100"
+    assert config_entry.unique_id == "9001181-90452-100"
+    assert config_entry.data["street_id"] == "90452"
+    assert config_entry.options == DEFAULT_OPTIONS
+
+
+async def test_reconfigure_onto_another_entry(
+    hass: HomeAssistant, mock_geocoder: AsyncMock, config_entry: MockConfigEntry
+) -> None:
+    config_entry.add_to_hass(hass)
+    other = MockConfigEntry(domain=DOMAIN, unique_id="9001181-90452-100", data={})
+    other.add_to_hass(hass)
+    result = await config_entry.start_reconfigure_flow(hass)
+    mock_geocoder.return_value = places("town_house")
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"address": "Kukki, Chusany 100"}
+    )
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "already_configured"
+    assert config_entry.unique_id == "9000625--33"
+
+
+async def test_reconfigure_same_address(
+    hass: HomeAssistant, mock_geocoder: AsyncMock, config_entry: MockConfigEntry
+) -> None:
+    config_entry.add_to_hass(hass)
+    result = await config_entry.start_reconfigure_flow(hass)
+    mock_geocoder.return_value = places("village_house")
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"address": "Pino Guowo 33"}
+    )
+    assert result["reason"] == "reconfigure_successful"
+
+
+async def test_options(hass: HomeAssistant, config_entry: MockConfigEntry) -> None:
+    config_entry.add_to_hass(hass)
+    result = await hass.config_entries.options.async_init(config_entry.entry_id)
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "init"
+
+    chosen = {
+        "scope": "locality",
+        "include_uncertain": False,
+        "outage_kinds": [],
+        "lookahead_days": 30.0,
+        "show_revoked": True,
+    }
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], chosen
+    )
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] == {"outage_kinds": "no_outage_kinds"}
+
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], chosen | {"outage_kinds": ["failure"]}
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert config_entry.options == chosen | {
+        "outage_kinds": ["failure"],
+        "lookahead_days": 30,
+    }

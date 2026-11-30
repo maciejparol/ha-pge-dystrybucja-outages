@@ -2,15 +2,12 @@
 
 from custom_components.pge_dystrybucja.matching import Location
 from custom_components.pge_dystrybucja.models import Outage
-from custom_components.pge_dystrybucja.regions import available_regions, detect_region
+from custom_components.pge_dystrybucja.regions import detect_region, region_name
 
 
-def test_available_regions(full_feed_outages: list[Outage]) -> None:
-    regions = available_regions(full_feed_outages)
-    assert len(regions) == 48
-    assert regions["21"] == "Trynina-Steno"
-    names = list(regions.values())
-    assert names == sorted(names, key=str.casefold)
+def test_region_name(full_feed_outages: list[Outage]) -> None:
+    assert region_name(full_feed_outages, "21") == "Trynina-Steno"
+    assert region_name(full_feed_outages, "999") is None
 
 
 def test_detect_by_locality(full_feed_outages: list[Outage]) -> None:

@@ -1,8 +1,8 @@
 """PGE Dystrybucja distribution regions (rejony energetyczne).
 
 The feed can be filtered by region, which cuts a poll from megabytes to tens
-of kilobytes. There is no published list of regions and their identifiers
-have gaps, so regions are learned from the feed itself.
+of kilobytes. There is no published list of regions, so the region serving a
+location is recognized from outages published around it.
 """
 
 from collections import Counter
@@ -12,14 +12,6 @@ from .matching import Location
 from .models import Outage, OutageAddress
 
 _COUNTY_CODE_LENGTH = 4
-
-
-def available_regions(outages: Iterable[Outage]) -> dict[str, str]:
-    """Return the regions present in the feed as ``{id: name}``, by name."""
-    regions: dict[str, str] = {}
-    for outage in outages:
-        regions.setdefault(outage.region_id, outage.region_name or outage.region_id)
-    return dict(sorted(regions.items(), key=lambda item: item[1].casefold()))
 
 
 def detect_region(outages: Iterable[Outage], location: Location) -> str | None:
@@ -54,3 +46,11 @@ def detect_region(outages: Iterable[Outage], location: Location) -> str | None:
         if votes:
             return votes.most_common(1)[0][0]
     return None
+
+
+def region_name(outages: Iterable[Outage], region_id: str) -> str | None:
+    """Return the name the feed gives a region."""
+    return next(
+        (o.region_name for o in outages if o.region_id == region_id and o.region_name),
+        None,
+    )

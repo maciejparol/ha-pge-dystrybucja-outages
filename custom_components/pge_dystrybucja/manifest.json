@@ -1,0 +1,14 @@
+{
+  "domain": "pge_dystrybucja",
+  "name": "PGE Dystrybucja",
+  "after_dependencies": ["frontend"],
+  "codeowners": ["@maciejparol"],
+  "config_flow": true,
+  "dependencies": ["http", "websocket_api"],
+  "documentation": "https://github.com/maciejparol/ha-pge-dystrybucja",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/maciejparol/ha-pge-dystrybucja/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}

@@ -1,0 +1,341 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Adres do obserwowania",
+        "description": "Podaj adres w Polsce, np. `Łódź, Piotrkowska 100`, albo wieś i numer domu, jeśli nie ma tam ulic. Adres jest jednorazowo wyszukiwany w publicznym geokoderze GUGiK, żeby ustalić jego kody TERYT; później integracja odpytuje już tylko listę wyłączeń PGE Dystrybucja.",
+        "data": {
+          "address": "Adres"
+        },
+        "data_description": {
+          "address": "Miejscowość, ulica i numer domu. Pomiń numer, żeby obserwować całą ulicę, albo ulicę i numer, żeby obserwować całą miejscowość."
+        }
+      },
+      "reconfigure": {
+        "title": "Zmień adres",
+        "description": "Podaj adres w Polsce, np. `Łódź, Piotrkowska 100`, albo wieś i numer domu, jeśli nie ma tam ulic. Adres jest jednorazowo wyszukiwany w publicznym geokoderze GUGiK, żeby ustalić jego kody TERYT; później integracja odpytuje już tylko listę wyłączeń PGE Dystrybucja.",
+        "data": {
+          "address": "Adres"
+        },
+        "data_description": {
+          "address": "Miejscowość, ulica i numer domu. Pomiń numer, żeby obserwować całą ulicę, albo ulicę i numer, żeby obserwować całą miejscowość."
+        }
+      },
+      "place": {
+        "title": "Wybierz adres",
+        "description": "Znaleziono pasujące miejsca: {count}. Jeśli nie ma wśród nich twojego, wróć i dopisz do adresu gminę lub powiat.",
+        "data": {
+          "place": "Adres"
+        }
+      }
+    },
+    "error": {
+      "address_not_found": "Nie znaleziono takiego adresu. Sprawdź pisownię albo dopisz gminę.",
+      "geocoder_unavailable": "Usługa wyszukiwania adresów (GUGiK) nie odpowiada. Spróbuj ponownie później."
+    },
+    "abort": {
+      "already_configured": "Ten adres jest już obserwowany.",
+      "reconfigure_successful": "Adres został zmieniony.",
+      "unknown": "Nieoczekiwany błąd"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Co zgłaszać",
+        "data": {
+          "scope": "Zgłaszaj wyłączenia dla",
+          "include_uncertain": "Zgłaszaj niepewne wyłączenia",
+          "outage_kinds": "Rodzaje wyłączeń",
+          "lookahead_days": "Horyzont",
+          "show_revoked": "Pokazuj odwołane wyłączenia w kalendarzu"
+        },
+        "data_description": {
+          "scope": "Jak daleko od adresu wyłączenie jeszcze się liczy. Wyłączenia samego adresu, całej jego ulicy i całej miejscowości liczą się zawsze.",
+          "include_uncertain": "PGE czasem opisuje dotknięte budynki słowami, których nie da się jednoznacznie zinterpretować. Zgłaszanie ich chroni przed przeoczeniem wyłączenia kosztem sporadycznego fałszywego alarmu.",
+          "outage_kinds": "Planowane prace i nieplanowane awarie.",
+          "lookahead_days": "Na ile dni do przodu czujnik nadchodzących planowanych wyłączeń je liczy.",
+          "show_revoked": "Zostawia odwołane planowane wyłączenia w kalendarzu, z oznaczeniem."
+        }
+      }
+    },
+    "error": {
+      "no_outage_kinds": "Wybierz co najmniej jeden rodzaj wyłączeń."
+    }
+  },
+  "selector": {
+    "scope": {
+      "options": {
+        "address": "Ten adres",
+        "street": "Ta ulica",
+        "locality": "Ta miejscowość",
+        "commune": "Ta gmina"
+      }
+    },
+    "outage_kinds": {
+      "options": {
+        "planned": "Planowane wyłączenia",
+        "failure": "Awarie"
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "power_outage": {
+        "name": "Wyłączenie prądu",
+        "state": {
+          "on": "Trwa",
+          "off": "Brak"
+        },
+        "state_attributes": {
+          "outage_id": {
+            "name": "ID wyłączenia"
+          },
+          "kind": {
+            "name": "Rodzaj",
+            "state": {
+              "planned": "Planowane",
+              "failure": "Awaria",
+              "unknown": "Nieznane"
+            }
+          },
+          "proximity": {
+            "name": "Odległość",
+            "state": {
+              "address": "Ten adres",
+              "street": "Cała ulica",
+              "locality": "Cała miejscowość",
+              "uncertain": "Niepewne",
+              "same_street": "Ta sama ulica",
+              "same_locality": "Ta sama miejscowość",
+              "same_commune": "Ta sama gmina"
+            }
+          },
+          "start": {
+            "name": "Początek"
+          },
+          "end": {
+            "name": "Koniec"
+          },
+          "description": {
+            "name": "Opis"
+          }
+        }
+      },
+      "failure": {
+        "name": "Awaria",
+        "state": {
+          "on": "Trwa",
+          "off": "Brak"
+        },
+        "state_attributes": {
+          "outage_id": {
+            "name": "ID wyłączenia"
+          },
+          "kind": {
+            "name": "Rodzaj",
+            "state": {
+              "planned": "Planowane",
+              "failure": "Awaria",
+              "unknown": "Nieznane"
+            }
+          },
+          "proximity": {
+            "name": "Odległość",
+            "state": {
+              "address": "Ten adres",
+              "street": "Cała ulica",
+              "locality": "Cała miejscowość",
+              "uncertain": "Niepewne",
+              "same_street": "Ta sama ulica",
+              "same_locality": "Ta sama miejscowość",
+              "same_commune": "Ta sama gmina"
+            }
+          },
+          "start": {
+            "name": "Początek"
+          },
+          "end": {
+            "name": "Koniec"
+          },
+          "description": {
+            "name": "Opis"
+          }
+        }
+      },
+      "planned_outage": {
+        "name": "Planowane wyłączenie",
+        "state": {
+          "on": "Trwa",
+          "off": "Brak"
+        },
+        "state_attributes": {
+          "outage_id": {
+            "name": "ID wyłączenia"
+          },
+          "kind": {
+            "name": "Rodzaj",
+            "state": {
+              "planned": "Planowane",
+              "failure": "Awaria",
+              "unknown": "Nieznane"
+            }
+          },
+          "proximity": {
+            "name": "Odległość",
+            "state": {
+              "address": "Ten adres",
+              "street": "Cała ulica",
+              "locality": "Cała miejscowość",
+              "uncertain": "Niepewne",
+              "same_street": "Ta sama ulica",
+              "same_locality": "Ta sama miejscowość",
+              "same_commune": "Ta sama gmina"
+            }
+          },
+          "start": {
+            "name": "Początek"
+          },
+          "end": {
+            "name": "Koniec"
+          },
+          "description": {
+            "name": "Opis"
+          }
+        }
+      }
+    },
+    "calendar": {
+      "outages": {
+        "name": "Wyłączenia",
+        "state_attributes": {
+          "kind": {
+            "state": {
+              "planned": "Planowane wyłączenie prądu",
+              "failure": "Awaria zasilania",
+              "unknown": "Wyłączenie prądu",
+              "revoked": "Odwołane: planowane wyłączenie prądu"
+            }
+          }
+        }
+      }
+    },
+    "event": {
+      "outage_updates": {
+        "name": "Zmiany w wyłączeniach",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "planned_outage_announced": "Ogłoszono planowane wyłączenie",
+              "failure_reported": "Zgłoszono awarię",
+              "outage_rescheduled": "Zmieniono termin wyłączenia",
+              "outage_revoked": "Odwołano wyłączenie",
+              "outage_cleared": "Wyłączenie zakończone przed czasem"
+            }
+          },
+          "outage_id": {
+            "name": "ID wyłączenia"
+          },
+          "kind": {
+            "name": "Rodzaj",
+            "state": {
+              "planned": "Planowane",
+              "failure": "Awaria",
+              "unknown": "Nieznane"
+            }
+          },
+          "proximity": {
+            "name": "Odległość",
+            "state": {
+              "address": "Ten adres",
+              "street": "Cała ulica",
+              "locality": "Cała miejscowość",
+              "uncertain": "Niepewne",
+              "same_street": "Ta sama ulica",
+              "same_locality": "Ta sama miejscowość",
+              "same_commune": "Ta sama gmina"
+            }
+          },
+          "start": {
+            "name": "Początek"
+          },
+          "end": {
+            "name": "Koniec"
+          },
+          "description": {
+            "name": "Opis"
+          }
+        }
+      }
+    },
+    "sensor": {
+      "next_planned_outage": {
+        "name": "Następne planowane wyłączenie",
+        "state_attributes": {
+          "outage_id": {
+            "name": "ID wyłączenia"
+          },
+          "kind": {
+            "name": "Rodzaj",
+            "state": {
+              "planned": "Planowane",
+              "failure": "Awaria",
+              "unknown": "Nieznane"
+            }
+          },
+          "proximity": {
+            "name": "Odległość",
+            "state": {
+              "address": "Ten adres",
+              "street": "Cała ulica",
+              "locality": "Cała miejscowość",
+              "uncertain": "Niepewne",
+              "same_street": "Ta sama ulica",
+              "same_locality": "Ta sama miejscowość",
+              "same_commune": "Ta sama gmina"
+            }
+          },
+          "start": {
+            "name": "Początek"
+          },
+          "end": {
+            "name": "Koniec"
+          },
+          "description": {
+            "name": "Opis"
+          }
+        }
+      },
+      "power_restoration": {
+        "name": "Przewidywany powrót prądu"
+      },
+      "upcoming_planned_outages": {
+        "name": "Nadchodzące planowane wyłączenia"
+      },
+      "active_failures": {
+        "name": "Trwające awarie"
+      },
+      "last_update": {
+        "name": "Ostatnia aktualizacja"
+      }
+    }
+  },
+  "exceptions": {
+    "feed_blocked": {
+      "message": "Lista wyłączeń PGE Dystrybucja odrzuciła zapytanie."
+    },
+    "feed_unavailable": {
+      "message": "Nie udało się pobrać listy wyłączeń PGE Dystrybucja: {error}"
+    }
+  },
+  "issues": {
+    "feed_blocked": {
+      "title": "PGE Dystrybucja blokuje listę wyłączeń",
+      "description": "Serwer PGE Dystrybucja odmówił udostępnienia listy wyłączeń, najpewniej przez zabezpieczenie przed botami. Do czasu, aż znowu ją udostępni, wyłączenia nie są aktualizowane; ten komunikat zniknie wtedy sam. Jeśli się utrzymuje, sprawdź, czy jest aktualizacja integracji."
+    },
+    "region_unknown": {
+      "title": "Brak wyłączeń PGE Dystrybucja w pobliżu: {location}",
+      "description": "Rejon energetyczny PGE Dystrybucja dla adresu {location} nie jest jeszcze znany, bo w całym jego powiecie nie opublikowano żadnego wyłączenia. Do tego czasu ogólnopolska lista wyłączeń jest sprawdzana co 30 minut, a rejon zostanie ustalony automatycznie.\n\nJeśli adres leży poza obszarem PGE Dystrybucja (inni operatorzy obsługują m.in. Warszawę, Gdańsk, Wrocław i Kraków), nic nie zostanie dla niego zgłoszone i można go usunąć."
+    }
+  }
+}

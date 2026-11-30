@@ -29,6 +29,9 @@ extend-exclude = ["tests/fixtures"]
 [tool.ruff.lint]
 select = ["ALL"]
 ignore = [
+    "ARG001",  # Home Assistant dictates callback signatures
+    "ARG002",
+    "ARG004",
     "COM812",  # conflicts with the formatter
     "CPY001",
     "D203",
@@ -43,13 +46,16 @@ ignore = [
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = [
-    "ARG001",  # fixtures are injected by name
     "D",
     "PLR0913",
     "PLR0917",
     "PLR2004",
     "S101",
     "SLF001",
+]
+"scripts/*.py" = [
+    "INP001",
+    "T201",
 ]
 "tools/collector/*.py" = [
     "S310",
@@ -75,6 +81,11 @@ files = ["custom_components", "tests", "tools"]
 [[tool.mypy.overrides]]
 module = ["pytest_homeassistant_custom_component.*"]
 ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+# Home Assistant re-exports its public API without "as" aliases.
+module = ["homeassistant.*"]
+implicit_reexport = true
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

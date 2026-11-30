@@ -60,6 +60,38 @@ _AFFECTING = frozenset(
 )
 
 
+class Scope(StrEnum):
+    """How far from the location outages are reported."""
+
+    ADDRESS = "address"
+    STREET = "street"
+    LOCALITY = "locality"
+    COMMUNE = "commune"
+
+
+_SCOPE_REACH = {
+    Scope.ADDRESS: (),
+    Scope.STREET: (Proximity.SAME_STREET,),
+    Scope.LOCALITY: (Proximity.SAME_STREET, Proximity.SAME_LOCALITY),
+    Scope.COMMUNE: (
+        Proximity.SAME_STREET,
+        Proximity.SAME_LOCALITY,
+        Proximity.SAME_COMMUNE,
+    ),
+}
+
+
+def reported_proximities(
+    scope: Scope, *, include_uncertain: bool
+) -> frozenset[Proximity]:
+    """Return the proximities worth reporting for a scope."""
+    reported = {Proximity.ADDRESS, Proximity.STREET, Proximity.LOCALITY}
+    if include_uncertain:
+        reported.add(Proximity.UNCERTAIN)
+    reported.update(_SCOPE_REACH[scope])
+    return frozenset(reported)
+
+
 @dataclass(frozen=True, slots=True)
 class Location:
     """A place to watch, identified by TERYT codes."""

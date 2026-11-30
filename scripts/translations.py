@@ -1,0 +1,461 @@
+"""Generate strings.json and translations/*.json from one source.
+
+Custom integrations do not get Home Assistant's build step that resolves
+[%key:...%] references, so attributes shared by several entities are spelled
+out here once and copied into every entity.
+"""
+
+import json
+from pathlib import Path
+import sys
+
+ROOT = Path(__file__).parents[1] / "custom_components" / "pge_dystrybucja"
+
+TEXT = {
+    "en": {
+        "proximity": {
+            "address": "This address",
+            "street": "Whole street",
+            "locality": "Whole locality",
+            "uncertain": "Uncertain",
+            "same_street": "Same street",
+            "same_locality": "Same locality",
+            "same_commune": "Same commune",
+        },
+        "kind": {"planned": "Planned", "failure": "Failure", "unknown": "Unknown"},
+        "attributes": {
+            "outage_id": "Outage ID",
+            "kind": "Kind",
+            "proximity": "Proximity",
+            "start": "Start",
+            "end": "End",
+            "description": "Description",
+        },
+        "ongoing": {"on": "Ongoing", "off": "None"},
+        "address_description": (
+            "Enter a Polish address, e.g. `Łódź, Piotrkowska 100`, or a village "
+            "and house number where there are no streets. It is looked up once "
+            "in the public geocoder of GUGiK to find its TERYT codes; afterwards "
+            "only the PGE Dystrybucja outage list is queried."
+        ),
+        "address_data": "Address",
+        "address_data_description": (
+            "Locality, street and house number. Leave out the house number to "
+            "watch a whole street, or the street and number to watch a whole "
+            "locality."
+        ),
+    },
+    "pl": {
+        "proximity": {
+            "address": "Ten adres",
+            "street": "Cała ulica",
+            "locality": "Cała miejscowość",
+            "uncertain": "Niepewne",
+            "same_street": "Ta sama ulica",
+            "same_locality": "Ta sama miejscowość",
+            "same_commune": "Ta sama gmina",
+        },
+        "kind": {"planned": "Planowane", "failure": "Awaria", "unknown": "Nieznane"},
+        "attributes": {
+            "outage_id": "ID wyłączenia",
+            "kind": "Rodzaj",
+            "proximity": "Odległość",
+            "start": "Początek",
+            "end": "Koniec",
+            "description": "Opis",
+        },
+        "ongoing": {"on": "Trwa", "off": "Brak"},
+        "address_description": (
+            "Podaj adres w Polsce, np. `Łódź, Piotrkowska 100`, albo wieś i "
+            "numer domu, jeśli nie ma tam ulic. Adres jest jednorazowo "
+            "wyszukiwany w publicznym geokoderze GUGiK, żeby ustalić jego kody "
+            "TERYT; później integracja odpytuje już tylko listę wyłączeń PGE "
+            "Dystrybucja."
+        ),
+        "address_data": "Adres",
+        "address_data_description": (
+            "Miejscowość, ulica i numer domu. Pomiń numer, żeby obserwować całą "
+            "ulicę, albo ulicę i numer, żeby obserwować całą miejscowość."
+        ),
+    },
+}
+
+STRINGS = {
+    "en": {
+        "config": {
+            "user_title": "Address to watch",
+            "reconfigure_title": "Change the address",
+            "place_title": "Choose the address",
+            "place_description": (
+                "{count} places match. If yours is not listed, go back and add "
+                "the commune or county to the address."
+            ),
+            "place_data": "Address",
+            "address_not_found": (
+                "No such address was found. Check the spelling, or add the commune."
+            ),
+            "geocoder_unavailable": (
+                "The address lookup service (GUGiK) is not responding. Try again later."
+            ),
+            "already_configured": "This address is already being watched.",
+            "reconfigure_successful": "The address has been changed.",
+            "unknown": "Unexpected error",
+        },
+        "options": {
+            "title": "What to report",
+            "scope": "Report outages at",
+            "scope_description": (
+                "How far from the address an outage still counts. Outages of "
+                "the address itself, its whole street or whole locality always "
+                "count."
+            ),
+            "include_uncertain": "Report uncertain outages",
+            "include_uncertain_description": (
+                "PGE sometimes describes the affected houses in words that "
+                "cannot be interpreted reliably. Reporting them avoids missing "
+                "an outage at the cost of an occasional false alarm."
+            ),
+            "outage_kinds": "Kinds of outages",
+            "outage_kinds_description": ("Planned maintenance and unplanned failures."),
+            "lookahead_days": "Look-ahead",
+            "lookahead_days_description": (
+                "How many days ahead the upcoming planned outages sensor counts."
+            ),
+            "show_revoked": "Show cancelled outages in the calendar",
+            "show_revoked_description": (
+                "Keep cancelled planned outages in the calendar, marked as such."
+            ),
+            "no_outage_kinds": "Choose at least one kind of outage.",
+        },
+        "scope": {
+            "address": "This address",
+            "street": "This street",
+            "locality": "This locality",
+            "commune": "This commune",
+        },
+        "outage_kinds": {"planned": "Planned outages", "failure": "Failures"},
+        "entity": {
+            "power_outage": "Power outage",
+            "failure": "Power failure",
+            "planned_outage": "Planned outage",
+            "next_planned_outage": "Next planned outage",
+            "power_restoration": "Expected power restoration",
+            "upcoming_planned_outages": "Upcoming planned outages",
+            "active_failures": "Active failures",
+            "last_update": "Last update",
+            "outages": "Outages",
+            "outage_updates": "Outage updates",
+        },
+        "calendar_labels": {
+            "planned": "Planned power outage",
+            "failure": "Power failure",
+            "unknown": "Power outage",
+            "revoked": "Cancelled: planned power outage",
+        },
+        "event_types": {
+            "planned_outage_announced": "Planned outage announced",
+            "failure_reported": "Failure reported",
+            "outage_rescheduled": "Outage rescheduled",
+            "outage_revoked": "Outage cancelled",
+            "outage_cleared": "Outage cleared",
+        },
+        "exceptions": {
+            "feed_blocked": "The PGE Dystrybucja outage list refused the request.",
+            "feed_unavailable": (
+                "Could not download the PGE Dystrybucja outage list: {error}"
+            ),
+        },
+        "issues": {
+            "feed_blocked_title": "PGE Dystrybucja blocks the outage list",
+            "feed_blocked_description": (
+                "The PGE Dystrybucja server refused to serve the outage list, "
+                "most likely because of its bot protection. Outages are not "
+                "updated until it serves the list again; this message then "
+                "disappears by itself. If it persists, check for an update of "
+                "the integration."
+            ),
+            "region_unknown_title": "No PGE Dystrybucja outages near {location}",
+            "region_unknown_description": (
+                "The PGE Dystrybucja distribution region of {location} is not "
+                "known yet, because no outages have been published anywhere in "
+                "its county. Until then the national outage list is checked "
+                "every 30 minutes, and the region is picked up automatically.\n\n"
+                "If the address lies outside the area of PGE Dystrybucja (other "
+                "operators serve, among others, Warsaw, Gdańsk, Wrocław and "
+                "Kraków), nothing will ever be reported for it and it can be "
+                "removed."
+            ),
+        },
+    },
+    "pl": {
+        "config": {
+            "user_title": "Adres do obserwowania",
+            "reconfigure_title": "Zmień adres",
+            "place_title": "Wybierz adres",
+            "place_description": (
+                "Znaleziono pasujące miejsca: {count}. Jeśli nie ma wśród nich "
+                "twojego, wróć i dopisz do adresu gminę lub powiat."
+            ),
+            "place_data": "Adres",
+            "address_not_found": (
+                "Nie znaleziono takiego adresu. Sprawdź pisownię albo dopisz gminę."
+            ),
+            "geocoder_unavailable": (
+                "Usługa wyszukiwania adresów (GUGiK) nie odpowiada. "
+                "Spróbuj ponownie później."
+            ),
+            "already_configured": "Ten adres jest już obserwowany.",
+            "reconfigure_successful": "Adres został zmieniony.",
+            "unknown": "Nieoczekiwany błąd",
+        },
+        "options": {
+            "title": "Co zgłaszać",
+            "scope": "Zgłaszaj wyłączenia dla",
+            "scope_description": (
+                "Jak daleko od adresu wyłączenie jeszcze się liczy. Wyłączenia "
+                "samego adresu, całej jego ulicy i całej miejscowości liczą się "
+                "zawsze."
+            ),
+            "include_uncertain": "Zgłaszaj niepewne wyłączenia",
+            "include_uncertain_description": (
+                "PGE czasem opisuje dotknięte budynki słowami, których nie da "
+                "się jednoznacznie zinterpretować. Zgłaszanie ich chroni przed "
+                "przeoczeniem wyłączenia kosztem sporadycznego fałszywego alarmu."
+            ),
+            "outage_kinds": "Rodzaje wyłączeń",
+            "outage_kinds_description": "Planowane prace i nieplanowane awarie.",
+            "lookahead_days": "Horyzont",
+            "lookahead_days_description": (
+                "Na ile dni do przodu czujnik nadchodzących planowanych wyłączeń "
+                "je liczy."
+            ),
+            "show_revoked": "Pokazuj odwołane wyłączenia w kalendarzu",
+            "show_revoked_description": (
+                "Zostawia odwołane planowane wyłączenia w kalendarzu, z oznaczeniem."
+            ),
+            "no_outage_kinds": "Wybierz co najmniej jeden rodzaj wyłączeń.",
+        },
+        "scope": {
+            "address": "Ten adres",
+            "street": "Ta ulica",
+            "locality": "Ta miejscowość",
+            "commune": "Ta gmina",
+        },
+        "outage_kinds": {"planned": "Planowane wyłączenia", "failure": "Awarie"},
+        "entity": {
+            "power_outage": "Wyłączenie prądu",
+            "failure": "Awaria",
+            "planned_outage": "Planowane wyłączenie",
+            "next_planned_outage": "Następne planowane wyłączenie",
+            "power_restoration": "Przewidywany powrót prądu",
+            "upcoming_planned_outages": "Nadchodzące planowane wyłączenia",
+            "active_failures": "Trwające awarie",
+            "last_update": "Ostatnia aktualizacja",
+            "outages": "Wyłączenia",
+            "outage_updates": "Zmiany w wyłączeniach",
+        },
+        "calendar_labels": {
+            "planned": "Planowane wyłączenie prądu",
+            "failure": "Awaria zasilania",
+            "unknown": "Wyłączenie prądu",
+            "revoked": "Odwołane: planowane wyłączenie prądu",
+        },
+        "event_types": {
+            "planned_outage_announced": "Ogłoszono planowane wyłączenie",
+            "failure_reported": "Zgłoszono awarię",
+            "outage_rescheduled": "Zmieniono termin wyłączenia",
+            "outage_revoked": "Odwołano wyłączenie",
+            "outage_cleared": "Wyłączenie zakończone przed czasem",
+        },
+        "exceptions": {
+            "feed_blocked": "Lista wyłączeń PGE Dystrybucja odrzuciła zapytanie.",
+            "feed_unavailable": (
+                "Nie udało się pobrać listy wyłączeń PGE Dystrybucja: {error}"
+            ),
+        },
+        "issues": {
+            "feed_blocked_title": "PGE Dystrybucja blokuje listę wyłączeń",
+            "feed_blocked_description": (
+                "Serwer PGE Dystrybucja odmówił udostępnienia listy wyłączeń, "
+                "najpewniej przez zabezpieczenie przed botami. Do czasu, aż "
+                "znowu ją udostępni, wyłączenia nie są aktualizowane; ten "
+                "komunikat zniknie wtedy sam. Jeśli się utrzymuje, sprawdź, czy "
+                "jest aktualizacja integracji."
+            ),
+            "region_unknown_title": (
+                "Brak wyłączeń PGE Dystrybucja w pobliżu: {location}"
+            ),
+            "region_unknown_description": (
+                "Rejon energetyczny PGE Dystrybucja dla adresu {location} nie "
+                "jest jeszcze znany, bo w całym jego powiecie nie opublikowano "
+                "żadnego wyłączenia. Do tego czasu ogólnopolska lista wyłączeń "
+                "jest sprawdzana co 30 minut, a rejon zostanie ustalony "
+                "automatycznie.\n\nJeśli adres leży poza obszarem PGE "
+                "Dystrybucja (inni operatorzy obsługują m.in. Warszawę, Gdańsk, "
+                "Wrocław i Kraków), nic nie zostanie dla niego zgłoszone i można "
+                "go usunąć."
+            ),
+        },
+    },
+}
+
+
+def build(language: str) -> dict:
+    """Assemble the translation file of one language."""
+    t, s = TEXT[language], STRINGS[language]
+    proximity = {"name": t["attributes"]["proximity"], "state": t["proximity"]}
+    kind = {"name": t["attributes"]["kind"], "state": t["kind"]}
+    outage_attributes = {
+        "outage_id": {"name": t["attributes"]["outage_id"]},
+        "kind": kind,
+        "proximity": proximity,
+        "start": {"name": t["attributes"]["start"]},
+        "end": {"name": t["attributes"]["end"]},
+        "description": {"name": t["attributes"]["description"]},
+    }
+    address_step = {
+        "description": t["address_description"],
+        "data": {"address": t["address_data"]},
+        "data_description": {"address": t["address_data_description"]},
+    }
+    c, o, e = s["config"], s["options"], s["entity"]
+
+    def binary(key: str) -> dict:
+        return {
+            "name": e[key],
+            "state": t["ongoing"],
+            "state_attributes": outage_attributes,
+        }
+
+    return {
+        "config": {
+            "step": {
+                "user": {"title": c["user_title"], **address_step},
+                "reconfigure": {"title": c["reconfigure_title"], **address_step},
+                "place": {
+                    "title": c["place_title"],
+                    "description": c["place_description"],
+                    "data": {"place": c["place_data"]},
+                },
+            },
+            "error": {
+                "address_not_found": c["address_not_found"],
+                "geocoder_unavailable": c["geocoder_unavailable"],
+            },
+            "abort": {
+                "already_configured": c["already_configured"],
+                "reconfigure_successful": c["reconfigure_successful"],
+                "unknown": c["unknown"],
+            },
+        },
+        "options": {
+            "step": {
+                "init": {
+                    "title": o["title"],
+                    "data": {
+                        key: o[key]
+                        for key in (
+                            "scope",
+                            "include_uncertain",
+                            "outage_kinds",
+                            "lookahead_days",
+                            "show_revoked",
+                        )
+                    },
+                    "data_description": {
+                        key: o[f"{key}_description"]
+                        for key in (
+                            "scope",
+                            "include_uncertain",
+                            "outage_kinds",
+                            "lookahead_days",
+                            "show_revoked",
+                        )
+                    },
+                }
+            },
+            "error": {"no_outage_kinds": o["no_outage_kinds"]},
+        },
+        "selector": {
+            "scope": {"options": s["scope"]},
+            "outage_kinds": {"options": s["outage_kinds"]},
+        },
+        "entity": {
+            "binary_sensor": {
+                "power_outage": binary("power_outage"),
+                "failure": binary("failure"),
+                "planned_outage": binary("planned_outage"),
+            },
+            "calendar": {
+                "outages": {
+                    "name": e["outages"],
+                    "state_attributes": {
+                        "kind": {"state": s["calendar_labels"]},
+                    },
+                }
+            },
+            "event": {
+                "outage_updates": {
+                    "name": e["outage_updates"],
+                    "state_attributes": {
+                        "event_type": {"state": s["event_types"]},
+                        **outage_attributes,
+                    },
+                }
+            },
+            "sensor": {
+                "next_planned_outage": {
+                    "name": e["next_planned_outage"],
+                    "state_attributes": outage_attributes,
+                },
+                "power_restoration": {"name": e["power_restoration"]},
+                "upcoming_planned_outages": {"name": e["upcoming_planned_outages"]},
+                "active_failures": {"name": e["active_failures"]},
+                "last_update": {"name": e["last_update"]},
+            },
+        },
+        "exceptions": {
+            key: {"message": message} for key, message in s["exceptions"].items()
+        },
+        "issues": {
+            key: {
+                "title": s["issues"][f"{key}_title"],
+                "description": s["issues"][f"{key}_description"],
+            }
+            for key in ("feed_blocked", "region_unknown")
+        },
+    }
+
+
+def render(language: str) -> str:
+    """Return the JSON text of one language."""
+    return json.dumps(build(language), ensure_ascii=False, indent=2) + "\n"
+
+
+def targets() -> dict[Path, str]:
+    """Map each generated file to its expected content."""
+    files = {ROOT / "strings.json": render("en")}
+    files.update(
+        {ROOT / "translations" / f"{lang}.json": render(lang) for lang in TEXT}
+    )
+    return files
+
+
+def main() -> int:
+    """Write the files, or with --check report the ones that are stale."""
+    stale = [
+        path
+        for path, text in targets().items()
+        if not path.exists() or path.read_text(encoding="utf-8") != text
+    ]
+    if "--check" in sys.argv:
+        for path in stale:
+            print(f"{path} is out of date; run scripts/translations.py")
+        return 1 if stale else 0
+    for path, text in targets().items():
+        path.write_text(text, encoding="utf-8")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

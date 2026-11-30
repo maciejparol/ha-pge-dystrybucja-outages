@@ -42,13 +42,16 @@ class GeocodedPlace:
     commune: str | None
 
     @property
+    def name(self) -> str:
+        """Return the address itself, e.g. ``"Łódź, Piotrkowska 100"``."""
+        name = ", ".join(filter(None, (self.city, self.street)))
+        return f"{name} {self.house_number}" if self.house_number else name
+
+    @property
     def label(self) -> str:
         """Describe the place unambiguously, e.g. for a selection list."""
-        name = ", ".join(filter(None, (self.city, self.street)))
-        if self.house_number:
-            name = f"{name} {self.house_number}"
         area = ", ".join(filter(None, (self.commune, self.county, self.voivodeship)))
-        return f"{name} ({area})" if area else name
+        return f"{self.name} ({area})" if area else self.name
 
     def to_location(self) -> Location:
         """Return the place as a location to match outages against."""

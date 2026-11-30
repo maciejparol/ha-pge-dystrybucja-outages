@@ -1,0 +1,341 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Address to watch",
+        "description": "Enter a Polish address, e.g. `Łódź, Piotrkowska 100`, or a village and house number where there are no streets. It is looked up once in the public geocoder of GUGiK to find its TERYT codes; afterwards only the PGE Dystrybucja outage list is queried.",
+        "data": {
+          "address": "Address"
+        },
+        "data_description": {
+          "address": "Locality, street and house number. Leave out the house number to watch a whole street, or the street and number to watch a whole locality."
+        }
+      },
+      "reconfigure": {
+        "title": "Change the address",
+        "description": "Enter a Polish address, e.g. `Łódź, Piotrkowska 100`, or a village and house number where there are no streets. It is looked up once in the public geocoder of GUGiK to find its TERYT codes; afterwards only the PGE Dystrybucja outage list is queried.",
+        "data": {
+          "address": "Address"
+        },
+        "data_description": {
+          "address": "Locality, street and house number. Leave out the house number to watch a whole street, or the street and number to watch a whole locality."
+        }
+      },
+      "place": {
+        "title": "Choose the address",
+        "description": "{count} places match. If yours is not listed, go back and add the commune or county to the address.",
+        "data": {
+          "place": "Address"
+        }
+      }
+    },
+    "error": {
+      "address_not_found": "No such address was found. Check the spelling, or add the commune.",
+      "geocoder_unavailable": "The address lookup service (GUGiK) is not responding. Try again later."
+    },
+    "abort": {
+      "already_configured": "This address is already being watched.",
+      "reconfigure_successful": "The address has been changed.",
+      "unknown": "Unexpected error"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "What to report",
+        "data": {
+          "scope": "Report outages at",
+          "include_uncertain": "Report uncertain outages",
+          "outage_kinds": "Kinds of outages",
+          "lookahead_days": "Look-ahead",
+          "show_revoked": "Show cancelled outages in the calendar"
+        },
+        "data_description": {
+          "scope": "How far from the address an outage still counts. Outages of the address itself, its whole street or whole locality always count.",
+          "include_uncertain": "PGE sometimes describes the affected houses in words that cannot be interpreted reliably. Reporting them avoids missing an outage at the cost of an occasional false alarm.",
+          "outage_kinds": "Planned maintenance and unplanned failures.",
+          "lookahead_days": "How many days ahead the upcoming planned outages sensor counts.",
+          "show_revoked": "Keep cancelled planned outages in the calendar, marked as such."
+        }
+      }
+    },
+    "error": {
+      "no_outage_kinds": "Choose at least one kind of outage."
+    }
+  },
+  "selector": {
+    "scope": {
+      "options": {
+        "address": "This address",
+        "street": "This street",
+        "locality": "This locality",
+        "commune": "This commune"
+      }
+    },
+    "outage_kinds": {
+      "options": {
+        "planned": "Planned outages",
+        "failure": "Failures"
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "power_outage": {
+        "name": "Power outage",
+        "state": {
+          "on": "Ongoing",
+          "off": "None"
+        },
+        "state_attributes": {
+          "outage_id": {
+            "name": "Outage ID"
+          },
+          "kind": {
+            "name": "Kind",
+            "state": {
+              "planned": "Planned",
+              "failure": "Failure",
+              "unknown": "Unknown"
+            }
+          },
+          "proximity": {
+            "name": "Proximity",
+            "state": {
+              "address": "This address",
+              "street": "Whole street",
+              "locality": "Whole locality",
+              "uncertain": "Uncertain",
+              "same_street": "Same street",
+              "same_locality": "Same locality",
+              "same_commune": "Same commune"
+            }
+          },
+          "start": {
+            "name": "Start"
+          },
+          "end": {
+            "name": "End"
+          },
+          "description": {
+            "name": "Description"
+          }
+        }
+      },
+      "failure": {
+        "name": "Power failure",
+        "state": {
+          "on": "Ongoing",
+          "off": "None"
+        },
+        "state_attributes": {
+          "outage_id": {
+            "name": "Outage ID"
+          },
+          "kind": {
+            "name": "Kind",
+            "state": {
+              "planned": "Planned",
+              "failure": "Failure",
+              "unknown": "Unknown"
+            }
+          },
+          "proximity": {
+            "name": "Proximity",
+            "state": {
+              "address": "This address",
+              "street": "Whole street",
+              "locality": "Whole locality",
+              "uncertain": "Uncertain",
+              "same_street": "Same street",
+              "same_locality": "Same locality",
+              "same_commune": "Same commune"
+            }
+          },
+          "start": {
+            "name": "Start"
+          },
+          "end": {
+            "name": "End"
+          },
+          "description": {
+            "name": "Description"
+          }
+        }
+      },
+      "planned_outage": {
+        "name": "Planned outage",
+        "state": {
+          "on": "Ongoing",
+          "off": "None"
+        },
+        "state_attributes": {
+          "outage_id": {
+            "name": "Outage ID"
+          },
+          "kind": {
+            "name": "Kind",
+            "state": {
+              "planned": "Planned",
+              "failure": "Failure",
+              "unknown": "Unknown"
+            }
+          },
+          "proximity": {
+            "name": "Proximity",
+            "state": {
+              "address": "This address",
+              "street": "Whole street",
+              "locality": "Whole locality",
+              "uncertain": "Uncertain",
+              "same_street": "Same street",
+              "same_locality": "Same locality",
+              "same_commune": "Same commune"
+            }
+          },
+          "start": {
+            "name": "Start"
+          },
+          "end": {
+            "name": "End"
+          },
+          "description": {
+            "name": "Description"
+          }
+        }
+      }
+    },
+    "calendar": {
+      "outages": {
+        "name": "Outages",
+        "state_attributes": {
+          "kind": {
+            "state": {
+              "planned": "Planned power outage",
+              "failure": "Power failure",
+              "unknown": "Power outage",
+              "revoked": "Cancelled: planned power outage"
+            }
+          }
+        }
+      }
+    },
+    "event": {
+      "outage_updates": {
+        "name": "Outage updates",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "planned_outage_announced": "Planned outage announced",
+              "failure_reported": "Failure reported",
+              "outage_rescheduled": "Outage rescheduled",
+              "outage_revoked": "Outage cancelled",
+              "outage_cleared": "Outage cleared"
+            }
+          },
+          "outage_id": {
+            "name": "Outage ID"
+          },
+          "kind": {
+            "name": "Kind",
+            "state": {
+              "planned": "Planned",
+              "failure": "Failure",
+              "unknown": "Unknown"
+            }
+          },
+          "proximity": {
+            "name": "Proximity",
+            "state": {
+              "address": "This address",
+              "street": "Whole street",
+              "locality": "Whole locality",
+              "uncertain": "Uncertain",
+              "same_street": "Same street",
+              "same_locality": "Same locality",
+              "same_commune": "Same commune"
+            }
+          },
+          "start": {
+            "name": "Start"
+          },
+          "end": {
+            "name": "End"
+          },
+          "description": {
+            "name": "Description"
+          }
+        }
+      }
+    },
+    "sensor": {
+      "next_planned_outage": {
+        "name": "Next planned outage",
+        "state_attributes": {
+          "outage_id": {
+            "name": "Outage ID"
+          },
+          "kind": {
+            "name": "Kind",
+            "state": {
+              "planned": "Planned",
+              "failure": "Failure",
+              "unknown": "Unknown"
+            }
+          },
+          "proximity": {
+            "name": "Proximity",
+            "state": {
+              "address": "This address",
+              "street": "Whole street",
+              "locality": "Whole locality",
+              "uncertain": "Uncertain",
+              "same_street": "Same street",
+              "same_locality": "Same locality",
+              "same_commune": "Same commune"
+            }
+          },
+          "start": {
+            "name": "Start"
+          },
+          "end": {
+            "name": "End"
+          },
+          "description": {
+            "name": "Description"
+          }
+        }
+      },
+      "power_restoration": {
+        "name": "Expected power restoration"
+      },
+      "upcoming_planned_outages": {
+        "name": "Upcoming planned outages"
+      },
+      "active_failures": {
+        "name": "Active failures"
+      },
+      "last_update": {
+        "name": "Last update"
+      }
+    }
+  },
+  "exceptions": {
+    "feed_blocked": {
+      "message": "The PGE Dystrybucja outage list refused the request."
+    },
+    "feed_unavailable": {
+      "message": "Could not download the PGE Dystrybucja outage list: {error}"
+    }
+  },
+  "issues": {
+    "feed_blocked": {
+      "title": "PGE Dystrybucja blocks the outage list",
+      "description": "The PGE Dystrybucja server refused to serve the outage list, most likely because of its bot protection. Outages are not updated until it serves the list again; this message then disappears by itself. If it persists, check for an update of the integration."
+    },
+    "region_unknown": {
+      "title": "No PGE Dystrybucja outages near {location}",
+      "description": "The PGE Dystrybucja distribution region of {location} is not known yet, because no outages have been published anywhere in its county. Until then the national outage list is checked every 30 minutes, and the region is picked up automatically.\n\nIf the address lies outside the area of PGE Dystrybucja (other operators serve, among others, Warsaw, Gdańsk, Wrocław and Kraków), nothing will ever be reported for it and it can be removed."
+    }
+  }
+}
