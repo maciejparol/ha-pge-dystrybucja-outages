@@ -117,6 +117,16 @@ fingerprints are stored, so a restart does not repeat news. An outage that
 disappears before the end of its last window is *cleared*; one that ends on
 time disappears silently.
 
+Every event is repeated on the event bus as `pge_dystrybucja_outages_event`
+with the device, entry and name of the address, so one automation (the
+blueprint, for one) serves all addresses.
+
+Reminders are time-based events: `planned_outage_reminder` fires the
+configured number of hours before each window of a reported planned outage.
+The coordinator schedules the next one, fires those due at each update too
+(after a restart within the reminder time), and stores which windows it has
+reminded of, so none is repeated.
+
 ## Time
 
 States depend on the clock as much as on the feed: an outage starts at

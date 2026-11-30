@@ -50,14 +50,16 @@
           "include_uncertain": "Zgłaszaj niepewne wyłączenia",
           "outage_kinds": "Rodzaje wyłączeń",
           "lookahead_days": "Horyzont",
-          "show_revoked": "Pokazuj odwołane wyłączenia w kalendarzu"
+          "show_revoked": "Pokazuj odwołane wyłączenia w kalendarzu",
+          "reminder_hours": "Przypomnienie przed planowanym wyłączeniem"
         },
         "data_description": {
           "scope": "Jak daleko od adresu wyłączenie jeszcze się liczy. Wyłączenia samego adresu, całej jego ulicy i całej miejscowości liczą się zawsze.",
           "include_uncertain": "PGE czasem opisuje dotknięte budynki słowami, których nie da się jednoznacznie zinterpretować. Zgłaszanie ich chroni przed przeoczeniem wyłączenia kosztem sporadycznego fałszywego alarmu.",
           "outage_kinds": "Planowane prace i nieplanowane awarie.",
           "lookahead_days": "Na ile dni do przodu czujnik nadchodzących planowanych wyłączeń je liczy.",
-          "show_revoked": "Zostawia odwołane planowane wyłączenia w kalendarzu, z oznaczeniem."
+          "show_revoked": "Zostawia odwołane planowane wyłączenia w kalendarzu, z oznaczeniem.",
+          "reminder_hours": "Na ile godzin przed początkiem planowanego wyłączenia wysłać zdarzenie przypomnienia, które blueprint powiadomień zamienia w powiadomienie. 0 wyłącza przypomnienia."
         }
       }
     },
@@ -232,7 +234,8 @@
               "failure_reported": "Zgłoszono awarię",
               "outage_rescheduled": "Zmieniono termin wyłączenia",
               "outage_revoked": "Odwołano wyłączenie",
-              "outage_cleared": "Wyłączenie zakończone przed czasem"
+              "outage_cleared": "Wyłączenie zakończone przed czasem",
+              "planned_outage_reminder": "Przypomnienie o planowanym wyłączeniu"
             }
           },
           "outage_id": {

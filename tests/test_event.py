@@ -6,11 +6,13 @@ from typing import Any
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.const import EVENT_STATE_CHANGED
 from homeassistant.core import Event, EventStateChangedData, HomeAssistant, callback
+from homeassistant.helpers import device_registry as dr
 from pytest_homeassistant_custom_component.common import (
     MockConfigEntry,
     async_fire_time_changed,
 )
 
+from custom_components.pge_dystrybucja_outages.const import DOMAIN, EVENT_OUTAGE
 from custom_components.pge_dystrybucja_outages.models import Outage
 
 from .conftest import get_state
@@ -164,3 +166,135 @@ async def test_changed_preferences_start_a_new_baseline(
     await hass.async_block_till_done()
     # Outages elsewhere in the commune are now reported, but they are not news.
     assert get_state(hass, EVENT).state == "unknown"
+
+
+def bus_events(hass: HomeAssistant) -> list[dict[str, Any]]:
+    """Collect the outage events fired on the bus from now on."""
+    fired: list[dict[str, Any]] = []
+
+    @callback
+    def record(event: Event) -> None:
+        fired.append(dict(event.data))
+
+    hass.bus.async_listen(EVENT_OUTAGE, record)
+    return fired
+
+
+async def test_events_are_also_on_the_bus(
+    hass: HomeAssistant,
+    freezer: FrozenDateTimeFactory,
+    loaded_entry: MockConfigEntry,
+    feed_outages: list[Outage],
+) -> None:
+    """One automation can listen to every address through the bus."""
+    fired = bus_events(hass)
+    feed_outages.append(planned())
+    await poll(hass, freezer)
+
+    device = dr.async_get(hass).async_get_device_by_identifier(
+        (DOMAIN, loaded_entry.entry_id), loaded_entry.entry_id
+    )
+    assert device is not None
+    assert fired == [
+        {
+            "event_type": "planned_outage_announced",
+            "device_id": device.id,
+            "entry_id": loaded_entry.entry_id,
+            "location": "Pino Guowo 33",
+            **{k: v for k, v in last_event(hass).items() if k in fired[0]},
+        }
+    ]
+    assert fired[0]["outage_id"] == 900001
+
+
+async def test_reminder_before_a_planned_outage(
+    hass: HomeAssistant,
+    freezer: FrozenDateTimeFactory,
+    loaded_entry: MockConfigEntry,
+    feed_outages: list[Outage],
+) -> None:
+    fired = bus_events(hass)
+    feed_outages.append(
+        planned(900005, startAt="2026-11-30 22:00:00", stopAt="2026-11-30 23:30:00")
+    )
+    await poll(hass, freezer)
+    assert [event["event_type"] for event in fired] == ["planned_outage_announced"]
+
+    # Twelve hours before 22:00 in Warsaw.
+    freezer.move_to("2026-11-30T09:00:00+00:00")
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    event = last_event(hass)
+    assert event["event_type"] == "planned_outage_reminder"
+    assert event["start"] == "2026-11-30T22:00:00+01:00"
+    assert event["end"] == "2026-11-30T23:30:00+01:00"
+    assert [event["event_type"] for event in fired][-1] == "planned_outage_reminder"
+
+    # Neither the next download nor a restart repeats it.
+    await poll(hass, freezer)
+    assert await hass.config_entries.async_reload(loaded_entry.entry_id)
+    await hass.async_block_till_done()
+    await poll(hass, freezer)
+    reminders = [e for e in fired if e["event_type"] == "planned_outage_reminder"]
+    assert len(reminders) == 1
+
+
+async def test_no_separate_reminder_for_a_late_announcement(
+    hass: HomeAssistant,
+    freezer: FrozenDateTimeFactory,
+    loaded_entry: MockConfigEntry,
+    feed_outages: list[Outage],
+) -> None:
+    """Announced within the reminder time, the announcement is enough."""
+    fired = bus_events(hass)
+    feed_outages.append(
+        planned(900006, startAt="2026-11-30 15:00:00", stopAt="2026-11-30 16:00:00")
+    )
+    await poll(hass, freezer)
+    await poll(hass, freezer)
+    assert [event["event_type"] for event in fired] == ["planned_outage_announced"]
+
+
+async def test_reminders_can_be_turned_off(
+    hass: HomeAssistant,
+    freezer: FrozenDateTimeFactory,
+    loaded_entry: MockConfigEntry,
+    feed_outages: list[Outage],
+) -> None:
+    hass.config_entries.async_update_entry(
+        loaded_entry, options={**loaded_entry.options, "reminder_hours": 0}
+    )
+    assert await hass.config_entries.async_reload(loaded_entry.entry_id)
+    await hass.async_block_till_done()
+    fired = bus_events(hass)
+    feed_outages.append(
+        planned(900007, startAt="2026-11-30 22:00:00", stopAt="2026-11-30 23:00:00")
+    )
+    await poll(hass, freezer)
+    freezer.move_to("2026-11-30T20:00:00+00:00")
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert [event["event_type"] for event in fired] == ["planned_outage_announced"]
+
+
+async def test_reminder_between_downloads(
+    hass: HomeAssistant,
+    freezer: FrozenDateTimeFactory,
+    loaded_entry: MockConfigEntry,
+    feed_outages: list[Outage],
+) -> None:
+    """A reminder is due at its time, not at the next download."""
+    fired = bus_events(hass)
+    # Polled at 08:35 in Warsaw; twelve hours before 20:37 is 08:37.
+    feed_outages.append(
+        planned(900008, startAt="2026-11-30 20:37:00", stopAt="2026-11-30 21:00:00")
+    )
+    await poll(hass, freezer)
+    freezer.tick(timedelta(minutes=2))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert [event["event_type"] for event in fired] == [
+        "planned_outage_announced",
+        "planned_outage_reminder",
+    ]
+    assert last_event(hass)["event_type"] == "planned_outage_reminder"

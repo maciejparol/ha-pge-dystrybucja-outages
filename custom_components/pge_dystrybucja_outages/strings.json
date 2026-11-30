@@ -50,14 +50,16 @@
           "include_uncertain": "Report uncertain outages",
           "outage_kinds": "Kinds of outages",
           "lookahead_days": "Look-ahead",
-          "show_revoked": "Show cancelled outages in the calendar"
+          "show_revoked": "Show cancelled outages in the calendar",
+          "reminder_hours": "Reminder before a planned outage"
         },
         "data_description": {
           "scope": "How far from the address an outage still counts. Outages of the address itself, its whole street or whole locality always count.",
           "include_uncertain": "PGE sometimes describes the affected houses in words that cannot be interpreted reliably. Reporting them avoids missing an outage at the cost of an occasional false alarm.",
           "outage_kinds": "Planned maintenance and unplanned failures.",
           "lookahead_days": "How many days ahead the upcoming planned outages sensor counts.",
-          "show_revoked": "Keep cancelled planned outages in the calendar, marked as such."
+          "show_revoked": "Keep cancelled planned outages in the calendar, marked as such.",
+          "reminder_hours": "Hours before a planned outage starts to send the planned outage reminder event, which the notifications blueprint turns into a notification. 0 sends none."
         }
       }
     },
@@ -232,7 +234,8 @@
               "failure_reported": "Failure reported",
               "outage_rescheduled": "Outage rescheduled",
               "outage_revoked": "Outage cancelled",
-              "outage_cleared": "Outage cleared"
+              "outage_cleared": "Outage cleared",
+              "planned_outage_reminder": "Planned outage reminder"
             }
           },
           "outage_id": {

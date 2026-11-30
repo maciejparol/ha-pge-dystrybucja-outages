@@ -4,117 +4,85 @@ blueprint:
     Notifies a phone with the Home Assistant app when PGE Dystrybucja
     announces a planned outage or reports a failure at a watched address, when
     an outage is rescheduled, cancelled or cleared, and before a planned
-    outage starts. Failures are sent as time-sensitive notifications.
+    outage starts. Failures are sent as time-sensitive notifications. One
+    automation serves every watched address, including those added later;
+    how long before a planned outage to remind is set in the integration's
+    options of each address.
   domain: automation
   source_url: https://github.com/maciejparol/ha-pge-dystrybucja-outages/blob/main/blueprints/automation/pge_dystrybucja_outages/outage_notifications.yaml
   homeassistant:
     min_version: 2026.10.0
   input:
-    location:
-      name: Address
-      icon: mdi:map-marker
-      input:
-        outage_updates:
-          name: Outage updates
-          description: The "Outage updates" entity of the watched address.
-          selector:
-            entity:
-              filter:
-                - integration: pge_dystrybucja_outages
-                  domain: event
-        next_planned_outage:
-          name: Next planned outage
-          description: >-
-            The "Next planned outage" sensor of the same address. Only needed
-            for reminders.
-          default: ""
-          selector:
-            entity:
-              filter:
-                - integration: pge_dystrybucja_outages
-                  domain: sensor
-                  device_class: timestamp
-    notification:
-      name: Notification
-      icon: mdi:cellphone-message
-      input:
-        notify_device:
-          name: Phone
-          description: A phone or tablet with the Home Assistant app.
-          selector:
-            device:
-              filter:
-                - integration: mobile_app
-        language:
-          name: Language
-          default: pl
-          selector:
-            select:
-              options:
-                - label: Polski
-                  value: pl
-                - label: English
-                  value: en
-        event_types:
-          name: Notify about
-          default:
-            - planned_outage_announced
-            - failure_reported
-            - outage_rescheduled
-            - outage_revoked
-            - outage_cleared
-          selector:
-            select:
-              multiple: true
-              options:
-                - label: Planned outage announced
-                  value: planned_outage_announced
-                - label: Failure reported
-                  value: failure_reported
-                - label: Outage rescheduled
-                  value: outage_rescheduled
-                - label: Outage cancelled
-                  value: outage_revoked
-                - label: Outage cleared before its expected end
-                  value: outage_cleared
-        reminder_hours:
-          name: Reminder before a planned outage
-          description: Hours before the start; 0 turns reminders off.
-          default: 12
-          selector:
-            number:
-              min: 0
-              max: 72
-              step: 1
-              unit_of_measurement: h
-              mode: box
+    addresses:
+      name: Addresses
+      description: >-
+        The watched addresses to notify about. Leave empty for all of them,
+        including addresses added later.
+      default: []
+      selector:
+        device:
+          multiple: true
+          filter:
+            - integration: pge_dystrybucja_outages
+    notify_device:
+      name: Phone
+      description: A phone or tablet with the Home Assistant app.
+      selector:
+        device:
+          filter:
+            - integration: mobile_app
+    language:
+      name: Language
+      default: pl
+      selector:
+        select:
+          options:
+            - label: Polski
+              value: pl
+            - label: English
+              value: en
+    event_types:
+      name: Notify about
+      default:
+        - planned_outage_announced
+        - failure_reported
+        - outage_rescheduled
+        - outage_revoked
+        - outage_cleared
+        - planned_outage_reminder
+      selector:
+        select:
+          multiple: true
+          options:
+            - label: Planned outage announced
+              value: planned_outage_announced
+            - label: Failure reported
+              value: failure_reported
+            - label: Outage rescheduled
+              value: outage_rescheduled
+            - label: Outage cancelled
+              value: outage_revoked
+            - label: Outage cleared before its expected end
+              value: outage_cleared
+            - label: Reminder before a planned outage
+              value: planned_outage_reminder
 
 mode: queued
 max: 10
 
-trigger_variables:
-  next_outage: !input next_planned_outage
-  reminder_hours: !input reminder_hours
-
 triggers:
-  - trigger: state
-    entity_id: !input outage_updates
-    id: news
-  - trigger: template
-    id: reminder
-    value_template: >-
-      {% set start = states(next_outage) | as_datetime if next_outage else none %}
-      {{ reminder_hours | int(0) > 0 and start is not none
-         and now() >= start - timedelta(hours=reminder_hours | int(0))
-         and now() < start }}
+  - trigger: event
+    event_type: pge_dystrybucja_outages_event
 
 variables:
+  addresses: !input addresses
   language: !input language
   event_types: !input event_types
-  updates_entity: !input outage_updates
+  event: "{{ trigger.event.data }}"
   location: >-
-    {{ device_attr(device_id(updates_entity), 'name_by_user')
-       or device_attr(device_id(updates_entity), 'name') }}
+    {%- set id = event.device_id -%}
+    {{ (id and (device_attr(id, 'name_by_user') or device_attr(id, 'name')))
+       or event.location }}
   text:
     pl:
       planned_outage_announced: Planowane wyłączenie prądu
@@ -162,72 +130,47 @@ variables:
 conditions:
   - condition: template
     value_template: >-
-      {{ trigger.id == 'reminder'
-         or (trigger.to_state is not none
-             and trigger.to_state.state not in ['unknown', 'unavailable']
-             and trigger.to_state.attributes.event_type in event_types) }}
+      {{ event.event_type in event_types
+         and (addresses | count == 0 or event.device_id in addresses) }}
 
 actions:
   - variables:
       t: "{{ text[language] }}"
-  - choose:
-      - alias: Outage news
-        conditions:
-          - condition: trigger
-            id: news
-        sequence:
-          - variables:
-              event: "{{ trigger.to_state.attributes }}"
-              failure: "{{ event.event_type == 'failure_reported' }}"
-              title: >-
-                {{ t.failure_cleared if event.event_type == 'outage_cleared'
-                   and event.kind == 'failure' else t[event.event_type] }}
-              message: >-
-                {%- set start = event.start | as_datetime | as_local if event.start else none -%}
-                {%- set end = event.end | as_datetime | as_local if event.end else none -%}
-                {%- set where = ' (' ~ t.proximity[event.proximity] ~ ')'
-                    if event.proximity in t.proximity else '' -%}
-                {%- if event.event_type == 'failure_reported' -%}
-                  {{ t.back }}: {{ end.strftime('%H:%M') if end else t.unknown_end }}{{ where }}.
-                {%- else -%}
-                  {{ start.strftime('%d.%m %H:%M') if start else '' }}
-                  {%- if end -%}–{{ end.strftime('%H:%M' if end.date() == start.date() else '%d.%m %H:%M') }}{%- endif -%}
-                  {{ where }}
-                  {%- if event.event_type == 'outage_rescheduled' and event.previous_start -%}
-                    {{ ' ' }}({{ t.was }} {{ (event.previous_start | as_datetime | as_local).strftime('%d.%m %H:%M') }})
-                  {%- endif -%}.
-                {%- endif %}
-                {{ event.description }}
-          - device_id: !input notify_device
-            domain: mobile_app
-            type: notify
-            title: "{{ title }} – {{ location }}"
-            message: "{{ message | trim }}"
-            data:
-              tag: "pge-{{ event.outage_id }}"
-              group: pge-dystrybucja-outages
-              priority: "{{ 'high' if failure else 'normal' }}"
-              ttl: 0
-              push:
-                interruption-level: "{{ 'time-sensitive' if failure else 'active' }}"
-      - alias: Reminder
-        conditions:
-          - condition: trigger
-            id: reminder
-        sequence:
-          - variables:
-              message: >-
-                {%- set start = states(next_outage) | as_datetime | as_local -%}
-                {%- set end = state_attr(next_outage, 'end') -%}
-                {%- set end = end | as_datetime | as_local if end else none -%}
-                {{ start.strftime('%d.%m %H:%M') }}{{ '–' ~ end.strftime('%H:%M') if end else '' }}.
-                {{ t.starts_in }} {{ ((start - now()).total_seconds() / 3600) | round(0) | int }} {{ t.hours }}.
-                {{ state_attr(next_outage, 'description') or '' }}
-          - device_id: !input notify_device
-            domain: mobile_app
-            type: notify
-            title: "{{ t.reminder }} – {{ location }}"
-            message: "{{ message | trim }}"
-            data:
-              tag: "pge-reminder-{{ state_attr(next_outage, 'outage_id') }}"
-              group: pge-dystrybucja-outages
+      reminder: "{{ event.event_type == 'planned_outage_reminder' }}"
+      failure: "{{ event.event_type == 'failure_reported' }}"
+      title: >-
+        {{ t.reminder if reminder
+           else t.failure_cleared if event.event_type == 'outage_cleared'
+                                    and event.kind == 'failure'
+           else t[event.event_type] }}
+      message: >-
+        {%- set start = event.start | as_datetime | as_local if event.start else none -%}
+        {%- set end = event.end | as_datetime | as_local if event.end else none -%}
+        {%- set where = ' (' ~ t.proximity[event.proximity] ~ ')'
+            if event.proximity in t.proximity else '' -%}
+        {%- if failure -%}
+          {{ t.back }}: {{ end.strftime('%H:%M') if end else t.unknown_end }}{{ where }}.
+        {%- else -%}
+          {{ start.strftime('%d.%m %H:%M') if start else '' }}
+          {%- if end -%}–{{ end.strftime('%H:%M' if end.date() == start.date() else '%d.%m %H:%M') }}{%- endif -%}
+          {{ where }}
+          {%- if event.event_type == 'outage_rescheduled' and event.previous_start -%}
+            {{ ' ' }}({{ t.was }} {{ (event.previous_start | as_datetime | as_local).strftime('%d.%m %H:%M') }})
+          {%- endif -%}.
+          {%- if reminder and start -%}
+            {{ ' ' }}{{ t.starts_in }} {{ ((start - now()).total_seconds() / 3600) | round(0) | int }} {{ t.hours }}.
+          {%- endif -%}
+        {%- endif %}
+        {{ event.description }}
+  - device_id: !input notify_device
+    domain: mobile_app
+    type: notify
+    title: "{{ title }} – {{ location }}"
+    message: "{{ message | trim }}"
+    data:
+      tag: "pge-{{ 'reminder-' if reminder else '' }}{{ event.outage_id }}"
+      group: pge-dystrybucja-outages
+      priority: "{{ 'high' if failure else 'normal' }}"
+      ttl: 0
+      push:
+        interruption-level: "{{ 'time-sensitive' if failure else 'active' }}"

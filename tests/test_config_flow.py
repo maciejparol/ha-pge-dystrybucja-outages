@@ -252,6 +252,7 @@ async def test_options(hass: HomeAssistant, config_entry: MockConfigEntry) -> No
         "outage_kinds": [],
         "lookahead_days": 30.0,
         "show_revoked": True,
+        "reminder_hours": 6.0,
     }
     result = await hass.config_entries.options.async_configure(
         result["flow_id"], chosen
@@ -266,6 +267,7 @@ async def test_options(hass: HomeAssistant, config_entry: MockConfigEntry) -> No
     assert config_entry.options == chosen | {
         "outage_kinds": ["failure"],
         "lookahead_days": 30,
+        "reminder_hours": 6,
     }
 
 

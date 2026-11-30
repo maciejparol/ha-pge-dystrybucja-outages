@@ -32,6 +32,7 @@ CONF_INCLUDE_UNCERTAIN: Final = "include_uncertain"
 CONF_OUTAGE_KINDS: Final = "outage_kinds"
 CONF_LOOKAHEAD_DAYS: Final = "lookahead_days"
 CONF_SHOW_REVOKED: Final = "show_revoked"
+CONF_REMINDER_HOURS: Final = "reminder_hours"
 
 DEFAULT_OPTIONS: Final = {
     CONF_SCOPE: "address",
@@ -39,7 +40,12 @@ DEFAULT_OPTIONS: Final = {
     CONF_OUTAGE_KINDS: ["planned", "failure"],
     CONF_LOOKAHEAD_DAYS: 14,
     CONF_SHOW_REVOKED: False,
+    CONF_REMINDER_HOURS: 12,
 }
+
+# Fired on the event bus for every outage event of every watched address, so
+# that one automation can serve them all.
+EVENT_OUTAGE: Final = f"{DOMAIN}_event"
 
 ISSUE_FEED_BLOCKED: Final = "feed_blocked"
 ISSUE_REGION_UNKNOWN: Final = "region_unknown"
