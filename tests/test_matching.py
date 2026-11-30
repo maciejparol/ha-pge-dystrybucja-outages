@@ -4,6 +4,7 @@ from typing import Any
 
 import pytest
 
+from custom_components.pge_dystrybucja_outages.districts import DISTRICTS
 from custom_components.pge_dystrybucja_outages.matching import (
     Location,
     Proximity,
@@ -275,3 +276,35 @@ def test_real_feed_address(full_feed_outages: list[Outage]) -> None:
     assert any(
         m.outage.id == found.id and m.proximity is Proximity.ADDRESS for m in matched
     )
+
+
+def test_a_city_the_feed_lists_by_districts() -> None:
+    """The geocoder gives the whole city, the feed one of its districts."""
+    district, other = DISTRICTS[2], DISTRICTS[4]
+    city_commune = "106101"
+    listed = address(
+        district.name,
+        district.city_id,
+        "ul. Kreso",
+        "51370",
+        "10, 12",
+        district.commune_id,
+    )
+    house = Location(
+        district.city, district.parent_id, city_commune, "Kreso", "51370", "12"
+    )
+    neighbour = Location(
+        district.city, district.parent_id, city_commune, "Kreso", "51370", "14"
+    )
+    whole_city = Location(district.city, district.parent_id, city_commune)
+    watched_district = Location(district.name, district.city_id, district.commune_id)
+    assert classify(outage(listed), house) is Proximity.ADDRESS
+    assert classify(outage(listed), neighbour) is Proximity.SAME_STREET
+    assert classify(outage(listed), whole_city) is Proximity.ADDRESS
+    assert classify(outage(listed), watched_district) is Proximity.ADDRESS
+
+    elsewhere = address(
+        other.name, other.city_id, "ul. Kreso", "51370", "12", other.commune_id
+    )
+    assert classify(outage(elsewhere), house) is Proximity.ADDRESS
+    assert classify(outage(elsewhere), watched_district) is None

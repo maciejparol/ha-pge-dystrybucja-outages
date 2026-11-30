@@ -142,9 +142,16 @@ enter the address:
 | a village and house number | one house in a village without streets |
 | a town and street, e.g. `Łódź, Piotrkowska` | the whole street |
 | a locality alone | the whole locality |
+| a district of Łódź, e.g. `Łódź-Polesie` | the whole district |
 
 If the name is ambiguous (there are many villages called *Nowa Wieś*), you
 pick the right one from a list showing the commune, county and voivodeship.
+
+PGE Dystrybucja lists outages in Łódź by its five districts (*Łódź-Bałuty*,
+*-Górna*, *-Polesie*, *-Śródmieście*, *-Widzew*), which the address lookup
+does not know. An address in Łódź is entered as usual and matches whichever
+district its outages are listed under; a district on its own is watched
+whole.
 Add the integration again for every other address.
 
 <img alt="Setting up an address" src="docs/images/config-flow.png" width="620">

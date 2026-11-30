@@ -15,6 +15,7 @@ from custom_components.pge_dystrybucja_outages.api import (
     PgeDystrybucjaConnectionError,
 )
 from custom_components.pge_dystrybucja_outages.const import DEFAULT_OPTIONS, DOMAIN
+from custom_components.pge_dystrybucja_outages.districts import DISTRICTS
 from custom_components.pge_dystrybucja_outages.geocoding import (
     GeocodedPlace,
     GeocoderError,
@@ -100,6 +101,35 @@ async def test_ambiguous_address(hass: HomeAssistant, mock_geocoder: AsyncMock) 
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["data"]["city_id"] == candidates[1].city_id
     assert result["title"] == "Nowa Rakno 5"
+
+
+async def test_district_alone(hass: HomeAssistant, mock_geocoder: AsyncMock) -> None:
+    """The geocoder does not know districts of Łódź, which the feed uses."""
+    district = DISTRICTS[2]
+    mock_geocoder.return_value = []
+    flow_id = await start(hass)
+    result = await hass.config_entries.flow.async_configure(
+        flow_id, {"address": district.name.replace("-", " ").lower()}
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["title"] == district.name
+    assert result["data"]["city_id"] == district.city_id
+    assert result["data"]["commune_id"] == district.commune_id
+    assert result["data"]["street"] is None
+
+
+async def test_street_in_a_district(
+    hass: HomeAssistant, mock_geocoder: AsyncMock
+) -> None:
+    """A street in a district is looked up in the whole city."""
+    district = DISTRICTS[2]
+    mock_geocoder.side_effect = [[], places("town_house")]
+    flow_id = await start(hass)
+    result = await hass.config_entries.flow.async_configure(
+        flow_id, {"address": f"{district.name}, Chusany 100"}
+    )
+    assert mock_geocoder.call_args.args[1] == f"{district.city}, Chusany 100"
+    assert result["title"] == "Kukki, Chusany 100"
 
 
 async def test_street_address(hass: HomeAssistant, mock_geocoder: AsyncMock) -> None:
