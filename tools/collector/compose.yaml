@@ -1,0 +1,12 @@
+services:
+  pge-collector:
+    image: python:3.14-alpine
+    container_name: pge-collector
+    restart: unless-stopped
+    working_dir: /app
+    command: ["python", "pge_collector.py", "run", "--out", "/data"]
+    volumes:
+      - ./pge_collector.py:/app/pge_collector.py:ro
+      - ./pge-log:/data
+    environment:
+      TZ: UTC

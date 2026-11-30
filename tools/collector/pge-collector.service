@@ -1,0 +1,24 @@
+[Unit]
+Description=PGE Dystrybucja outage feed collector
+Documentation=https://github.com/maciejparol/ha-pge-dystrybucja/tree/main/tools/collector
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+StateDirectory=pge-collector
+ExecStart=/usr/bin/python3 /opt/pge-collector/pge_collector.py run --out /var/lib/pge-collector
+Restart=on-failure
+RestartSec=60
+
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+MemoryMax=256M
+
+[Install]
+WantedBy=multi-user.target
