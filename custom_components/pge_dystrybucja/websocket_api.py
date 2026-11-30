@@ -21,16 +21,15 @@ def async_register_websocket_commands(hass: HomeAssistant) -> None:
 def _coordinator(hass: HomeAssistant, device_id: str) -> PgeDystrybucjaCoordinator:
     device = dr.async_get(hass).async_get(device_id)
     if device is not None:
-        for entry_id in device.config_entries:
-            entry: PgeDystrybucjaConfigEntry | None = (
-                hass.config_entries.async_get_entry(entry_id)
-            )
-            if (
-                entry is not None
-                and entry.domain == DOMAIN
-                and entry.state is ConfigEntryState.LOADED
-            ):
-                return entry.runtime_data
+        entry: PgeDystrybucjaConfigEntry | None = hass.config_entries.async_get_entry(
+            device.config_entry_id
+        )
+        if (
+            entry is not None
+            and entry.domain == DOMAIN
+            and entry.state is ConfigEntryState.LOADED
+        ):
+            return entry.runtime_data
     raise KeyError(device_id)
 
 
