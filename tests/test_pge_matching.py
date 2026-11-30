@@ -231,9 +231,9 @@ def test_match_outages_orders_by_proximity_then_start() -> None:
         [nearby_early, home_late, home_early, unrelated], VILLAGE_HOME
     )
     assert [(m.outage.id, m.proximity) for m in matched] == [
-        (2, Proximity.ADDRESS),
-        (3, Proximity.LOCALITY),
-        (1, Proximity.SAME_LOCALITY),
+        ("2", Proximity.ADDRESS),
+        ("3", Proximity.LOCALITY),
+        ("1", Proximity.SAME_LOCALITY),
     ]
 
 

@@ -28,7 +28,7 @@ async def test_setup_during_failure(
     assert outage.state == "on"
     assert outage.attributes["kind"] == "failure"
     assert outage.attributes["proximity"] == "address"
-    assert outage.attributes["outage_id"] == 641927
+    assert outage.attributes["outage_id"] == "641927"
     assert outage.attributes["device_class"] == "problem"
 
     assert get_state(hass, f"binary_sensor.{PREFIX}_power_failure").state == "on"

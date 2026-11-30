@@ -43,7 +43,7 @@ const outageWindow = fc
   }));
 
 const outage: fc.Arbitrary<Outage> = fc.record({
-  id: fc.nat(),
+  id: fc.nat().map(String),
   kind: fc.constantFrom<Kind>("planned", "failure", "unknown"),
   proximity: fc.constantFrom(...PROXIMITIES),
   revoked: fc.boolean(),

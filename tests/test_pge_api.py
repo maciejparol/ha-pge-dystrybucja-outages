@@ -63,7 +63,7 @@ async def test_uninterpretable_entries_are_skipped(
         FEED_URL, json=[region_feed[0], {"id": "x"}, "junk", {}], headers=JSON
     )
     feed = await PgeDystrybucjaClient(mocked_session).async_get_outages()
-    assert [outage.id for outage in feed.outages] == [region_feed[0]["id"]]
+    assert [outage.id for outage in feed.outages] == [str(region_feed[0]["id"])]
     assert feed.skipped == 3
 
 
@@ -87,7 +87,7 @@ async def test_malformed_entries_are_skipped(
         FEED_URL, json=[{**region_feed[0], **change}, region_feed[1]], headers=JSON
     )
     feed = await PgeDystrybucjaClient(mocked_session).async_get_outages()
-    assert [outage.id for outage in feed.outages] == [region_feed[1]["id"]]
+    assert [outage.id for outage in feed.outages] == [str(region_feed[1]["id"])]
     assert feed.skipped == 1
 
 

@@ -87,7 +87,7 @@ class OutageEvent:
     """A change worth telling automations about."""
 
     type: OutageEventType
-    outage_id: int
+    outage_id: str
     current: KnownOutage
     previous: KnownOutage | None = None
     window: tuple[str, str | None] | None = None
@@ -277,7 +277,7 @@ def detect_events(
         end = before["windows"][-1][1]
         # Gone before its end: fixed early, or taken off the feed.
         if end is None or dt_util.parse_datetime(end, raise_on_error=True) > now:
-            events.append(OutageEvent(OutageEventType.OUTAGE_CLEARED, int(key), before))
+            events.append(OutageEvent(OutageEventType.OUTAGE_CLEARED, key, before))
     return events, seen
 
 

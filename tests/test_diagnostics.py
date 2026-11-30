@@ -22,4 +22,4 @@ async def test_diagnostics(hass: HomeAssistant, loaded_entry: MockConfigEntry) -
     assert diagnostics["last_update_success"]
     assert diagnostics["feed"]["published_outages"] > 800
     reported = {o["id"]: o for o in diagnostics["reported_outages"]}
-    assert reported[641927]["proximity"] == "address"
+    assert reported["641927"]["proximity"] == "address"

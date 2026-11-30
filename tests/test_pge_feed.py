@@ -60,7 +60,7 @@ def test_full_feed_parses(full_feed: list[dict[str, Any]]) -> None:
 
 def test_real_entry_fields(region_feed: list[dict[str, Any]]) -> None:
     outage = parse_outage(region_feed[0])
-    assert outage.id == 641927
+    assert outage.id == "641927"
     assert outage.kind is OutageKind.FAILURE
     assert outage.region_id == "21"
     assert outage.start == parse_time("2026-11-30 07:52:48")

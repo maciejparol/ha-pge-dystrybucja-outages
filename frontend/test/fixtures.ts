@@ -2,7 +2,7 @@ import type { HomeAssistant } from "../src/ha";
 import type { LocationOutages, Outage } from "../src/model";
 
 export const outage = (overrides: Partial<Outage> = {}): Outage => ({
-  id: 1,
+  id: "1",
   kind: "planned",
   proximity: "address",
   revoked: false,
@@ -14,7 +14,7 @@ export const outage = (overrides: Partial<Outage> = {}): Outage => ({
 });
 
 export const failure = outage({
-  id: 641927,
+  id: "641927",
   kind: "failure",
   windows: [{ start: "2026-11-30T07:52:48+01:00", end: "2026-11-30T09:00:00+01:00" }],
 });

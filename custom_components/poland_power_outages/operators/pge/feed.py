@@ -73,7 +73,7 @@ def parse_address(data: Mapping[str, Any]) -> OutageAddress:
 def parse_outage(data: Mapping[str, Any]) -> Outage:
     """Read one entry of the feed."""
     try:
-        outage_id = int(data["id"])
+        outage_id = str(int(data["id"]))
     except (KeyError, TypeError, ValueError) as err:
         raise InvalidOutageError("entry without a numeric id") from err
     region_id = _text(data.get("regionIdentifier"))
