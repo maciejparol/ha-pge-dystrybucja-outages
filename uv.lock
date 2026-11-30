@@ -1221,7 +1221,7 @@ wheels = [
 ]
 
 [[package]]
-name = "ha-pge-dystrybucja"
+name = "ha-pge-dystrybucja-outages"
 version = "0.1.0"
 source = { virtual = "." }
 

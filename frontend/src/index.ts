@@ -2,7 +2,7 @@ import { CARD_TYPE, PgeDystrybucjaCard } from "./card";
 import { localizer } from "./localize";
 import { PgeDystrybucjaDashboardStrategy, STRATEGY_TYPE } from "./strategy";
 
-const DOCUMENTATION = "https://github.com/maciejparol/ha-pge-dystrybucja";
+const DOCUMENTATION = "https://github.com/maciejparol/ha-pge-dystrybucja-outages";
 
 interface Registry {
   type: string;

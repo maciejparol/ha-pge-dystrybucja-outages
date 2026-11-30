@@ -5,10 +5,10 @@
   "codeowners": ["@maciejparol"],
   "config_flow": true,
   "dependencies": ["http", "websocket_api"],
-  "documentation": "https://github.com/maciejparol/ha-pge-dystrybucja",
+  "documentation": "https://github.com/maciejparol/ha-pge-dystrybucja-outages",
   "integration_type": "service",
   "iot_class": "cloud_polling",
-  "issue_tracker": "https://github.com/maciejparol/ha-pge-dystrybucja/issues",
+  "issue_tracker": "https://github.com/maciejparol/ha-pge-dystrybucja-outages/issues",
   "requirements": [],
   "version": "0.1.0"
 }

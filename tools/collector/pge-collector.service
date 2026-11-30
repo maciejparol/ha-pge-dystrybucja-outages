@@ -1,6 +1,6 @@
 [Unit]
 Description=PGE Dystrybucja outage feed collector
-Documentation=https://github.com/maciejparol/ha-pge-dystrybucja/tree/main/tools/collector
+Documentation=https://github.com/maciejparol/ha-pge-dystrybucja-outages/tree/main/tools/collector
 Wants=network-online.target
 After=network-online.target
 

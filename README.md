@@ -9,7 +9,7 @@
 
 **Planned power outages and power failures announced by PGE Dystrybucja, for your address.**
 
-[![CI](https://github.com/maciejparol/ha-pge-dystrybucja/actions/workflows/ci.yml/badge.svg)](https://github.com/maciejparol/ha-pge-dystrybucja/actions/workflows/ci.yml)
+[![CI](https://github.com/maciejparol/ha-pge-dystrybucja-outages/actions/workflows/ci.yml/badge.svg)](https://github.com/maciejparol/ha-pge-dystrybucja-outages/actions/workflows/ci.yml)
 [![HACS](https://img.shields.io/badge/HACS-custom-41BDF5.svg)](https://hacs.xyz/docs/faq/custom_repositories/)
 [![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.10%2B-18BCF2.svg)](https://www.home-assistant.io/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
@@ -95,17 +95,17 @@ better than a missed outage.
 
 ### HACS
 
-[![Open your Home Assistant instance and open this repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=maciejparol&repository=ha-pge-dystrybucja&category=integration)
+[![Open your Home Assistant instance and open this repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=maciejparol&repository=ha-pge-dystrybucja-outages&category=integration)
 
 1. Open HACS, then **⋮ → Custom repositories**, add
-   `https://github.com/maciejparol/ha-pge-dystrybucja` as an **Integration**.
+   `https://github.com/maciejparol/ha-pge-dystrybucja-outages` as an **Integration**.
 2. Find **PGE Dystrybucja Outages** and download it.
 3. Restart Home Assistant.
 
 ### Manually
 
 Copy `custom_components/pge_dystrybucja` from the
-[latest release](https://github.com/maciejparol/ha-pge-dystrybucja/releases/latest)
+[latest release](https://github.com/maciejparol/ha-pge-dystrybucja-outages/releases/latest)
 into the `custom_components` folder of your configuration and restart
 Home Assistant.
 
@@ -222,7 +222,7 @@ actions:
 
 ## Notifications blueprint
 
-[![Open your Home Assistant instance and show the blueprint import dialog.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fmaciejparol%2Fha-pge-dystrybucja%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fpge_dystrybucja%2Foutage_notifications.yaml)
+[![Open your Home Assistant instance and show the blueprint import dialog.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fmaciejparol%2Fha-pge-dystrybucja-outages%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fpge_dystrybucja%2Foutage_notifications.yaml)
 
 Notifies a phone with the Home Assistant app about every kind of news and,
 optionally, a few hours before a planned outage. Messages are in Polish or
@@ -296,7 +296,7 @@ the classification as a label; automations get it as `proximity`.
 
 Download the diagnostics (**Settings → Devices & services → PGE
 Dystrybucja Outages → ⋮ → Download diagnostics**; the address is redacted) and
-[open an issue](https://github.com/maciejparol/ha-pge-dystrybucja/issues/new/choose)
+[open an issue](https://github.com/maciejparol/ha-pge-dystrybucja-outages/issues/new/choose)
 with it and PGE's exact wording of the affected houses. House number lists
 are free text, and every new phrasing found in the wild becomes a test case.
 
@@ -352,7 +352,7 @@ each user's language.
 ## Po polsku
 
 **Instalacja:** HACS → ⋮ → *Custom repositories* → dodaj
-`https://github.com/maciejparol/ha-pge-dystrybucja` jako *Integration*,
+`https://github.com/maciejparol/ha-pge-dystrybucja-outages` jako *Integration*,
 pobierz *PGE Dystrybucja Outages* i zrestartuj Home Assistant.
 
 **Konfiguracja:** *Ustawienia → Urządzenia oraz usługi → Dodaj integrację →

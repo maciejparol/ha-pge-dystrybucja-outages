@@ -1,5 +1,5 @@
 [project]
-name = "ha-pge-dystrybucja"
+name = "ha-pge-dystrybucja-outages"
 version = "0.1.0"
 description = "Home Assistant integration for PGE Dystrybucja planned outages and power failures"
 readme = "README.md"
