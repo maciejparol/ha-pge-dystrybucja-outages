@@ -74,6 +74,10 @@ run = "docker compose logs --follow homeassistant"
 description = "Stop Home Assistant (its configuration stays in .devhome)"
 run = "docker compose down"
 
+[tasks.fuzz]
+description = "Fuzz the house number parser and the feed reader in a container; crashes land in .fuzz/"
+run = "docker compose --profile test run --rm fuzz"
+
 [tasks."test:docker"]
 description = "Run all tests in containers, with nothing installed locally"
 run = [
