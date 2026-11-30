@@ -8,14 +8,14 @@ from pytest_homeassistant_custom_component.test_util.aiohttp import (
     AiohttpClientMocker,
 )
 
-from custom_components.pge_dystrybucja.api import (
+from custom_components.pge_dystrybucja_outages.api import (
     PgeDystrybucjaBlockedError,
     PgeDystrybucjaClient,
     PgeDystrybucjaConnectionError,
     PgeDystrybucjaError,
     PgeDystrybucjaResponseError,
 )
-from custom_components.pge_dystrybucja.const import FEED_URL, PGE_TIMEZONE
+from custom_components.pge_dystrybucja_outages.const import FEED_URL, PGE_TIMEZONE
 
 JSON = {"content-type": "application/json"}
 

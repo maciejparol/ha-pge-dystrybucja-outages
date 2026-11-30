@@ -12,11 +12,11 @@ from pytest_homeassistant_custom_component.common import (
     async_fire_time_changed,
 )
 
-from custom_components.pge_dystrybucja.api import (
+from custom_components.pge_dystrybucja_outages.api import (
     PgeDystrybucjaBlockedError,
     PgeDystrybucjaConnectionError,
 )
-from custom_components.pge_dystrybucja.const import (
+from custom_components.pge_dystrybucja_outages.const import (
     DEFAULT_OPTIONS,
     DOMAIN,
     UNKNOWN_REGION_UPDATE_INTERVAL,

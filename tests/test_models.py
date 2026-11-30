@@ -6,8 +6,8 @@ from typing import Any
 
 import pytest
 
-from custom_components.pge_dystrybucja.const import PGE_TIMEZONE
-from custom_components.pge_dystrybucja.models import (
+from custom_components.pge_dystrybucja_outages.const import PGE_TIMEZONE
+from custom_components.pge_dystrybucja_outages.models import (
     InvalidOutageError,
     Outage,
     OutageKind,

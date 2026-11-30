@@ -8,8 +8,8 @@ import { NOW, data, failure, hass, outage } from "./fixtures";
 type Listener = (message: LocationOutages | { reload: true }) => void;
 
 const mount = async (home: HomeAssistant, config: Record<string, unknown>) => {
-  const card = document.createElement("pge-dystrybucja-card");
-  card.setConfig({ type: "custom:pge-dystrybucja-card", ...config });
+  const card = document.createElement("pge-dystrybucja-outages-card");
+  card.setConfig({ type: "custom:pge-dystrybucja-outages-card", ...config });
   card.hass = home;
   document.body.append(card);
   await card.updateComplete;
@@ -19,7 +19,7 @@ const mount = async (home: HomeAssistant, config: Record<string, unknown>) => {
 const text = (card: PgeDystrybucjaCard) =>
   (card.shadowRoot?.textContent ?? "").replace(/\s+/g, " ").trim();
 
-describe("pge-dystrybucja-card", () => {
+describe("pge-dystrybucja-outages-card", () => {
   let listener: Listener | undefined;
   const subscribe = vi.fn((callback: Listener) => {
     listener = callback;
@@ -41,7 +41,7 @@ describe("pge-dystrybucja-card", () => {
   it("shows a failure in progress", async () => {
     const card = await mount(hass("pl", subscribe), { device_id: "dev1" });
     expect(subscribe).toHaveBeenCalledWith(expect.any(Function), {
-      type: "pge_dystrybucja/subscribe_outages",
+      type: "pge_dystrybucja_outages/subscribe_outages",
       device_id: "dev1",
     });
     expect(text(card)).toContain("Wczytywanie");
@@ -83,7 +83,7 @@ describe("pge-dystrybucja-card", () => {
   });
 
   it("offers the first address as its stub configuration", () => {
-    const Card = customElements.get("pge-dystrybucja-card") as unknown as {
+    const Card = customElements.get("pge-dystrybucja-outages-card") as unknown as {
       getStubConfig: (hass: HomeAssistant) => { device_id: string };
     };
     expect(Card.getStubConfig(hass()).device_id).toBe("dev2");
@@ -91,17 +91,19 @@ describe("pge-dystrybucja-card", () => {
 
   it("registers itself in the card and dashboard pickers", () => {
     expect(window.customCards?.map((card) => card.type)).toContain(
-      "pge-dystrybucja-card",
+      "pge-dystrybucja-outages-card",
     );
     expect(window.customStrategies?.[0]).toMatchObject({
-      type: "pge-dystrybucja",
+      type: "pge-dystrybucja-outages",
       strategyType: "dashboard",
     });
-    expect(customElements.get("ll-strategy-dashboard-pge-dystrybucja")).toBeDefined();
+    expect(
+      customElements.get("ll-strategy-dashboard-pge-dystrybucja-outages"),
+    ).toBeDefined();
   });
 });
 
-describe("pge-dystrybucja-card details", () => {
+describe("pge-dystrybucja-outages-card details", () => {
   it("opens the power outage sensor when the status is clicked", async () => {
     let listener: Listener | undefined;
     const home = hass(

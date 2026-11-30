@@ -18,9 +18,12 @@ from pytest_homeassistant_custom_component.test_util.aiohttp import (
     AiohttpClientMocker,
 )
 
-from custom_components.pge_dystrybucja.api import OutageFeed, PgeDystrybucjaClient
-from custom_components.pge_dystrybucja.const import DEFAULT_OPTIONS, DOMAIN
-from custom_components.pge_dystrybucja.models import Outage
+from custom_components.pge_dystrybucja_outages.api import (
+    OutageFeed,
+    PgeDystrybucjaClient,
+)
+from custom_components.pge_dystrybucja_outages.const import DEFAULT_OPTIONS, DOMAIN
+from custom_components.pge_dystrybucja_outages.models import Outage
 
 FIXTURES = Path(__file__).parent / "fixtures"
 

@@ -15,7 +15,7 @@ declare global {
     customStrategies?: Registry[];
   }
   interface HTMLElementTagNameMap {
-    "pge-dystrybucja-card": PgeDystrybucjaCard;
+    "pge-dystrybucja-outages-card": PgeDystrybucjaCard;
   }
 }
 

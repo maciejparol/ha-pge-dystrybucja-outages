@@ -9,8 +9,8 @@ from homeassistant.data_entry_flow import FlowResultType
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.pge_dystrybucja.const import DEFAULT_OPTIONS, DOMAIN
-from custom_components.pge_dystrybucja.geocoding import (
+from custom_components.pge_dystrybucja_outages.const import DEFAULT_OPTIONS, DOMAIN
+from custom_components.pge_dystrybucja_outages.geocoding import (
     GeocodedPlace,
     GeocoderError,
     GugikGeocoder,
@@ -34,7 +34,7 @@ def mock_geocoder() -> Iterator[AsyncMock]:
 @pytest.fixture(autouse=True)
 def mock_setup_entry() -> Iterator[AsyncMock]:
     with patch(
-        "custom_components.pge_dystrybucja.async_setup_entry", return_value=True
+        "custom_components.pge_dystrybucja_outages.async_setup_entry", return_value=True
     ) as mock:
         yield mock
 

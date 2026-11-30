@@ -49,8 +49,8 @@ pick up the new build without clearing their cache.
 
 | Path | |
 | --- | --- |
-| `custom_components/pge_dystrybucja/` | The integration. `api`, `models`, `house_numbers`, `matching`, `regions` and `geocoding` do not depend on Home Assistant. |
-| `custom_components/pge_dystrybucja/www/` | The built card. Generated: do not edit. |
+| `custom_components/pge_dystrybucja_outages/` | The integration. `api`, `models`, `house_numbers`, `matching`, `regions` and `geocoding` do not depend on Home Assistant. |
+| `custom_components/pge_dystrybucja_outages/www/` | The built card. Generated: do not edit. |
 | `frontend/` | The card and dashboard strategy: TypeScript, Lit, esbuild, vitest. |
 | `blueprints/` | The notifications blueprint. |
 | `scripts/translations.py` | The source of `strings.json` and `translations/`. |
@@ -80,6 +80,6 @@ more), both test suites, hassfest and the HACS validation.
 
 ## Releasing
 
-1. Update `version` in `custom_components/pge_dystrybucja/manifest.json`.
+1. Update `version` in `custom_components/pge_dystrybucja_outages/manifest.json`.
 2. Merge to `main` and publish a GitHub release tagged `vX.Y.Z`.
-3. The release workflow attaches `pge_dystrybucja.zip`, which HACS installs.
+3. The release workflow attaches `pge_dystrybucja_outages.zip`, which HACS installs.

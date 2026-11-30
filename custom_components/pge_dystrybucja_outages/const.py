@@ -4,7 +4,7 @@ from datetime import timedelta
 from typing import Final
 from zoneinfo import ZoneInfo
 
-DOMAIN: Final = "pge_dystrybucja"
+DOMAIN: Final = "pge_dystrybucja_outages"
 
 FEED_URL: Final = "https://power-outage.gkpge.pl/api/power-outage"
 GEOCODER_URL: Final = "https://services.gugik.gov.pl/uug/"

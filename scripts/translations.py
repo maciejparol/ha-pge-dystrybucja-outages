@@ -9,7 +9,7 @@ import json
 from pathlib import Path
 import sys
 
-ROOT = Path(__file__).parents[1] / "custom_components" / "pge_dystrybucja"
+ROOT = Path(__file__).parents[1] / "custom_components" / "pge_dystrybucja_outages"
 
 TEXT = {
     "en": {

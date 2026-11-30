@@ -2,5 +2,5 @@
   "name": "PGE Dystrybucja Outages",
   "homeassistant": "2026.10.0",
   "zip_release": true,
-  "filename": "pge_dystrybucja.zip"
+  "filename": "pge_dystrybucja_outages.zip"
 }

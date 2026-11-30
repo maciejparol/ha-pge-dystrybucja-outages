@@ -1,8 +1,8 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="custom_components/pge_dystrybucja/brand/dark_logo@2x.png">
-  <img alt="PGE Dystrybucja Outages" src="custom_components/pge_dystrybucja/brand/logo@2x.png" height="88">
+  <source media="(prefers-color-scheme: dark)" srcset="custom_components/pge_dystrybucja_outages/brand/dark_logo@2x.png">
+  <img alt="PGE Dystrybucja Outages" src="custom_components/pge_dystrybucja_outages/brand/logo@2x.png" height="88">
 </picture>
 
 # PGE Dystrybucja Outages for Home Assistant
@@ -104,14 +104,14 @@ better than a missed outage.
 
 ### Manually
 
-Copy `custom_components/pge_dystrybucja` from the
+Copy `custom_components/pge_dystrybucja_outages` from the
 [latest release](https://github.com/maciejparol/ha-pge-dystrybucja-outages/releases/latest)
 into the `custom_components` folder of your configuration and restart
 Home Assistant.
 
 ## Configuration
 
-[![Open your Home Assistant instance and start setting up PGE Dystrybucja Outages.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=pge_dystrybucja)
+[![Open your Home Assistant instance and start setting up PGE Dystrybucja Outages.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=pge_dystrybucja_outages)
 
 **Settings → Devices & services → Add integration → PGE Dystrybucja Outages**, then
 enter the address:
@@ -222,7 +222,7 @@ actions:
 
 ## Notifications blueprint
 
-[![Open your Home Assistant instance and show the blueprint import dialog.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fmaciejparol%2Fha-pge-dystrybucja-outages%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fpge_dystrybucja%2Foutage_notifications.yaml)
+[![Open your Home Assistant instance and show the blueprint import dialog.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fmaciejparol%2Fha-pge-dystrybucja-outages%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fpge_dystrybucja_outages%2Foutage_notifications.yaml)
 
 Notifies a phone with the Home Assistant app about every kind of news and,
 optionally, a few hours before a planned outage. Messages are in Polish or
@@ -255,7 +255,7 @@ The card comes with the integration: there is no resource to add. Pick
 **PGE Dystrybucja Outages** in the card picker, or:
 
 ```yaml
-type: custom:pge-dystrybucja-card
+type: custom:pge-dystrybucja-outages-card
 device_id: 0123456789abcdef0123456789abcdef  # the address, picked in the editor
 ```
 

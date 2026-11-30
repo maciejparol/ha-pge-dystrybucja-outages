@@ -12,7 +12,7 @@ repos:
         args: [--allow-multiple-documents, --unsafe]  # pnpm-lock, blueprint !input
       - id: detect-private-key
       - id: end-of-file-fixer
-        exclude: &bundle ^custom_components/pge_dystrybucja/www/
+        exclude: &bundle ^custom_components/pge_dystrybucja_outages/www/
       - id: mixed-line-ending
         args: [--fix=lf]
         exclude: *bundle
@@ -50,7 +50,7 @@ repos:
         name: translations are generated
         entry: uv run --frozen python scripts/translations.py --check
         language: system
-        files: ^(scripts/translations\.py|custom_components/pge_dystrybucja/(strings\.json|translations/.*))$
+        files: ^(scripts/translations\.py|custom_components/pge_dystrybucja_outages/(strings\.json|translations/.*))$
         pass_filenames: false
 
   # The card: the tools run from frontend/node_modules (pnpm install first).
@@ -78,5 +78,5 @@ repos:
         name: card bundle matches its sources
         entry: pnpm --dir frontend run build
         language: system
-        files: ^(frontend/|custom_components/pge_dystrybucja/(manifest\.json|www/))
+        files: ^(frontend/|custom_components/pge_dystrybucja_outages/(manifest\.json|www/))
         pass_filenames: false

@@ -24,7 +24,7 @@ import {
 } from "./model";
 import { cardStyles } from "./styles";
 
-export const CARD_TYPE = "pge-dystrybucja-card";
+export const CARD_TYPE = "pge-dystrybucja-outages-card";
 const OUTAGES_PAGE = "https://pgedystrybucja.pl/wylaczenia/planowane-wylaczenia";
 const CLOCK_MS = 30_000;
 const RESUBSCRIBE_MS = 2_000;

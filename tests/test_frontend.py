@@ -6,7 +6,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 from homeassistant.core import HomeAssistant
 
-from custom_components.pge_dystrybucja import frontend
+from custom_components.pge_dystrybucja_outages import frontend
 
 
 async def test_card_is_served_and_loaded(hass: HomeAssistant, tmp_path: Path) -> None:
@@ -22,11 +22,13 @@ async def test_card_is_served_and_loaded(hass: HomeAssistant, tmp_path: Path) ->
         await frontend.async_register_card(hass)
 
     (paths,) = hass.http.async_register_static_paths.call_args.args
-    assert paths[0].url_path == "/pge_dystrybucja/pge-dystrybucja-card.js"
+    assert (
+        paths[0].url_path == "/pge_dystrybucja_outages/pge-dystrybucja-outages-card.js"
+    )
     assert paths[0].path == str(card)
     (url,) = add_js.call_args.args[1:]
     digest = hashlib.sha256(card.read_bytes()).hexdigest()[:16]
-    assert url == f"/pge_dystrybucja/pge-dystrybucja-card.js?v={digest}"
+    assert url == f"/pge_dystrybucja_outages/pge-dystrybucja-outages-card.js?v={digest}"
     assert paths[0].cache_headers
 
 

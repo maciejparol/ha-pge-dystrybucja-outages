@@ -29,7 +29,7 @@ import urllib.request
 __version__ = "1.0.0"
 
 FEED_URL = "https://power-outage.gkpge.pl/api/power-outage"
-USER_AGENT = f"ha-pge-dystrybucja-collector/{__version__}"
+USER_AGENT = f"ha-pge-dystrybucja-outages-collector/{__version__}"
 REQUEST_TIMEOUT = 60
 RETRY_DELAYS = (15, 45)
 MIN_INTERVAL = 60  # the feed is cached for 300 s; polling faster gains nothing

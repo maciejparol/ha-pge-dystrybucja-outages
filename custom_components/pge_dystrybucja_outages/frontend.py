@@ -9,7 +9,7 @@ from homeassistant.core import HomeAssistant
 
 from .const import DOMAIN
 
-CARD_FILENAME: Final = "pge-dystrybucja-card.js"
+CARD_FILENAME: Final = "pge-dystrybucja-outages-card.js"
 CARD_PATH: Final = Path(__file__).parent / "www" / CARD_FILENAME
 CARD_URL: Final = f"/{DOMAIN}/{CARD_FILENAME}"
 

@@ -4,14 +4,14 @@ from typing import Any
 
 import pytest
 
-from custom_components.pge_dystrybucja.matching import (
+from custom_components.pge_dystrybucja_outages.matching import (
     Location,
     Proximity,
     classify,
     match_outages,
     normalize_name,
 )
-from custom_components.pge_dystrybucja.models import Outage
+from custom_components.pge_dystrybucja_outages.models import Outage
 
 STEMIN = "903405"
 PINO_GUOWO = "9000625"

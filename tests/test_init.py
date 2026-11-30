@@ -12,7 +12,7 @@ from pytest_homeassistant_custom_component.common import (
     async_fire_time_changed,
 )
 
-from custom_components.pge_dystrybucja.const import DOMAIN
+from custom_components.pge_dystrybucja_outages.const import DOMAIN
 
 from .conftest import get_state
 

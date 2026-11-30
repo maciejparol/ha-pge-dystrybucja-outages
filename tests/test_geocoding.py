@@ -8,9 +8,12 @@ from pytest_homeassistant_custom_component.test_util.aiohttp import (
     AiohttpClientMocker,
 )
 
-from custom_components.pge_dystrybucja.const import GEOCODER_URL
-from custom_components.pge_dystrybucja.geocoding import GeocoderError, GugikGeocoder
-from custom_components.pge_dystrybucja.matching import Location
+from custom_components.pge_dystrybucja_outages.const import GEOCODER_URL
+from custom_components.pge_dystrybucja_outages.geocoding import (
+    GeocoderError,
+    GugikGeocoder,
+)
+from custom_components.pge_dystrybucja_outages.matching import Location
 
 from .conftest import load_fixture
 

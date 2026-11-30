@@ -1,8 +1,8 @@
 """Tests for learning distribution regions from the feed."""
 
-from custom_components.pge_dystrybucja.matching import Location
-from custom_components.pge_dystrybucja.models import Outage
-from custom_components.pge_dystrybucja.regions import detect_region, region_name
+from custom_components.pge_dystrybucja_outages.matching import Location
+from custom_components.pge_dystrybucja_outages.models import Outage
+from custom_components.pge_dystrybucja_outages.regions import detect_region, region_name
 
 
 def test_region_name(full_feed_outages: list[Outage]) -> None:

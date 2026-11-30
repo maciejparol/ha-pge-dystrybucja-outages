@@ -1,5 +1,5 @@
 {
-  "name": "pge-dystrybucja-card",
+  "name": "pge-dystrybucja-outages-card",
   "private": true,
   "description": "Dashboard card and dashboard strategy of the PGE Dystrybucja integration",
   "license": "MIT",

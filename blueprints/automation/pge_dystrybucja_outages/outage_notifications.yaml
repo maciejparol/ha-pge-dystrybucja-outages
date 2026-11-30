@@ -6,7 +6,7 @@ blueprint:
     an outage is rescheduled, cancelled or cleared, and before a planned
     outage starts. Failures are sent as time-sensitive notifications.
   domain: automation
-  source_url: https://github.com/maciejparol/ha-pge-dystrybucja-outages/blob/main/blueprints/automation/pge_dystrybucja/outage_notifications.yaml
+  source_url: https://github.com/maciejparol/ha-pge-dystrybucja-outages/blob/main/blueprints/automation/pge_dystrybucja_outages/outage_notifications.yaml
   homeassistant:
     min_version: 2026.10.0
   input:
@@ -20,7 +20,7 @@ blueprint:
           selector:
             entity:
               filter:
-                - integration: pge_dystrybucja
+                - integration: pge_dystrybucja_outages
                   domain: event
         next_planned_outage:
           name: Next planned outage
@@ -31,7 +31,7 @@ blueprint:
           selector:
             entity:
               filter:
-                - integration: pge_dystrybucja
+                - integration: pge_dystrybucja_outages
                   domain: sensor
                   device_class: timestamp
     notification:
@@ -205,7 +205,7 @@ actions:
             message: "{{ message | trim }}"
             data:
               tag: "pge-{{ event.outage_id }}"
-              group: pge-dystrybucja
+              group: pge-dystrybucja-outages
               priority: "{{ 'high' if failure else 'normal' }}"
               ttl: 0
               push:
@@ -230,4 +230,4 @@ actions:
             message: "{{ message | trim }}"
             data:
               tag: "pge-reminder-{{ state_attr(next_outage, 'outage_id') }}"
-              group: pge-dystrybucja
+              group: pge-dystrybucja-outages

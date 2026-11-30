@@ -8,7 +8,7 @@ import {
 } from "./ha";
 import { localizer } from "./localize";
 
-export const STRATEGY_TYPE = "pge-dystrybucja";
+export const STRATEGY_TYPE = "pge-dystrybucja-outages";
 
 /** One section per watched address, then a calendar of all of them. */
 export const buildDashboard = (hass: HomeAssistant): LovelaceConfig => {
