@@ -8,7 +8,7 @@ import {
 } from "./ha";
 import { localizer } from "./localize";
 
-export const STRATEGY_TYPE = "pge-dystrybucja-outages";
+export const STRATEGY_TYPE = "poland-power-outages";
 
 /** One section per watched address, then a calendar of all of them. */
 export const buildDashboard = (hass: HomeAssistant): LovelaceConfig => {
@@ -64,7 +64,7 @@ export const buildDashboard = (hass: HomeAssistant): LovelaceConfig => {
   };
 };
 
-export class PgeDystrybucjaDashboardStrategy extends HTMLElement {
+export class PowerOutagesDashboardStrategy extends HTMLElement {
   /** Regenerate when addresses are added or renamed. */
   static readonly registryDependencies = ["entities", "devices"];
 

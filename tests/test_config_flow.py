@@ -9,24 +9,24 @@ from homeassistant.data_entry_flow import FlowResultType
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.pge_dystrybucja_outages.api import (
-    PgeDystrybucjaBlockedError,
-    PgeDystrybucjaClient,
-    PgeDystrybucjaConnectionError,
-)
-from custom_components.pge_dystrybucja_outages.const import DEFAULT_OPTIONS, DOMAIN
-from custom_components.pge_dystrybucja_outages.districts import DISTRICTS
-from custom_components.pge_dystrybucja_outages.geocoding import (
+from custom_components.poland_power_outages.const import DEFAULT_OPTIONS, DOMAIN
+from custom_components.poland_power_outages.geocoding import (
     GeocodedPlace,
     GeocoderError,
     GugikGeocoder,
 )
+from custom_components.poland_power_outages.operators.pge.api import (
+    PgeDystrybucjaBlockedError,
+    PgeDystrybucjaClient,
+    PgeDystrybucjaConnectionError,
+)
+from custom_components.poland_power_outages.operators.pge.districts import DISTRICTS
 
 from .conftest import load_fixture
 
 
 def places(name: str) -> list[GeocodedPlace]:
-    results = load_fixture(f"gugik_{name}.json")["results"] or {}
+    results = load_fixture(f"gugik/{name}.json")["results"] or {}
     found = [GeocodedPlace.from_api(results[key]) for key in sorted(results, key=int)]
     return [place for place in found if place is not None]
 
@@ -46,7 +46,7 @@ def mock_feed_check() -> Iterator[AsyncMock]:
 @pytest.fixture(autouse=True)
 def mock_setup_entry() -> Iterator[AsyncMock]:
     with patch(
-        "custom_components.pge_dystrybucja_outages.async_setup_entry", return_value=True
+        "custom_components.poland_power_outages.async_setup_entry", return_value=True
     ) as mock:
         yield mock
 

@@ -1,5 +1,5 @@
 {
-  "name": "PGE Dystrybucja Outages",
+  "name": "Power Outages Poland",
   "image": "mcr.microsoft.com/devcontainers/base:2-trixie",
   "features": {
     "ghcr.io/devcontainers-extra/features/mise:1": {},
@@ -9,8 +9,8 @@
   // Linux builds of the Python and Node packages live in volumes, apart from
   // the ones a macOS or Windows host keeps in the same folder.
   "mounts": [
-    "source=pge-outages-venv,target=${containerWorkspaceFolder}/.venv,type=volume",
-    "source=pge-outages-node-modules,target=${containerWorkspaceFolder}/frontend/node_modules,type=volume"
+    "source=power-outages-venv,target=${containerWorkspaceFolder}/.venv,type=volume",
+    "source=power-outages-node-modules,target=${containerWorkspaceFolder}/frontend/node_modules,type=volume"
   ],
   "containerEnv": {
     "MISE_TRUSTED_CONFIG_PATHS": "${containerWorkspaceFolder}",

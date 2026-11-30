@@ -1,11 +1,9 @@
 const en = {
-  "card.description":
-    "Power outages and failures announced by PGE Dystrybucja for a watched address.",
-  "strategy.description":
-    "A ready-made dashboard with every address watched by PGE Dystrybucja.",
+  "card.description": "Power outages and failures at a watched address in Poland.",
+  "strategy.description": "A ready-made dashboard with every watched address.",
   loading: "Loading…",
-  "error.no_device": "Choose a PGE Dystrybucja address in the card settings.",
-  "error.not_found": "This PGE Dystrybucja address is not available.",
+  "error.no_device": "Choose a watched address in the card settings.",
+  "error.not_found": "This watched address is not available.",
   "status.on": "Power on",
   "status.failure": "Power failure",
   "status.planned": "Planned outage in progress",
@@ -39,19 +37,17 @@ const en = {
   "dashboard.title": "Power outages",
   "dashboard.calendar": "Calendar",
   "dashboard.empty":
-    "No address is watched yet. Add one in Settings → Devices & services → Add integration → PGE Dystrybucja Outages.",
+    "No address is watched yet. Add one in Settings → Devices & services → Add integration → Power Outages Poland.",
 } as const;
 
 export type Key = keyof typeof en;
 
 const pl: Record<Key, string> = {
-  "card.description":
-    "Wyłączenia prądu i awarie ogłaszane przez PGE Dystrybucja dla obserwowanego adresu.",
-  "strategy.description":
-    "Gotowy dashboard ze wszystkimi adresami obserwowanymi w PGE Dystrybucja.",
+  "card.description": "Wyłączenia prądu i awarie pod obserwowanym adresem w Polsce.",
+  "strategy.description": "Gotowy dashboard ze wszystkimi obserwowanymi adresami.",
   loading: "Wczytywanie…",
-  "error.no_device": "Wybierz adres PGE Dystrybucja w ustawieniach karty.",
-  "error.not_found": "Ten adres PGE Dystrybucja jest niedostępny.",
+  "error.no_device": "Wybierz obserwowany adres w ustawieniach karty.",
+  "error.not_found": "Ten obserwowany adres jest niedostępny.",
   "status.on": "Prąd jest",
   "status.failure": "Awaria zasilania",
   "status.planned": "Trwa planowane wyłączenie",
@@ -85,7 +81,7 @@ const pl: Record<Key, string> = {
   "dashboard.title": "Wyłączenia prądu",
   "dashboard.calendar": "Kalendarz",
   "dashboard.empty":
-    "Żaden adres nie jest jeszcze obserwowany. Dodaj go w Ustawienia → Urządzenia oraz usługi → Dodaj integrację → PGE Dystrybucja Outages.",
+    "Żaden adres nie jest jeszcze obserwowany. Dodaj go w Ustawienia → Urządzenia oraz usługi → Dodaj integrację → Power Outages Poland.",
 };
 
 export const TRANSLATIONS: Record<string, Record<Key, string>> = { en, pl };

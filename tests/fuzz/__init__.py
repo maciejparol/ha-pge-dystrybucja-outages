@@ -12,7 +12,7 @@ FIXTURES = Path(__file__).parents[1] / "fixtures"
 
 def feed_snapshot() -> list[dict[str, Any]]:
     """Every entry of an anonymized national snapshot of the feed."""
-    with gzip.open(FIXTURES / "power_outage_2026-11-30.json.gz", "rt") as file:
+    with gzip.open(FIXTURES / "pge" / "power_outage_2026-11-30.json.gz", "rt") as file:
         entries: list[dict[str, Any]] = json.load(file)
     return entries
 

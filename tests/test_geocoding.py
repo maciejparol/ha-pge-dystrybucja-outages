@@ -8,12 +8,12 @@ from pytest_homeassistant_custom_component.test_util.aiohttp import (
     AiohttpClientMocker,
 )
 
-from custom_components.pge_dystrybucja_outages.const import GEOCODER_URL
-from custom_components.pge_dystrybucja_outages.geocoding import (
+from custom_components.poland_power_outages.const import GEOCODER_URL
+from custom_components.poland_power_outages.geocoding import (
     GeocoderError,
     GugikGeocoder,
 )
-from custom_components.pge_dystrybucja_outages.matching import Location
+from custom_components.poland_power_outages.matching import Location
 
 from .conftest import load_fixture
 
@@ -34,7 +34,7 @@ async def test_village_address(
     aioclient_mock: AiohttpClientMocker, mocked_session: ClientSession
 ) -> None:
     mock_query(
-        aioclient_mock, "Pino Guowo 33", json=load_fixture("gugik_village_house.json")
+        aioclient_mock, "Pino Guowo 33", json=load_fixture("gugik/village_house.json")
     )
 
     (place,) = await GugikGeocoder(mocked_session).async_search("  Pino Guowo 33 ")
@@ -58,7 +58,7 @@ async def test_street_address(
     mock_query(
         aioclient_mock,
         "Kukki, Chusany 100",
-        json=load_fixture("gugik_town_house.json"),
+        json=load_fixture("gugik/town_house.json"),
     )
     (place,) = await GugikGeocoder(mocked_session).async_search("Kukki, Chusany 100")
     assert (place.city_id, place.street_id, place.house_number) == (
@@ -72,7 +72,7 @@ async def test_street_address(
 async def test_ambiguous_locality_keeps_service_order(
     aioclient_mock: AiohttpClientMocker, mocked_session: ClientSession
 ) -> None:
-    data = load_fixture("gugik_ambiguous_village.json")
+    data = load_fixture("gugik/ambiguous_village.json")
     mock_query(aioclient_mock, "Nowa Rakno 5", json=data)
     places = await GugikGeocoder(mocked_session).async_search("Nowa Rakno 5")
     assert len(places) == 15
@@ -88,7 +88,7 @@ async def test_street_without_area_names(
     mock_query(
         aioclient_mock,
         "Chyrno, Trikuty",
-        json=load_fixture("gugik_town_street.json"),
+        json=load_fixture("gugik/town_street.json"),
     )
     (place,) = await GugikGeocoder(mocked_session).async_search("Chyrno, Trikuty")
     assert place.label == "Chyrno, Trikuty"
@@ -100,7 +100,7 @@ async def test_street_without_area_names(
 async def test_not_found(
     aioclient_mock: AiohttpClientMocker, mocked_session: ClientSession
 ) -> None:
-    mock_query(aioclient_mock, "Xyzzyabc 1", json=load_fixture("gugik_not_found.json"))
+    mock_query(aioclient_mock, "Xyzzyabc 1", json=load_fixture("gugik/not_found.json"))
     assert await GugikGeocoder(mocked_session).async_search("Xyzzyabc 1") == []
 
 

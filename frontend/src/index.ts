@@ -1,8 +1,8 @@
-import { CARD_TYPE, PgeDystrybucjaCard } from "./card";
+import { CARD_TYPE, PowerOutagesCard } from "./card";
 import { localizer } from "./localize";
-import { PgeDystrybucjaDashboardStrategy, STRATEGY_TYPE } from "./strategy";
+import { PowerOutagesDashboardStrategy, STRATEGY_TYPE } from "./strategy";
 
-const DOCUMENTATION = "https://github.com/maciejparol/ha-pge-dystrybucja-outages";
+const DOCUMENTATION = "https://github.com/maciejparol/ha-poland-power-outages";
 
 interface Registry {
   type: string;
@@ -15,7 +15,7 @@ declare global {
     customStrategies?: Registry[];
   }
   interface HTMLElementTagNameMap {
-    "pge-dystrybucja-outages-card": PgeDystrybucjaCard;
+    "poland-power-outages-card": PowerOutagesCard;
   }
 }
 
@@ -27,8 +27,8 @@ const register = (list: Registry[], entry: Registry) => {
   if (!list.some((item) => item.type === entry.type)) list.push(entry);
 };
 
-define(CARD_TYPE, PgeDystrybucjaCard);
-define(`ll-strategy-dashboard-${STRATEGY_TYPE}`, PgeDystrybucjaDashboardStrategy);
+define(CARD_TYPE, PowerOutagesCard);
+define(`ll-strategy-dashboard-${STRATEGY_TYPE}`, PowerOutagesDashboardStrategy);
 
 // The frontend sets the user's language on <html> before loading extra modules.
 const t = localizer(document.documentElement.lang || navigator.language);
@@ -36,7 +36,7 @@ const t = localizer(document.documentElement.lang || navigator.language);
 window.customCards ??= [];
 register(window.customCards, {
   type: CARD_TYPE,
-  name: "PGE Dystrybucja Outages",
+  name: "Power Outages Poland",
   description: t("card.description"),
   preview: true,
   documentationURL: DOCUMENTATION,
@@ -46,9 +46,9 @@ window.customStrategies ??= [];
 register(window.customStrategies, {
   type: STRATEGY_TYPE,
   strategyType: "dashboard",
-  name: "PGE Dystrybucja Outages",
+  name: "Power Outages Poland",
   description: t("strategy.description"),
   documentationURL: DOCUMENTATION,
 });
 
-console.info(`PGE Dystrybucja Outages card ${__VERSION__}`);
+console.info(`Power Outages Poland card ${__VERSION__}`);

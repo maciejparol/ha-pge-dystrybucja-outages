@@ -7,7 +7,7 @@ from homeassistant.util.yaml import load_yaml_dict
 FILE = (
     Path(__file__).parents[1]
     / "custom_components"
-    / "pge_dystrybucja_outages"
+    / "poland_power_outages"
     / "quality_scale.yaml"
 )
 

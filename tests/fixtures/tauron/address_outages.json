@@ -1,0 +1,177 @@
+{
+  "OutageListType": 2,
+  "AddressPoint": {
+    "AddressPointId": 7001234,
+    "Modified": "2026-07-05T15:11:44.212Z",
+    "CityGaid": 90731,
+    "CitySIMC": "9000731",
+    "CityName": "Wyrzyki Dolne",
+    "StreetGaid": 904170,
+    "StreetULIC": "90417",
+    "StreetName": "Kruczka",
+    "HouseNo": "2",
+    "FlatNo": null,
+    "PpeNumbers": null,
+    "LightingSupport": false,
+    "DescriptionLightingSupport": null,
+    "Coordinates": {
+      "lat": 10.512,
+      "lng": 20.534
+    },
+    "Latitude": null,
+    "Longitude": null
+  },
+  "IdsWWW": [
+    37
+  ],
+  "AddressLightingSupport": null,
+  "ServicedSwitchingoff": null,
+  "OutageItemsCoordinates": null,
+  "OutageItems": [
+    {
+      "OutageId": "3b0e4c55-41f6-4a52-9d0a-6f1c2f7d9e01",
+      "Modified": "2026-11-30T05:54:20.14Z",
+      "StartDate": "2026-11-30T05:54:20.14Z",
+      "EndDate": "2026-11-30T09:00:00Z",
+      "IdsWWW": [
+        37
+      ],
+      "AddressPointIds": [],
+      "PpeNumbers": null,
+      "Message": "Wyrzyki Górne",
+      "TypeId": 2,
+      "IsActive": true,
+      "Stations": null,
+      "Coordinates": [
+        {
+          "lat": 10.61,
+          "lng": 20.47
+        }
+      ],
+      "CoordinatesType": 3,
+      "Center": {
+        "lat": 10.61,
+        "lng": 20.47
+      },
+      "Radius": 2895.4
+    },
+    {
+      "OutageId": "8c2d6f0a-5b7e-4d1c-a3f2-9e4b1c7d2a10",
+      "Modified": "2026-11-24T08:00:30.626Z",
+      "StartDate": "2026-12-01T06:00:00Z",
+      "EndDate": "2026-12-01T07:00:00Z",
+      "IdsWWW": [
+        37
+      ],
+      "AddressPointIds": [
+        7001301,
+        7001302
+      ],
+      "PpeNumbers": null,
+      "Message": "Wyrzyki Dolne: Lipowa 1-15, Polna.\n",
+      "TypeId": 1,
+      "IsActive": true,
+      "Stations": null,
+      "Coordinates": [
+        {
+          "lat": 10.5,
+          "lng": 20.5
+        }
+      ],
+      "CoordinatesType": 2,
+      "Center": {
+        "lat": 10.5,
+        "lng": 20.5
+      },
+      "Radius": null
+    },
+    {
+      "OutageId": "8c2d6f0a-5b7e-4d1c-a3f2-9e4b1c7d2a10",
+      "Modified": "2026-11-25T08:00:35.772Z",
+      "StartDate": "2026-12-01T15:00:00Z",
+      "EndDate": "2026-12-01T16:00:00Z",
+      "IdsWWW": [
+        37
+      ],
+      "AddressPointIds": [
+        7001301,
+        7001303
+      ],
+      "PpeNumbers": null,
+      "Message": "Wyrzyki Dolne: Lipowa 1-15, Polna.\n",
+      "TypeId": 1,
+      "IsActive": true,
+      "Stations": null,
+      "Coordinates": [
+        {
+          "lat": 10.5,
+          "lng": 20.5
+        }
+      ],
+      "CoordinatesType": 2,
+      "Center": {
+        "lat": 10.5,
+        "lng": 20.5
+      },
+      "Radius": null
+    },
+    {
+      "OutageId": "89f41d39-6cdb-4063-a9dc-c0ebcdc4a248",
+      "Modified": "2026-11-20T10:26:00.7Z",
+      "StartDate": "2026-12-04T06:00:00Z",
+      "EndDate": "2026-12-04T15:00:00Z",
+      "IdsWWW": [
+        37
+      ],
+      "AddressPointIds": [
+        7001233,
+        7001234,
+        7001235
+      ],
+      "PpeNumbers": null,
+      "Message": "Wyrzyki Dolne: Kruczka 2-2a, Kościelna 2c, Jarzębinowa 1 i 14 oraz dz.47 i dz.30. ",
+      "TypeId": 1,
+      "IsActive": true,
+      "Stations": null,
+      "Coordinates": [
+        {
+          "lat": 10.5,
+          "lng": 20.5
+        }
+      ],
+      "CoordinatesType": 2,
+      "Center": {
+        "lat": 10.5,
+        "lng": 20.5
+      },
+      "Radius": null
+    },
+    {
+      "OutageId": "d1f5a3b2-7c4e-4f8a-b6d9-2e0c8a1f3b57",
+      "Modified": "2026-11-20T10:26:00.7Z",
+      "StartDate": "2026-12-03T07:00:00Z",
+      "EndDate": "2026-12-03T13:00:00Z",
+      "IdsWWW": [
+        37
+      ],
+      "AddressPointIds": [],
+      "PpeNumbers": null,
+      "Message": "Brzozowo: Szkolna 3. ",
+      "TypeId": 1,
+      "IsActive": true,
+      "Stations": null,
+      "Coordinates": [
+        {
+          "lat": 10.5,
+          "lng": 20.5
+        }
+      ],
+      "CoordinatesType": 2,
+      "Center": {
+        "lat": 10.5,
+        "lng": 20.5
+      },
+      "Radius": null
+    }
+  ]
+}

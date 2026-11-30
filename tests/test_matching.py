@@ -4,15 +4,16 @@ from typing import Any
 
 import pytest
 
-from custom_components.pge_dystrybucja_outages.districts import DISTRICTS
-from custom_components.pge_dystrybucja_outages.matching import (
+from custom_components.poland_power_outages.matching import (
     Location,
     Proximity,
     classify,
     match_outages,
     normalize_name,
 )
-from custom_components.pge_dystrybucja_outages.models import Outage
+from custom_components.poland_power_outages.models import Outage
+from custom_components.poland_power_outages.operators.pge.districts import DISTRICTS
+from custom_components.poland_power_outages.operators.pge.feed import parse_outage
 
 STEMIN = "903405"
 PINO_GUOWO = "9000625"
@@ -42,7 +43,7 @@ def address(
 
 
 def outage(*addresses: dict[str, Any], outage_id: int = 1, start: str = "08") -> Outage:
-    return Outage.from_api(
+    return parse_outage(
         {
             "id": outage_id,
             "type": 2,

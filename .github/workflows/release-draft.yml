@@ -42,11 +42,11 @@ jobs:
           VERSION: ${{ steps.draft.outputs.resolved_version }}
         run: |
           jq --arg version "$VERSION" '.version = $version' \
-            custom_components/pge_dystrybucja_outages/manifest.json > manifest.json
-          mv manifest.json custom_components/pge_dystrybucja_outages/manifest.json
+            custom_components/poland_power_outages/manifest.json > manifest.json
+          mv manifest.json custom_components/poland_power_outages/manifest.json
       - name: Zip the integration
-        working-directory: custom_components/pge_dystrybucja_outages
-        run: zip -r "$GITHUB_WORKSPACE/pge_dystrybucja_outages.zip" . -x '__pycache__/*' '*.pyc'
+        working-directory: custom_components/poland_power_outages
+        run: zip -r "$GITHUB_WORKSPACE/poland_power_outages.zip" . -x '__pycache__/*' '*.pyc'
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           package_json_file: frontend/package.json
@@ -64,29 +64,29 @@ jobs:
           pnpm --dir frontend install --frozen-lockfile --prod
           pnpm --dir frontend sbom --sbom-format spdx --sbom-type application --prod |
             jq --arg version "$VERSION" --arg repo "$GITHUB_REPOSITORY" '
-              .name = "pge_dystrybucja_outages-\($version)"
+              .name = "poland_power_outages-\($version)"
               | (.packages[] | select(.SPDXID == "SPDXRef-RootPackage")) |= (
-                  .name = "pge_dystrybucja_outages"
+                  .name = "poland_power_outages"
                   | .versionInfo = $version
-                  | .downloadLocation = "https://github.com/\($repo)/releases/download/v\($version)/pge_dystrybucja_outages.zip"
-                  | .description = "PGE Dystrybucja Outages for Home Assistant, with its dashboard card"
+                  | .downloadLocation = "https://github.com/\($repo)/releases/download/v\($version)/poland_power_outages.zip"
+                  | .description = "Power Outages Poland for Home Assistant, with its dashboard card"
                   | .externalRefs = [{
                       referenceCategory: "PACKAGE-MANAGER",
                       referenceType: "purl",
                       referenceLocator: "pkg:github/\($repo)@v\($version)"
                     }]
-                )' > pge_dystrybucja_outages.spdx.json
+                )' > poland_power_outages.spdx.json
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
-          subject-path: pge_dystrybucja_outages.zip
+          subject-path: poland_power_outages.zip
       - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
-          subject-path: pge_dystrybucja_outages.zip
-          sbom-path: pge_dystrybucja_outages.spdx.json
+          subject-path: poland_power_outages.zip
+          sbom-path: poland_power_outages.spdx.json
       - name: Attach the zip and its SBOM to the draft
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.draft.outputs.tag_name }}
         run: >-
-          gh release upload "$TAG" pge_dystrybucja_outages.zip
-          pge_dystrybucja_outages.spdx.json --repo "$GITHUB_REPOSITORY" --clobber
+          gh release upload "$TAG" poland_power_outages.zip
+          poland_power_outages.spdx.json --repo "$GITHUB_REPOSITORY" --clobber

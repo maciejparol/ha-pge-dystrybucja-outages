@@ -10,8 +10,8 @@ import atheris
 
 from . import feed_snapshot, seed_corpus
 
-with atheris.instrument_imports(include=["custom_components.pge_dystrybucja_outages"]):
-    from custom_components.pge_dystrybucja_outages.house_numbers import (
+with atheris.instrument_imports(include=["custom_components.poland_power_outages"]):
+    from custom_components.poland_power_outages.house_numbers import (
         HouseNumbers,
         NumberMatch,
         normalize_house_number,

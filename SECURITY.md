@@ -7,7 +7,7 @@ Only the latest release receives fixes.
 ## Reporting a vulnerability
 
 Please do not open a public issue. Report it privately through
-[the vulnerability report form](https://github.com/maciejparol/ha-pge-dystrybucja-outages/security/advisories/new)
+[the vulnerability report form](https://github.com/maciejparol/ha-poland-power-outages/security/advisories/new)
 (**Security → Report a vulnerability**), with the steps to reproduce it and
 the impact you see.
 
@@ -23,16 +23,16 @@ it, or about the dashboard card, are especially welcome.
 
 ## Verifying a release
 
-Releases are immutable, and `pge_dystrybucja_outages.zip` carries signed
+Releases are immutable, and `poland_power_outages.zip` carries signed
 build provenance: GitHub Actions built it from the tagged commit of this
 repository. From v0.1.1 on, each release also includes
-`pge_dystrybucja_outages.spdx.json`, a software bill of materials (SPDX) of
+`poland_power_outages.spdx.json`, a software bill of materials (SPDX) of
 what the zip contains, attested for the zip the same way. With the
 [GitHub CLI](https://cli.github.com):
 
 ```sh
-gh release verify v0.1.1 --repo maciejparol/ha-pge-dystrybucja-outages
-gh attestation verify pge_dystrybucja_outages.zip --repo maciejparol/ha-pge-dystrybucja-outages
-gh attestation verify pge_dystrybucja_outages.zip --repo maciejparol/ha-pge-dystrybucja-outages \
+gh release verify v0.1.1 --repo maciejparol/ha-poland-power-outages
+gh attestation verify poland_power_outages.zip --repo maciejparol/ha-poland-power-outages
+gh attestation verify poland_power_outages.zip --repo maciejparol/ha-poland-power-outages \
   --predicate-type https://spdx.dev/Document/v2.3
 ```

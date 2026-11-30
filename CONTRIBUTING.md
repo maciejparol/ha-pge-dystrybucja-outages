@@ -61,14 +61,15 @@ pick up the new build without clearing their cache.
 
 | Path | |
 | --- | --- |
-| `custom_components/pge_dystrybucja_outages/` | The integration. `api`, `models`, `house_numbers`, `matching`, `regions` and `geocoding` do not depend on Home Assistant. |
-| `custom_components/pge_dystrybucja_outages/www/` | The built card. Generated: do not edit. |
+| `custom_components/poland_power_outages/` | The integration. `models`, `house_numbers`, `matching`, `geocoding` and everything in `operators/` do not depend on Home Assistant. |
+| `custom_components/poland_power_outages/operators/` | One package per distribution system operator: its client and how its publications are read. |
+| `custom_components/poland_power_outages/www/` | The built card. Generated: do not edit. |
 | `frontend/` | The card and dashboard strategy: TypeScript, Lit, esbuild, vitest. |
 | `blueprints/` | The notifications blueprint. |
 | `scripts/translations.py` | The source of `strings.json` and `translations/`. |
-| `tests/` | Integration tests, with anonymized recordings of the PGE feed in `fixtures/`. |
+| `tests/` | Integration tests, with anonymized recordings of each operator's service and of the geocoder in `fixtures/`, a folder each. Tests of one operator are named `test_<operator>_*.py`. |
 | `docs/` | [The architecture](docs/architecture.md) and the README images. |
-| `tools/collector/` | A standalone recorder of the feed, for studying how outages evolve. |
+| `tools/collector/` | A standalone recorder of PGE Dystrybucja's feed, for studying how outages evolve. |
 
 ## Conventions
 
@@ -108,9 +109,9 @@ the next release:
 - the notes, grouped by the kind labels of the merged pull requests;
 - the version: `breaking-change` bumps the major version, `enhancement` the
   minor one, anything else the patch;
-- `pge_dystrybucja_outages.zip`, which HACS installs, built from that commit
+- `poland_power_outages.zip`, which HACS installs, built from that commit
   with the version in its manifest and signed build provenance;
-- `pge_dystrybucja_outages.spdx.json`, the software bill of materials of the
+- `poland_power_outages.spdx.json`, the software bill of materials of the
   zip: the card's production dependencies, as the integration has none.
 
 To release, open the draft under **Releases**, review the notes and publish

@@ -51,14 +51,14 @@ autolabeler:
   - labels: ["area: card"]
     files:
       - "frontend/**"
-      - "custom_components/pge_dystrybucja_outages/www/**"
+      - "custom_components/poland_power_outages/www/**"
   - labels: ["area: blueprint"]
     files: ["blueprints/**"]
   - labels: ["area: translations"]
     files:
       - "scripts/translations.py"
-      - "custom_components/pge_dystrybucja_outages/strings.json"
-      - "custom_components/pge_dystrybucja_outages/translations/**"
+      - "custom_components/poland_power_outages/strings.json"
+      - "custom_components/poland_power_outages/translations/**"
       - "frontend/src/localize.ts"
   - labels: [breaking-change]
     branch: ['/^breaking\//']

@@ -24,13 +24,13 @@ import {
 } from "./model";
 import { cardStyles } from "./styles";
 
-export const CARD_TYPE = "pge-dystrybucja-outages-card";
+export const CARD_TYPE = "poland-power-outages-card";
 const OUTAGES_PAGE = "https://pgedystrybucja.pl/wylaczenia/planowane-wylaczenia";
 const CLOCK_MS = 30_000;
 const RESUBSCRIBE_MS = 2_000;
 const DEFAULT_MAX_ITEMS = 5;
 
-export interface PgeCardConfig extends LovelaceCardConfig {
+export interface PowerOutagesCardConfig extends LovelaceCardConfig {
   device_id?: string;
   title?: string;
   max_items?: number;
@@ -46,7 +46,7 @@ const KIND_ICONS = {
   unknown: "mdi:transmission-tower-off",
 } as const;
 
-export class PgeDystrybucjaCard extends LitElement {
+export class PowerOutagesCard extends LitElement {
   static override styles = cardStyles;
 
   static override properties = {
@@ -58,7 +58,7 @@ export class PgeDystrybucjaCard extends LitElement {
   };
 
   declare hass: HomeAssistant | undefined;
-  declare config: PgeCardConfig | undefined;
+  declare config: PowerOutagesCardConfig | undefined;
   declare data: LocationOutages | undefined;
   declare error: CardError | undefined;
   declare now: Date;
@@ -94,12 +94,12 @@ export class PgeDystrybucjaCard extends LitElement {
     };
   }
 
-  static getStubConfig(hass: HomeAssistant): Omit<PgeCardConfig, "type"> {
+  static getStubConfig(hass: HomeAssistant): Omit<PowerOutagesCardConfig, "type"> {
     const [first] = locations(hass).keys();
     return { device_id: first ?? "" };
   }
 
-  setConfig(config: PgeCardConfig): void {
+  setConfig(config: PowerOutagesCardConfig): void {
     this.config = config;
   }
 

@@ -4,10 +4,7 @@ import * as esbuild from "esbuild";
 
 const manifest = JSON.parse(
   await readFile(
-    new URL(
-      "../custom_components/pge_dystrybucja_outages/manifest.json",
-      import.meta.url,
-    ),
+    new URL("../custom_components/poland_power_outages/manifest.json", import.meta.url),
     "utf8",
   ),
 );
@@ -15,8 +12,7 @@ const manifest = JSON.parse(
 /** @type {import("esbuild").BuildOptions} */
 const options = {
   entryPoints: ["src/index.ts"],
-  outfile:
-    "../custom_components/pge_dystrybucja_outages/www/pge-dystrybucja-outages-card.js",
+  outfile: "../custom_components/poland_power_outages/www/poland-power-outages-card.js",
   bundle: true,
   format: "esm",
   target: "es2022",

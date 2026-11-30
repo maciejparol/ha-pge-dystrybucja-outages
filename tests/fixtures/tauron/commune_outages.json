@@ -1,0 +1,39 @@
+{
+  "OutageListType": 5,
+  "AddressPoint": null,
+  "IdsWWW": [
+    37
+  ],
+  "AddressLightingSupport": null,
+  "ServicedSwitchingoff": null,
+  "OutageItemsCoordinates": null,
+  "OutageItems": [
+    {
+      "OutageId": "3b0e4c55-41f6-4a52-9d0a-6f1c2f7d9e01",
+      "Modified": "2026-11-30T05:54:20.14Z",
+      "StartDate": "2026-11-30T05:54:20.14Z",
+      "EndDate": "2026-11-30T09:00:00Z",
+      "IdsWWW": [
+        37
+      ],
+      "AddressPointIds": [],
+      "PpeNumbers": null,
+      "Message": "Wyrzyki Górne",
+      "TypeId": 2,
+      "IsActive": true,
+      "Stations": null,
+      "Coordinates": [
+        {
+          "lat": 10.61,
+          "lng": 20.47
+        }
+      ],
+      "CoordinatesType": 3,
+      "Center": {
+        "lat": 10.61,
+        "lng": 20.47
+      },
+      "Radius": 2895.4
+    }
+  ]
+}

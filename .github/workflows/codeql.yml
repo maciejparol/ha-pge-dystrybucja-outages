@@ -42,7 +42,7 @@ jobs:
           # only names used elsewhere; ruff checks both properly.
           config: |
             paths-ignore:
-              - custom_components/pge_dystrybucja_outages/www
+              - custom_components/poland_power_outages/www
             query-filters:
               - exclude:
                   id:

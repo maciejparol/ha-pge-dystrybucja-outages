@@ -3,7 +3,7 @@
 default_config:
 
 homeassistant:
-  name: PGE Dystrybucja dev
+  name: Power Outages Poland dev
   time_zone: Europe/Warsaw
   country: PL
   unit_system: metric
@@ -19,4 +19,4 @@ scene: !include scenes.yaml
 logger:
   default: warning
   logs:
-    custom_components.pge_dystrybucja_outages: debug
+    custom_components.poland_power_outages: debug

@@ -1232,7 +1232,7 @@ wheels = [
 ]
 
 [[package]]
-name = "ha-pge-dystrybucja-outages"
+name = "ha-poland-power-outages"
 version = "0.1.0"
 source = { virtual = "." }
 
