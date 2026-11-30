@@ -337,7 +337,7 @@
     },
     "region_unknown": {
       "title": "Brak wyłączeń PGE Dystrybucja w pobliżu: {location}",
-      "description": "Rejon energetyczny PGE Dystrybucja dla adresu {location} nie jest jeszcze znany, bo w całym jego powiecie nie opublikowano żadnego wyłączenia. Do tego czasu ogólnopolska lista wyłączeń jest sprawdzana co 30 minut, a rejon zostanie ustalony automatycznie.\n\nJeśli adres leży poza obszarem PGE Dystrybucja (inni operatorzy obsługują m.in. Warszawę, Gdańsk, Wrocław i Kraków), nic nie zostanie dla niego zgłoszone i można go usunąć."
+      "description": "Rejon energetyczny PGE Dystrybucja dla adresu {location} nie jest jeszcze znany, bo w całym jego powiecie nie opublikowano żadnego wyłączenia. Do tego czasu ogólnopolska lista wyłączeń jest sprawdzana, początkowo co 30 minut, potem coraz rzadziej, do co 6 godzin, a rejon zostanie ustalony automatycznie.\n\nJeśli adres leży poza obszarem PGE Dystrybucja (inni operatorzy obsługują m.in. Warszawę, Gdańsk, Wrocław i Kraków), nic nie zostanie dla niego zgłoszone i można go usunąć."
     }
   }
 }

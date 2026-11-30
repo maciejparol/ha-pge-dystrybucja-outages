@@ -321,7 +321,9 @@ the classification as a label; automations get it as `proximity`.
   *uncertain* rather than skipped, which can mean an occasional false alarm.
   A missed outage is worth an issue with PGE's exact wording.
 - **The region is learned.** It needs at least one outage published in the
-  same county; until then the national list is checked every 30 minutes.
+  same county. Until then the national list is checked every 30 minutes at
+  first, then less often, up to every 6 hours, so the first outage there
+  may be reported late.
 - **No power, no Home Assistant.** Failure news at your own address only
   reaches you if Home Assistant and its internet connection run on a UPS.
 - **Polish addresses only**, as the geocoder covers Poland.
@@ -343,9 +345,9 @@ are free text, and every new phrasing found in the wild becomes a test case.
 <summary><b>A repair says "No PGE Dystrybucja outages near …".</b></summary>
 
 The distribution region is learned from outages published in the same
-county. Until there is one, the integration checks the national list every
-30 minutes and the message stays; it disappears by itself once the region is
-known. If the address is outside PGE Dystrybucja's area (other operators
+county. Until there is one, the integration checks the national list,
+every 30 minutes at first and then less often, up to every 6 hours, and the
+message stays; it disappears by itself once the region is known. If the address is outside PGE Dystrybucja's area (other operators
 serve, among others, Warsaw, Gdańsk, Wrocław and Kraków), nothing will ever
 be reported for it.
 

@@ -41,6 +41,7 @@ from .const import (
     ISSUE_FEED_BLOCKED,
     ISSUE_REGION_UNKNOWN,
     REGION_CHECK_INTERVAL,
+    UNKNOWN_REGION_MAX_UPDATE_INTERVAL,
     UNKNOWN_REGION_UPDATE_INTERVAL,
     UPDATE_INTERVAL,
 )
@@ -349,6 +350,7 @@ class PgeDystrybucjaCoordinator(DataUpdateCoordinator[PgeDystrybucjaData]):
         )
         self._known: dict[str, KnownOutage] | None = None
         self._region_checked_at: datetime | None = None
+        self._unknown_region_interval = UNKNOWN_REGION_UPDATE_INTERVAL
         self._saved: StoredState | None = None
 
     @property
@@ -417,10 +419,15 @@ class PgeDystrybucjaCoordinator(DataUpdateCoordinator[PgeDystrybucjaData]):
             self.region_id = region_id
             self.region_name = region_name(feed.outages, region_id) or region_id
             self.update_interval = UPDATE_INTERVAL
+            self._unknown_region_interval = UNKNOWN_REGION_UPDATE_INTERVAL
             ir.async_delete_issue(self.hass, DOMAIN, self.region_issue_id)
         elif self.region_id is None:
             # Nothing published anywhere near: possibly outside PGE's area.
-            self.update_interval = UNKNOWN_REGION_UPDATE_INTERVAL
+            # Each check downloads the whole country, so back off.
+            self.update_interval = self._unknown_region_interval
+            self._unknown_region_interval = min(
+                self._unknown_region_interval * 2, UNKNOWN_REGION_MAX_UPDATE_INTERVAL
+            )
             ir.async_create_issue(
                 self.hass,
                 DOMAIN,
