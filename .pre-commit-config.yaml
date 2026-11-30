@@ -9,11 +9,15 @@ repos:
       - id: check-merge-conflict
       - id: check-toml
       - id: check-yaml
+        args: [--allow-multiple-documents]  # pnpm-lock.yaml
       - id: detect-private-key
       - id: end-of-file-fixer
+        exclude: &bundle ^custom_components/pge_dystrybucja/www/
       - id: mixed-line-ending
         args: [--fix=lf]
+        exclude: *bundle
       - id: trailing-whitespace
+        exclude: *bundle
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
     rev: v0.17.6
@@ -47,4 +51,32 @@ repos:
         entry: uv run --frozen python scripts/translations.py --check
         language: system
         files: ^(scripts/translations\.py|custom_components/pge_dystrybucja/(strings\.json|translations/.*))$
+        pass_filenames: false
+
+  # The card: the tools run from frontend/node_modules (pnpm install first).
+  - repo: local
+    hooks:
+      - id: prettier
+        name: prettier
+        entry: pnpm --dir frontend run format:check
+        language: system
+        files: ^frontend/
+        pass_filenames: false
+      - id: eslint
+        name: eslint
+        entry: pnpm --dir frontend run lint
+        language: system
+        files: ^frontend/
+        pass_filenames: false
+      - id: tsc
+        name: tsc
+        entry: pnpm --dir frontend run typecheck
+        language: system
+        files: ^frontend/
+        pass_filenames: false
+      - id: card-bundle
+        name: card bundle matches its sources
+        entry: pnpm --dir frontend run build
+        language: system
+        files: ^(frontend/|custom_components/pge_dystrybucja/(manifest\.json|www/))
         pass_filenames: false

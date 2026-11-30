@@ -12,3 +12,9 @@ htmlcov/
 
 # Output of tools/collector when run from the repository
 pge-log/
+
+# Card development
+frontend/node_modules/
+
+# Local Home Assistant used to try the integration
+.devhome/

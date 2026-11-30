@@ -1,11 +1,11 @@
 """Serve the dashboard card bundled with the integration."""
 
+import hashlib
 from pathlib import Path
 from typing import Final
 
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.core import HomeAssistant
-from homeassistant.loader import async_get_integration
 
 from .const import DOMAIN
 
@@ -14,9 +14,22 @@ CARD_PATH: Final = Path(__file__).parent / "www" / CARD_FILENAME
 CARD_URL: Final = f"/{DOMAIN}/{CARD_FILENAME}"
 
 
+def _card_digest() -> str | None:
+    try:
+        return hashlib.sha256(CARD_PATH.read_bytes()).hexdigest()[:16]
+    except FileNotFoundError:
+        return None
+
+
 async def async_register_card(hass: HomeAssistant) -> None:
-    """Serve the card and load it in every dashboard, no resource needed."""
-    if hass.http is None or not await hass.async_add_executor_job(CARD_PATH.is_file):
+    """Serve the card and load it in every dashboard, no resource needed.
+
+    The file is served with a month-long cache lifetime under a URL that
+    carries a hash of its content, so browsers keep it until it changes and
+    fetch the new one right after an update.
+    """
+    digest = await hass.async_add_executor_job(_card_digest)
+    if digest is None:
         return
     await hass.http.async_register_static_paths(
         [StaticPathConfig(CARD_URL, str(CARD_PATH), cache_headers=True)]
@@ -26,6 +39,4 @@ async def async_register_card(hass: HomeAssistant) -> None:
             add_extra_js_url,
         )
 
-        integration = await async_get_integration(hass, DOMAIN)
-        # The version busts the browser cache after an update.
-        add_extra_js_url(hass, f"{CARD_URL}?v={integration.version}")
+        add_extra_js_url(hass, f"{CARD_URL}?v={digest}")

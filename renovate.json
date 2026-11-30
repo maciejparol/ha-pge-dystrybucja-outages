@@ -19,6 +19,11 @@
       "groupName": "Home Assistant"
     },
     {
+      "description": "typescript-eslint supports TypeScript < 6.1 only; lift once it supports 7.",
+      "matchPackageNames": ["typescript"],
+      "allowedVersions": "<6.1"
+    },
+    {
       "description": "Group GitHub Actions into one weekly pull request.",
       "matchManagers": ["github-actions"],
       "groupName": "GitHub Actions"

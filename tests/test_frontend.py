@@ -1,5 +1,6 @@
 """Tests for serving the dashboard card."""
 
+import hashlib
 from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock, patch
 
@@ -24,7 +25,27 @@ async def test_card_is_served_and_loaded(hass: HomeAssistant, tmp_path: Path) ->
     assert paths[0].url_path == "/pge_dystrybucja/pge-dystrybucja-card.js"
     assert paths[0].path == str(card)
     (url,) = add_js.call_args.args[1:]
-    assert url.startswith("/pge_dystrybucja/pge-dystrybucja-card.js?v=")
+    digest = hashlib.sha256(card.read_bytes()).hexdigest()[:16]
+    assert url == f"/pge_dystrybucja/pge-dystrybucja-card.js?v={digest}"
+    assert paths[0].cache_headers
+
+
+async def test_a_changed_card_gets_a_new_url(
+    hass: HomeAssistant, tmp_path: Path
+) -> None:
+    card = tmp_path / "card.js"
+    hass.http = MagicMock(async_register_static_paths=AsyncMock())
+    hass.config.components.add("frontend")
+    urls = []
+    for content in ("console.log(1);", "console.log(2);"):
+        card.write_text(content)
+        with (
+            patch.object(frontend, "CARD_PATH", card),
+            patch("homeassistant.components.frontend.add_extra_js_url") as add_js,
+        ):
+            await frontend.async_register_card(hass)
+        urls.append(add_js.call_args.args[1])
+    assert urls[0] != urls[1]
 
 
 async def test_nothing_to_serve_without_a_build(
