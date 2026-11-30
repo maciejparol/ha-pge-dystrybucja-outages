@@ -360,7 +360,12 @@ export class PgeDystrybucjaCard extends LitElement {
     return html`
       <div class="footer">
         <span>
-          ${data.region ? html`${t("region", { name: data.region })} · ` : nothing}
+          ${
+            data.region
+              ? html`<span class="region">${t("region", { name: data.region })}</span>
+                  · `
+              : nothing
+          }
           ${
             data.last_update_success
               ? t("updated", { time })

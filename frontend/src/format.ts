@@ -21,8 +21,17 @@ export class DateFormatter {
       hass.locale.time_format === "12" || hass.locale.time_format === "24"
         ? hourCycle[hass.locale.time_format]
         : undefined;
+    // Like Home Assistant: "08:00" on a 24-hour clock, "8:00 AM" on a 12-hour one.
+    const twelveHour =
+      (cycle ??
+        new Intl.DateTimeFormat(this.language, { hour: "numeric" }).resolvedOptions()
+          .hourCycle) === "h12" ||
+      new Intl.DateTimeFormat(this.language, {
+        hour: "numeric",
+        hourCycle: cycle,
+      }).resolvedOptions().hourCycle === "h11";
     this.time = new Intl.DateTimeFormat(this.language, {
-      hour: "2-digit",
+      hour: twelveHour ? "numeric" : "2-digit",
       minute: "2-digit",
       timeZone: this.timeZone,
       ...(cycle ? { hourCycle: cycle } : {}),

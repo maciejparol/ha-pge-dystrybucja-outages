@@ -42,6 +42,6 @@ describe("DateFormatter", () => {
       ...hass("en"),
       locale: { language: "en", time_format: "12" },
     });
-    expect(twelve.formatTime(at("2026-11-30T13:00:00Z"))).toMatch(/02:00\sPM/i);
+    expect(twelve.formatTime(at("2026-11-30T13:00:00Z"))).toMatch(/^2:00\sPM$/i);
   });
 });
