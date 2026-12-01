@@ -54,13 +54,15 @@ and TAURON Dystrybucja; the [other operators](#operators) are next.
 
 ## Features
 
-- **Your address, not a map area.** Outages are matched against the address
-  by its official TERYT codes and PGE's list of house numbers, including
-  ranges, even and odd sides of a street and whole localities.
+- **Your address, not a map area.** Outages are matched against the address:
+  at PGE Dystrybucja by its official TERYT codes and the listed house
+  numbers, including ranges, even and odd sides of a street and whole
+  localities; at TAURON Dystrybucja by the house itself where TAURON lists
+  it, and otherwise in the text it writes.
 - **Planned outages and failures** with their exact time windows. States
   change at the minute an outage starts or ends, not at the next refresh.
 - **When power comes back.** A sensor with the expected restoration time,
-  updated whenever PGE moves it.
+  updated whenever the operator moves it.
 - **A dashboard in one click** and a card for any dashboard, live, in light
   and dark themes.
 - **A calendar** with every outage window, ready for calendar triggers
@@ -409,15 +411,15 @@ the classification as a label; automations get it as `proximity`.
 - **TAURON writes places as text.** Where it does not list the house, an
   outage is found in its text; unusual wording is reported as *uncertain*,
   and a missed outage is worth an issue with TAURON's exact text.
-- **Failures arrive late.** PGE lists a failure once it has been reported,
-  and its expected end is an estimate that may move.
+- **Failures arrive late.** An operator lists a failure once it has been
+  reported, and its expected end is an estimate that may move.
 - **House numbers are free text.** Unusual wording is reported as
   *uncertain* rather than skipped, which can mean an occasional false alarm.
-  A missed outage is worth an issue with PGE's exact wording.
-- **The region is learned.** It needs at least one outage published in the
-  same county. Until then the national list is checked every 30 minutes at
-  first, then less often, up to every 6 hours, so the first outage there
-  may be reported late.
+  A missed outage is worth an issue with the operator's exact wording.
+- **PGE's region is learned.** It needs at least one outage published in
+  the same county. Until then PGE's national list is checked every 30
+  minutes at first, then less often, up to every 6 hours, so the first
+  outage there may be reported late.
 - **No power, no Home Assistant.** Failure news at your own address only
   reaches you if Home Assistant and its internet connection run on a UPS.
 - **Polish addresses only**, as the geocoder covers Poland.
@@ -425,12 +427,12 @@ the classification as a label; automations get it as `proximity`.
 ## FAQ and troubleshooting
 
 <details>
-<summary><b>PGE lists an outage for my address, but Home Assistant does not.</b></summary>
+<summary><b>The operator lists an outage for my address, but Home Assistant does not.</b></summary>
 
 Download the diagnostics (**Settings → Devices & services → Power
 Outages Poland → ⋮ → Download diagnostics**; the address is redacted) and
 [open an issue](https://github.com/maciejparol/ha-poland-power-outages/issues/new/choose)
-with it and PGE's exact wording of the affected houses. House number lists
+with it and the operator's exact wording of the affected houses. House number lists
 are free text, and every new phrasing found in the wild becomes a test case.
 
 </details>
@@ -438,12 +440,13 @@ are free text, and every new phrasing found in the wild becomes a test case.
 <details>
 <summary><b>A repair says "No PGE Dystrybucja outages near …".</b></summary>
 
-The distribution region is learned from outages published in the same
-county. Until there is one, the integration checks the national list,
+PGE's distribution region is learned from outages published in the same
+county. Until there is one, the integration checks PGE's national list,
 every 30 minutes at first and then less often, up to every 6 hours, and the
-message stays; it disappears by itself once the region is known. If the address is outside PGE Dystrybucja's area (other operators
-serve, among others, Warsaw, Gdańsk, Wrocław and Kraków), nothing will ever
-be reported for it.
+message stays; it disappears by itself once the region is known. If the
+address is outside PGE Dystrybucja's area, nothing will ever be reported
+for it: reconfigure the address (**⋮ → Reconfigure**) and choose the
+operator named on the electricity bill.
 
 </details>
 
@@ -458,7 +461,7 @@ operator (OSD).
 </details>
 
 <details>
-<summary><b>A repair says "PGE Dystrybucja blocks the outage list".</b></summary>
+<summary><b>A repair says an operator "blocks the outage list".</b></summary>
 
 The operator's server refused the request, most likely through its bot
 protection.
@@ -472,7 +475,7 @@ then disappears. If it persists, check for an update of the integration.
 
 Home Assistant loses power too, unless it runs on a UPS with a working
 internet connection. Failure news is most useful for other addresses, when
-you are away, or with a UPS. PGE publishes a failure once it has been
+you are away, or with a UPS. Operators publish a failure once it has been
 reported to them, so it appears with some delay.
 
 </details>

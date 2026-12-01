@@ -1,9 +1,9 @@
 # Contributing
 
 Thanks for helping. The most valuable contributions are reports of outages
-that were missed or wrongly matched: PGE writes the affected houses as free
-text, and every new phrasing becomes a test case. Please attach the
-diagnostics and PGE's exact wording to such reports.
+that were missed or wrongly matched: the operators write the affected
+houses as free text, and every new phrasing becomes a test case. Please
+attach the diagnostics and the operator's exact wording to such reports.
 
 ## Setup
 
@@ -48,10 +48,11 @@ an update flows, how matching and regions work, and why.
 `mise run dev` starts Home Assistant in Docker with `custom_components/`
 and the blueprint mounted, and its configuration in `.devhome/` (ignored by
 git). After onboarding, add the integration with a real address: it talks
-to the live PGE and GUGiK services. Use public offices, such as
-`Łódź, Piotrkowska 104` (the city hall) or `Lublin, Spokojna 4` (the
-voivodeship office), rather than your own address, which would otherwise
-end up in logs, issues and screenshots. Set `HA_PORT` for another port.
+to the live services of the operators and of GUGiK. Use public offices,
+such as the city hall `Łódź, Piotrkowska 104` or the voivodeship office
+`Lublin, Spokojna 4` for PGE Dystrybucja, and the voivodeship office
+`Katowice, Jagiellońska 25` for TAURON Dystrybucja, rather than your own
+address, which would otherwise end up in logs, issues and screenshots. Set `HA_PORT` for another port.
 
 For card work, run `mise run watch` next to it and `mise run dev:restart`
 after a change: the card's URL carries a hash of its content, so browsers
