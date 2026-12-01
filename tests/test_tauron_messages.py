@@ -6,13 +6,13 @@ from datetime import datetime
 import pytest
 
 from custom_components.poland_power_outages.const import TIMEZONE
+from custom_components.poland_power_outages.handwritten import classify_message
 from custom_components.poland_power_outages.matching import Location, Proximity
-from custom_components.poland_power_outages.operators.tauron.messages import (
-    classify_message,
-    classify_outage,
-)
 from custom_components.poland_power_outages.operators.tauron.models import (
     TauronOutageList,
+)
+from custom_components.poland_power_outages.operators.tauron.operator import (
+    classify_outage,
 )
 
 from .conftest import load_fixture

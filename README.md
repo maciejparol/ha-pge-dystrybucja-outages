@@ -9,8 +9,8 @@
 
 **Planned power outages and power failures announced by Polish distribution
 system operators, for your address.** Supported so far: PGE Dystrybucja,
-TAURON Dystrybucja and Energa Operator; the [other operators](#operators)
-are next.
+TAURON Dystrybucja, Energa Operator and Enea Operator; Stoen, the
+[last large operator](#operators), may follow.
 
 [![CI](https://github.com/maciejparol/ha-poland-power-outages/actions/workflows/ci.yml/badge.svg)](https://github.com/maciejparol/ha-poland-power-outages/actions/workflows/ci.yml)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/maciejparol/ha-poland-power-outages/badge)](https://scorecard.dev/viewer/?uri=github.com/maciejparol/ha-poland-power-outages)
@@ -29,7 +29,8 @@ are next.
 
 > 🇵🇱 **Po polsku:** integracja pokazuje planowane wyłączenia prądu i bieżące
 > awarie ogłaszane przez operatorów sieci dystrybucyjnych (na razie PGE
-> Dystrybucja, TAURON Dystrybucja i Energa Operator) dla wybranego adresu, z kartą na
+> Dystrybucja, TAURON Dystrybucja, Energa Operator i Enea Operator) dla
+> wybranego adresu, z kartą na
 > dashboard, kalendarzem i powiadomieniami na telefon. Interfejs jest po
 > polsku. [Skrócona instrukcja po polsku ↓](#po-polsku)
 
@@ -59,8 +60,8 @@ are next.
   at PGE Dystrybucja by its official TERYT codes and the listed house
   numbers, including ranges, even and odd sides of a street and whole
   localities; at TAURON Dystrybucja by the house itself where TAURON lists
-  it, and otherwise in the text it writes; at Energa Operator in the text
-  it writes for the address's commune. Where an outage names plots of land
+  it, and otherwise in the text it writes; at Energa Operator and Enea
+  Operator in the text they write. Where an outage names plots of land
   instead of houses, the plot under the house counts too.
 - **Planned outages and failures** with their exact time windows. States
   change at the minute an outage starts or ends, not at the next refresh.
@@ -80,7 +81,8 @@ are next.
 - **Light on the operators' servers.** Only your distribution region (PGE)
   or commune (TAURON) is downloaded, once per 5 minutes, shared by all
   addresses in it. Energa publishes one list for its whole area, which is
-  downloaded only when it changes.
+  downloaded only when it changes; Enea's district pages are a few
+  kilobytes each.
 - **English and Polish.**
 
 ## Use cases
@@ -108,7 +110,7 @@ way. The integration reads them one by one:
 | PGE Dystrybucja | eastern and central Poland, part of Warsaw | supported |
 | TAURON Dystrybucja | southern Poland | supported |
 | Energa Operator | northern and central Poland | supported |
-| Enea Operator | western Poland | planned |
+| Enea Operator | western Poland | supported |
 | Stoen Operator | Warsaw | planned, if its outage service allows it |
 
 Your electricity bill names your operator. The small local operators of
@@ -183,6 +185,26 @@ their precinct, `0008.78/1`.
    an outage in the address's county, a repair says it is not known yet
    whether Energa serves it.
 
+### Enea Operator
+
+Enea publishes the planned outages and the failures of each of its 31
+distribution districts on pages of its own, with the times written for
+machines and the places written by hand, as TAURON's are:
+`Przeźmierowo: ul. Magazynowa od 1 do 25 nieparzyste, ul. Lotnicza 3`.
+A failure gives only its expected end.
+
+1. **District.** The address's district is found once: by Enea's search, the
+   district whose planned outages name the locality, or else its commune;
+   failing that, the district whose failures name it. Until then a repair
+   says it is not known yet whether Enea serves the address, and the search
+   is repeated, every 30 minutes at first and then less often, up to every
+   6 hours.
+2. **Updates.** Every 5 minutes the district's planned outages and failures
+   are downloaded, a few kilobytes, shared by all addresses in it.
+3. **Matching.** Each outage's text is searched for the locality, street and
+   house number, as TAURON's. A failure starts, as far as the integration
+   knows, when it was first seen, and lasts until Enea marks it removed.
+
 ## Installation
 
 ### HACS
@@ -239,7 +261,7 @@ address. Its name is on the electricity bill, as the distribution system
 operator (OSD), which is not always the company that sells the electricity.
 An operator that confirms it serves the address is already selected: PGE
 Dystrybucja and TAURON Dystrybucja can tell for most addresses, Energa
-Operator only where a current outage names the locality.
+Operator and Enea Operator only where a current outage names the locality.
 
 <img alt="Choosing the operator: the one that confirms it serves the address is selected" src="docs/images/config-flow-operator.png" width="620">
 
@@ -424,10 +446,11 @@ device_id: 0123456789abcdef0123456789abcdef  # the address, picked in the editor
 
 Clicking the status opens the history of the *Power outage* sensor. The
 footer names the operator and its area of the address (a region of PGE
-Dystrybucja, a commune of TAURON Dystrybucja or Energa Operator), and links
+Dystrybucja or Enea Operator, a commune of TAURON Dystrybucja or Energa
+Operator), and links
 to the operator's
-outages page: TAURON's opens with the locality filled in, PGE's page takes
-no address. The card follows your theme, language, time zone and 12/24-hour
+outages page: TAURON's opens with the locality filled in and Enea's with
+the district, PGE's page takes no address. The card follows your theme, language, time zone and 12/24-hour
 setting.
 
 ## How close is an outage?
@@ -447,17 +470,19 @@ the classification as a label; automations get it as `proximity`.
 
 ## Known limitations
 
-- **Three operators so far.** PGE Dystrybucja, TAURON Dystrybucja and
-  Energa Operator cover most of Poland; Enea and Stoen are on their way,
-  see [Operators](#operators).
+- **Four operators so far.** PGE Dystrybucja, TAURON Dystrybucja, Energa
+  Operator and Enea Operator cover Poland but Warsaw's Stoen area, see
+  [Operators](#operators).
 - **Unofficial sources.** The outage lists are not documented APIs. They can
   change or start rejecting requests; a repair issue then says so.
-- **TAURON and Energa write places as text.** Where TAURON does not list
-  the house, and always at Energa, an outage is found in its text; unusual
+- **TAURON, Energa and Enea write places as text.** Where TAURON does not
+  list the house, and always at Energa and Enea, an outage is found in its
+  text; unusual
   wording is reported as *uncertain*, and a missed outage is worth an issue
   with the operator's exact text.
 - **Failures arrive late.** An operator lists a failure once it has been
-  reported, and its expected end is an estimate that may move.
+  reported, and its expected end is an estimate that may move. Enea gives
+  no start: a failure starts when the integration first sees it.
 - **House numbers are free text.** Unusual wording is reported as
   *uncertain* rather than skipped, which can mean an occasional false alarm.
   A missed outage is worth an issue with the operator's exact wording.
@@ -555,6 +580,9 @@ each user's language.
   PGE Dystrybucja and TAURON Dystrybucja during setup.
 - Nothing about the address is sent to Energa Operator: its whole list is
   downloaded and read in Home Assistant.
+- Enea Operator's search receives the locality's name, during setup to
+  suggest the operator, and the locality's and commune's names until the
+  address's district is known; afterwards only the district is asked for.
 - Requests to PGE Dystrybucja contain only the number of the distribution
   region, never the address.
 - Requests to TAURON Dystrybucja contain the TERYT codes of the locality and
@@ -598,8 +626,8 @@ checks CI runs.
 ## Disclaimer
 
 An unofficial project, not affiliated with or endorsed by PGE Dystrybucja
-S.A., TAURON Dystrybucja S.A., Energa-Operator S.A. or any other
-distribution system operator.
+S.A., TAURON Dystrybucja S.A., Energa-Operator S.A., Enea Operator
+Sp. z o.o. or any other distribution system operator.
 The outage lists it reads are undocumented and may change without notice. Do not rely on it where safety depends on knowing about an outage.
 
 ## License

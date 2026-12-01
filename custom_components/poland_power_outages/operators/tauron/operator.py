@@ -8,7 +8,7 @@ is related to the location by its address points first and its text then.
 
 import asyncio
 from collections import defaultdict
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from dataclasses import asdict
 from datetime import UTC, datetime, timedelta
 from typing import Any, Final
@@ -17,12 +17,12 @@ from urllib.parse import urlencode
 from aiohttp import ClientSession
 
 from ...const import TIMEZONE
+from ...handwritten import classify_message
 from ...matching import Location, MatchedOutage, Proximity
 from ...models import Outage
 from .. import Area, AreaKind, Coverage, Operator, Report, Watch
 from .api import TauronClient, TauronNotFoundError
 from .const import OUTAGES_PAGE_URL
-from .messages import classify_outage
 from .models import TauronCity, TauronOutage, TauronOutageList, TauronStreet
 
 # Ongoing outages may have started a day before; the longest look-ahead
@@ -36,6 +36,19 @@ type CommuneKey = tuple[int, int, int]
 
 def _commune_key(city: TauronCity) -> CommuneKey:
     return (city.voivodeship_gaid, city.county_gaid, city.commune_gaid)
+
+
+def classify_outage(
+    outage: TauronOutage,
+    location: Location,
+    *,
+    address_point_id: int | None = None,
+    street_names: Iterable[str] = (),
+) -> Proximity | None:
+    """Relate an outage to a location, by its address point or its text."""
+    if outage.affects_address_point(address_point_id):
+        return Proximity.ADDRESS
+    return classify_message(outage.message, location, street_names)
 
 
 class CommuneFeedCache:

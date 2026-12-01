@@ -18,6 +18,7 @@ from custom_components.poland_power_outages.geocoding import (
     GugikGeocoder,
     TooManyPlotsError,
 )
+from custom_components.poland_power_outages.operators.enea.operator import Enea
 from custom_components.poland_power_outages.operators.energa.operator import Energa
 from custom_components.poland_power_outages.operators.pge.api import (
     PgeDystrybucjaBlockedError,
@@ -66,6 +67,12 @@ def mock_pge_serves() -> Iterator[AsyncMock]:
 @pytest.fixture(autouse=True)
 def mock_tauron_serves() -> Iterator[AsyncMock]:
     with patch.object(Tauron, "async_serves", autospec=True, return_value=None) as mock:
+        yield mock
+
+
+@pytest.fixture(autouse=True)
+def mock_enea_serves() -> Iterator[AsyncMock]:
+    with patch.object(Enea, "async_serves", autospec=True, return_value=None) as mock:
         yield mock
 
 
@@ -477,6 +484,7 @@ async def test_operators_offered(hass: HomeAssistant, mock_geocoder: AsyncMock) 
         "PGE Dystrybucja",
         "TAURON Dystrybucja",
         "Energa Operator",
+        "Enea Operator",
     ]
 
 
