@@ -3,8 +3,8 @@
 Run by ``mise run dev`` once Home Assistant answers, and by hand with
 ``mise run dev:seed``. Each office is added through the config flow, as a
 user would add it, for every operator that watches fewer than two places;
-offices already added are left as they are. It ends by saying where to log in
-and as whom.
+offices already added are left as they are. The dashboard the card's strategy
+builds is added too. It ends by saying where to log in and as whom.
 
 A fresh instance is onboarded on the way: its owner is ``dev``, with the
 password typed when asked, or given in ``HA_PASSWORD``; it is not stored. An
@@ -45,6 +45,9 @@ OFFICES: Final = (
     ("stoen", "Warszawa, Wiejska 4"),
 )
 OWNER: Final = "dev"
+DASHBOARD: Final = "wylaczenia-pradu"
+DASHBOARD_TITLE: Final = "Wyłączenia prądu"
+STRATEGY: Final = "poland-power-outages"
 PLACES_PER_OPERATOR: Final = 2
 START_TIMEOUT: Final = 180
 ATTEMPTS: Final = 3
@@ -221,23 +224,67 @@ def _login() -> str:
     return "finish the onboarding in the browser"
 
 
+def _has_dashboard() -> bool:
+    """Return whether the dashboard was added, from Home Assistant's storage."""
+    path = DEVHOME / ".storage" / "lovelace_dashboards"
+    if not path.exists():
+        return False
+    items = json.loads(path.read_text(encoding="utf-8"))["data"]["items"]
+    return any(item["url_path"] == DASHBOARD for item in items)
+
+
+async def _add_dashboard(session: ClientSession, token: str) -> str:
+    """Add the dashboard built by the card's strategy; return what happened."""
+    async with session.ws_connect(f"{URL}/api/websocket") as ws:
+        await ws.receive_json()
+        await ws.send_json({"type": "auth", "access_token": token})
+        if (await ws.receive_json()).get("type") != "auth_ok":
+            raise SeedError("the token was refused")
+        requests: list[dict[str, Any]] = [
+            {"type": "lovelace/dashboards/list"},
+            {
+                "type": "lovelace/dashboards/create",
+                "url_path": DASHBOARD,
+                "title": DASHBOARD_TITLE,
+                "icon": "mdi:transmission-tower-off",
+                "show_in_sidebar": True,
+                "require_admin": False,
+            },
+            {
+                "type": "lovelace/config/save",
+                "url_path": DASHBOARD,
+                "config": {"strategy": {"type": f"custom:{STRATEGY}"}},
+            },
+        ]
+        for number, request in enumerate(requests, 1):
+            await ws.send_json({"id": number, **request})
+            answer = await ws.receive_json()
+            if not answer.get("success"):
+                raise SeedError(f"{request['type']}: {answer.get('error')}")
+            if number == 1 and any(
+                item["url_path"] == DASHBOARD for item in answer["result"]
+            ):
+                return "already there"
+    return "added"
+
+
 async def _seed(session: ClientSession, *, fresh: bool) -> None:
-    """Add the offices of every operator with fewer than two places."""
+    """Add offices for operators with fewer than two places, and the dashboard."""
     places = _places_per_operator()
     missing = [
         (operator, address)
         for operator, address in OFFICES
         if places[operator] < PLACES_PER_OPERATOR
     ]
-    if not missing:
+    if not missing and _has_dashboard():
         print(f"Every operator watches {PLACES_PER_OPERATOR} places or more.")
         return
     token = await _access_token(session, fresh=fresh)
     if token is None:
         print(
-            "Offices not added: give the owner's password for a fresh instance, "
-            "HA_PASSWORD=<password> mise run dev:seed, or for one you onboarded a "
-            "long-lived access token from your profile page, "
+            "Offices or dashboard not added: give the owner's password for a fresh "
+            "instance, HA_PASSWORD=<password> mise run dev:seed, or for one you "
+            "onboarded a long-lived access token from your profile page, "
             "HA_TOKEN=<token> mise run dev:seed."
         )
         return
@@ -248,6 +295,11 @@ async def _seed(session: ClientSession, *, fresh: bool) -> None:
         except (ClientError, SeedError) as err:
             result = f"not added: {err}"
         print(f"{operator:7} {address:32} {result}")
+    try:
+        result = await _add_dashboard(session, token)
+    except (ClientError, SeedError) as err:
+        result = f"not added: {err}"
+    print(f"dashboard {DASHBOARD_TITLE:30} {result}")
 
 
 async def main() -> int:
@@ -259,7 +311,10 @@ async def main() -> int:
         except (ClientError, SeedError) as err:
             print(f"Offices not added: {err}", file=sys.stderr)
             return 1
-    print(f"\nHome Assistant: {URL}\nLog in as:      {_login()}")
+    print(
+        f"\nHome Assistant: {URL}\nDashboard:      {URL}/{DASHBOARD}\n"
+        f"Log in as:      {_login()}"
+    )
     return 0
 
 

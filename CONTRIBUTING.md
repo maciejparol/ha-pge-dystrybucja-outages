@@ -58,8 +58,9 @@ lists them, for every operator that watches fewer than two places: the
 integration talks to the live services of the operators and of GUGiK, and
 your own address would end up in logs, issues and screenshots. Offices
 already added are left alone, and `mise run dev:seed` adds them again after
-you remove one. It ends with the address of Home Assistant and whom to log
-in as.
+you remove one. It also adds the dashboard *Wyłączenia prądu*, built by the
+card's strategy, and ends with the addresses of Home Assistant and the
+dashboard and whom to log in as.
 
 - A fresh `.devhome/` is onboarded on the way, with the owner `dev` and the
   password you type when the terminal asks (or `HA_PASSWORD`); it is not
