@@ -18,6 +18,7 @@ body:
         - TAURON Dystrybucja
         - Energa Operator
         - Enea Operator
+        - Stoen Operator
     validations:
       required: true
   - type: dropdown
@@ -37,7 +38,8 @@ body:
       description: >-
         Copy the text from the operator's website exactly: for PGE
         Dystrybucja the locality, street and house numbers, for TAURON
-        Dystrybucja, Energa Operator and Enea Operator the whole message.
+        Dystrybucja, Energa Operator and Enea Operator the whole message,
+        for Stoen Operator the streets and house numbers.
       render: text
     validations:
       required: true

@@ -1,0 +1,52 @@
+[
+ {
+  "id": 900101,
+  "outageStart": "2026-12-04T08:00:35",
+  "outageEnd": "2026-12-04T14:00:35",
+  "addresses": [
+   {
+    "streetName": "ul. Chusany",
+    "houseNumbers": "1 - 4B, 6B - 7, 12"
+   },
+   {
+    "streetName": "Trikuty",
+    "houseNumbers": "64/66"
+   },
+   {
+    "streetName": "ul. ",
+    "houseNumbers": "1"
+   }
+  ],
+  "points": [
+   {
+    "lng": 22.1,
+    "lat": 10.7
+   }
+  ],
+  "comment": "Wymiana  złącza kablowego",
+  "addressesCount": 0
+ },
+ {
+  "id": 900102,
+  "outageStart": "2026-12-05T07:00:00",
+  "outageEnd": "2026-12-05T15:00:00",
+  "addresses": [
+   {
+    "streetName": "al. Aleja Lipowa",
+    "houseNumbers": "10"
+   }
+  ],
+  "points": [],
+  "comment": null,
+  "addressesCount": 0
+ },
+ {
+  "id": 900103,
+  "outageStart": null,
+  "outageEnd": null,
+  "addresses": [],
+  "points": [],
+  "comment": "",
+  "addressesCount": 0
+ }
+]

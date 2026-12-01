@@ -1,0 +1,29 @@
+{
+ "items": [
+  {
+   "id": 7003,
+   "type": "FAILURE",
+   "outageStart": null,
+   "repairTime": "około 2 godzin",
+   "addresses": [
+    {
+     "streetName": "Trikuty",
+     "houseNumbers": "1 - 9"
+    }
+   ],
+   "points": [
+    {
+     "lat": 12.0,
+     "lng": 24.0
+    },
+    {
+     "lat": "x",
+     "lng": 25.0
+    },
+    "x"
+   ],
+   "comment": "Awaria linii SN"
+  },
+  "x"
+ ]
+}

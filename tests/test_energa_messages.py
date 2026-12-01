@@ -2,11 +2,14 @@
 
 import pytest
 
-from custom_components.poland_power_outages.matching import Location, Proximity
+from custom_components.poland_power_outages.matching import (
+    Location,
+    Proximity,
+    same_name,
+)
 from custom_components.poland_power_outages.operators.energa.messages import (
     parse_message,
     relate_places,
-    same_name,
 )
 
 ADDRESS = Proximity.ADDRESS

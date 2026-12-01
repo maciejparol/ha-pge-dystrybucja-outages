@@ -1,0 +1,24 @@
+{
+ "items": [
+  {
+   "id": 7004,
+   "outageStart": "2026-12-04T06:00:00",
+   "outageEnd": "2026-12-04T05:00:00",
+   "area": [
+    {
+     "lat": 20.0,
+     "lng": 30.0
+    },
+    {
+     "lat": 20.0,
+     "lng": 31.0
+    },
+    {
+     "lat": 21.0,
+     "lng": 31.0
+    }
+   ],
+   "description": "Rozległa awaria"
+  }
+ ]
+}

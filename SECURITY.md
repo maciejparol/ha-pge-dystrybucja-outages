@@ -22,7 +22,8 @@ geocoder, the plot under the house in GUGiK's land register by its
 coordinates, and its locality at the operators, to suggest one; TAURON
 Dystrybucja also receives the house number once, to find its id of the
 house. Enea Operator's search receives the names of the locality and its
-commune until the address's district is known. Afterwards only the
+commune until the address's district is known; Energa Operator and Stoen
+Operator receive nothing about it. Afterwards only the
 operator's region, commune or district is asked for. The
 address is stored in Home Assistant's configuration and sent nowhere else;
 reports about leaking it, or about the dashboard card, are especially

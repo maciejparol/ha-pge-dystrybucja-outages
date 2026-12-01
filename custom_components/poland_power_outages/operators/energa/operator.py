@@ -14,12 +14,12 @@ from typing import Any
 from aiohttp import ClientSession
 
 from ...const import TIMEZONE
-from ...matching import Location, MatchedOutage, Proximity
+from ...matching import Location, MatchedOutage, Proximity, same_name
 from ...models import Outage
 from .. import Area, AreaKind, Coverage, Operator, Report, Watch
 from .api import EnergaClient
 from .const import LIST_CACHE_TTL, OUTAGES_PAGE_URL
-from .messages import relate_places, same_name
+from .messages import relate_places
 from .models import EnergaFeed, EnergaOutage
 
 

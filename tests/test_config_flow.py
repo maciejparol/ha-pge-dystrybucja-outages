@@ -29,6 +29,7 @@ from custom_components.poland_power_outages.operators.pge.districts import DISTR
 from custom_components.poland_power_outages.operators.pge.operator import (
     PgeDystrybucja,
 )
+from custom_components.poland_power_outages.operators.stoen.operator import Stoen
 from custom_components.poland_power_outages.operators.tauron.api import (
     TauronConnectionError,
 )
@@ -67,6 +68,12 @@ def mock_pge_serves() -> Iterator[AsyncMock]:
 @pytest.fixture(autouse=True)
 def mock_tauron_serves() -> Iterator[AsyncMock]:
     with patch.object(Tauron, "async_serves", autospec=True, return_value=None) as mock:
+        yield mock
+
+
+@pytest.fixture(autouse=True)
+def mock_stoen_serves() -> Iterator[AsyncMock]:
+    with patch.object(Stoen, "async_serves", autospec=True, return_value=None) as mock:
         yield mock
 
 
@@ -485,6 +492,7 @@ async def test_operators_offered(hass: HomeAssistant, mock_geocoder: AsyncMock) 
         "TAURON Dystrybucja",
         "Energa Operator",
         "Enea Operator",
+        "Stoen Operator",
     ]
 
 
