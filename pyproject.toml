@@ -66,6 +66,8 @@ ignore = [
     "INP001",
     "T201",
 ]
+# Records what the operators answer as it comes, through their own clients.
+"scripts/corpus.py" = ["SLF001"]
 "dev/*.py" = [
     "INP001",
     "T201",

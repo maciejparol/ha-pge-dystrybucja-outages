@@ -39,8 +39,10 @@ an update flows, how matching and regions work, and why.
 | `mise run lint` | All pre-commit hooks on the whole repository. |
 | `mise run test` | Python and card tests. `test:python` and `test:frontend` run one. |
 | `mise run test:docker` | Both test suites in containers, nothing installed locally. |
-| `mise run fuzz` | Fuzz the house number parser and the feed reader for a minute each (`FUZZ_SECONDS`). Crashes land in `.fuzz/`. |
+| `mise run fuzz` | Fuzz the readers of every operator's entries and texts, and of house numbers, for a minute each (`FUZZ_SECONDS`). Crashes land in `.fuzz/`. |
 | `mise run live-check` | Ask every operator's service, and GUGiK's, whether it still answers as the integration expects. |
+| `mise run corpus:record` | Keep what every operator publishes now in `.corpus/`, a [corpus of real outages](#a-corpus-of-real-outages). |
+| `mise run corpus:evaluate` | Check that the corpus's outages match the addresses they name. |
 | `mise run dev` | Home Assistant with the integration at http://localhost:8123, with two public offices for every operator. |
 | `mise run dev:seed` | Add the public offices again, to an instance already running. |
 | `mise run dev:restart` | Load changed Python code or a new card build. |
@@ -78,6 +80,30 @@ For card work, run `mise run watch` next to it and `mise run dev:restart`
 after a change: the card's URL carries a hash of its content, so browsers
 pick up the new build without clearing their cache.
 
+## A corpus of real outages
+
+The tests read invented places. How the integration fares with what the
+operators really publish is measured on a corpus of their outages, kept in
+`.corpus/`, which git ignores: it holds real place names.
+
+- `mise run corpus:record` adds what every operator publishes now: the
+  whole lists of PGE, Energa and Stoen, every district of Enea and a sample
+  of TAURON's counties. It keeps only what is new, so the corpus grows with
+  every run; run it now and then.
+- `mise run corpus:evaluate` takes the addresses outages name, 50 per
+  operator (`--per-operator 200` for more): those the operator lists, or
+  those picked out of its text. Each is looked up with GUGiK's geocoder, as
+  the config flow would, and the outage must match it as `address`. The
+  table is printed; `.corpus/report.md` lists every address that did not
+  match so, with the outage's text, and what changed since the run before,
+  and the streets named with a number first, such as *7 Dywizjonu*, that
+  texts written by hand would misread. Run it before and after changing how
+  outages are matched.
+- The fuzzers start from the corpus's texts too, where there is one.
+
+A missed address found there becomes a test case with invented names, as
+any other.
+
 ## Project layout
 
 | Path | |
@@ -88,6 +114,7 @@ pick up the new build without clearing their cache.
 | `frontend/` | The card and dashboard strategy: TypeScript, Lit, esbuild, vitest. |
 | `blueprints/` | The notifications blueprint. |
 | `scripts/translations.py` | The source of `strings.json` and `translations/`. |
+| `scripts/corpus.py` | The corpus of real outages: recording it and checking how its outages are matched. |
 | `tests/` | Integration tests, with anonymized recordings of each operator's service and of the geocoder in `fixtures/`, a folder each. Tests of one operator are named `test_<operator>_*.py`. |
 | `docs/` | The documentation site, in Polish (`page.md`) and English (`page.en.md`), [the architecture](docs/architecture.md) and the images. |
 | `tools/collector/` | A standalone recorder of PGE Dystrybucja's feed, for studying how outages evolve. |

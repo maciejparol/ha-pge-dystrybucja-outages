@@ -49,7 +49,7 @@ services:
       - uv-cache:/root/.cache/uv
     command: >-
       sh -c "uv sync --locked --quiet --group fuzz
-      && for target in house_numbers feed_entry; do
+      && for target in house_numbers entries messages written; do
       uv run --frozen --group fuzz python -m tests.fuzz.$$target
       -max_total_time=$$FUZZ_SECONDS -artifact_prefix=/fuzz/ || exit 1; done"
 
