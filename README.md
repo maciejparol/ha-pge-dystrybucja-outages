@@ -193,8 +193,8 @@ pick the right one from a list showing the commune, county and voivodeship.
 Then you choose the [operator](#operators) that delivers electricity to the
 address. Its name is on the electricity bill, as the distribution system
 operator (OSD), which is not always the company that sells the electricity.
-An operator that confirms it serves the address, as TAURON Dystrybucja
-can, is already selected.
+An operator that confirms it serves the address is already selected; both
+PGE Dystrybucja and TAURON Dystrybucja can tell for most addresses.
 
 PGE Dystrybucja lists outages in Łódź by its five districts (*Łódź-Bałuty*,
 *-Górna*, *-Polesie*, *-Śródmieście*, *-Widzew*), which the address lookup
@@ -497,6 +497,8 @@ each user's language.
 ## Privacy
 
 - The address is sent once, during setup, to the public geocoder of GUGiK.
+- To suggest the operator, the locality's name and TERYT code are sent to
+  PGE Dystrybucja and TAURON Dystrybucja during setup.
 - Requests to PGE Dystrybucja contain only the number of the distribution
   region, never the address.
 - Requests to TAURON Dystrybucja contain the TERYT codes of the locality and

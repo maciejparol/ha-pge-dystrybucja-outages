@@ -18,6 +18,7 @@ from .const import (
     UNKNOWN_REGION_MAX_UPDATE_INTERVAL,
     UNKNOWN_REGION_UPDATE_INTERVAL,
 )
+from .districts import DISTRICTS
 from .matching import match_outages
 from .regions import detect_region, region_name
 
@@ -61,6 +62,15 @@ class PgeDystrybucja(Operator):
     async def async_check(self) -> None:
         """Make sure the feed answers."""
         await self.feeds.client.async_check()
+
+    async def async_serves(self, location: Location) -> bool | None:
+        """Tell whether PGE counts the location's locality among its own."""
+        if location.city_id is None:
+            return None
+        name, code = location.city, location.city_id
+        if district := next((d for d in DISTRICTS if d.city_id == code), None):
+            name, code = district.city, district.parent_id
+        return code in await self.feeds.client.async_find_localities(name)
 
     def watch(self, location: Location, state: Mapping[str, Any]) -> Watch:
         """Watch a location in the region learned for it."""

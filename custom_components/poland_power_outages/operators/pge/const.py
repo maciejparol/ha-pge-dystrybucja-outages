@@ -4,6 +4,7 @@ from datetime import timedelta
 from typing import Final
 
 FEED_URL: Final = "https://power-outage.gkpge.pl/api/power-outage"
+LOCALITY_SEARCH_URL: Final = "https://falcon.gkpge.pl/public/teryt-city"
 OUTAGES_PAGE_URL: Final = "https://pgedystrybucja.pl/wylaczenia/planowane-wylaczenia"
 
 # The feed is cached server-side for 300 s.

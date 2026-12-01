@@ -137,6 +137,13 @@ it is known, the national list is polled every 30 minutes, then twice as
 long after each check that finds nothing, up to every 6 hours, and a repair
 issue explains that the address may be outside PGE Dystrybucja's area.
 
+The feed also takes a TERYT filter (`type=teryt&citySym=…&streetSym=…`),
+which PGE's pages use. It is not used: it selects outages by their area on
+the map, not by the addresses they list, and missed outages that name the
+very address in a test. PGE's locality search (`falcon.gkpge.pl`) knows
+only the localities PGE serves; it suggests PGE as the operator of an
+address during setup.
+
 ## Events
 
 Each reported outage is remembered as a small fingerprint: kind, proximity,
