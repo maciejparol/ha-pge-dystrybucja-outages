@@ -80,9 +80,12 @@ def _new_password() -> str | None:
     """Return the password for the owner of a fresh instance, if one is given."""
     if password := os.environ.get("HA_PASSWORD"):
         return password
-    if sys.stdin.isatty():
-        return getpass.getpass(f"Password for {OWNER}, the owner of {URL}: ") or None
-    return None
+    try:
+        # getpass asks on the terminal itself, also when mise redirects stdin.
+        Path("/dev/tty").open(encoding="utf-8").close()
+    except OSError:
+        return None
+    return getpass.getpass(f"Password for {OWNER}, the owner of {URL}: ") or None
 
 
 async def _onboard(session: ClientSession, password: str) -> str:

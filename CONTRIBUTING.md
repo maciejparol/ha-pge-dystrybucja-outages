@@ -49,7 +49,9 @@ an update flows, how matching and regions work, and why.
 
 `mise run dev` builds the card and starts Home Assistant in Docker with
 `custom_components/` and the blueprint mounted, and its configuration in
-`.devhome/` (ignored by git). Set `HA_PORT` for another port.
+`.devhome/` (ignored by git). Set `HA_PORT` for another port. The
+container is created anew each time, so it always uses the current
+`.devhome/`, also after you delete it to start over.
 
 It then adds public offices through the config flow, as `dev/seed.py`
 lists them, for every operator that watches fewer than two places: the
@@ -60,7 +62,8 @@ you remove one. It ends with the address of Home Assistant and whom to log
 in as.
 
 - A fresh `.devhome/` is onboarded on the way, with the owner `dev` and the
-  password you type when asked (or `HA_PASSWORD`); it is not stored.
+  password you type when the terminal asks (or `HA_PASSWORD`); it is not
+  stored.
 - An instance you onboarded yourself needs a long-lived access token from
   your profile page, once: `HA_TOKEN=<token> mise run dev:seed`. It is kept
   in `.devhome/.seed-token`.

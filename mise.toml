@@ -65,7 +65,7 @@ run = [
   "mkdir -p .devhome",
   "test -f .devhome/configuration.yaml || cp dev/configuration.yaml .devhome/",
   "touch .devhome/automations.yaml .devhome/scripts.yaml .devhome/scenes.yaml",
-  "docker compose up --detach homeassistant",
+  "docker compose up --detach --force-recreate homeassistant",
   "uv run python dev/seed.py",
 ]
 
