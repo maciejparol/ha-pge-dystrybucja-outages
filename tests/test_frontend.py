@@ -5,6 +5,7 @@ from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock, patch
 
 from homeassistant.core import HomeAssistant
+import pytest
 
 from custom_components.poland_power_outages import frontend
 
@@ -49,9 +50,10 @@ async def test_a_changed_card_gets_a_new_url(
 
 
 async def test_nothing_to_serve_without_a_build(
-    hass: HomeAssistant, tmp_path: Path
+    hass: HomeAssistant, tmp_path: Path, caplog: pytest.LogCaptureFixture
 ) -> None:
     hass.http = MagicMock(async_register_static_paths=AsyncMock())
     with patch.object(frontend, "CARD_PATH", tmp_path / "missing.js"):
         await frontend.async_register_card(hass)
     hass.http.async_register_static_paths.assert_not_called()
+    assert "The dashboard card was not built" in caplog.text

@@ -49,6 +49,11 @@ run = "pnpm --dir frontend run build"
 description = "Rebuild the card on every change"
 run = "pnpm --dir frontend run watch"
 
+[tasks.live-check]
+description = "Ask every operator's service, as the daily Live check workflow does"
+env = { PYTHONPATH = "{{config_root}}" }
+run = "uv run python scripts/live_check.py"
+
 [tasks.translations]
 description = "Regenerate strings.json and translations/ from scripts/translations.py"
 run = "uv run python scripts/translations.py"

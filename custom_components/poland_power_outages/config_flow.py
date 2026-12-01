@@ -1,6 +1,7 @@
 """Config flow: look up an address to watch and tune what is reported."""
 
 import asyncio
+import logging
 from typing import Any, Final
 
 from homeassistant.config_entries import (
@@ -60,6 +61,8 @@ from .plots import PlotFinder, PlotFinderError, plot_query
 
 CONF_PLACE = "place"
 SUGGESTION_TIMEOUT: Final = 15.0
+
+_LOGGER = logging.getLogger(__name__)
 
 
 def location_unique_id(place: GeocodedPlace) -> str:
@@ -230,9 +233,11 @@ class OutagesConfigFlow(ConfigFlow, domain=DOMAIN):
         operator = OPERATORS[key](async_get_clientsession(self.hass), USER_AGENT)
         try:
             await operator.async_check()
-        except OperatorBlockedError:
+        except OperatorBlockedError as err:
+            _LOGGER.debug("%s refused the check: %s", operator.name, err)
             return "feed_blocked"
-        except OperatorError:
+        except OperatorError as err:
+            _LOGGER.debug("%s did not answer the check: %s", operator.name, err)
             return "cannot_connect"
         return None
 

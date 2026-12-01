@@ -1,0 +1,90 @@
+name: Live check
+
+on:
+  schedule:
+    - cron: "41 5 * * *"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - scripts/live_check.py
+      - .github/workflows/live-check.yml
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Ask every operator's service
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      failed: ${{ steps.check.outputs.failed }}
+      report: ${{ steps.check.outputs.report }}
+    steps:
+      - uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - name: Check, and keep the report for the issue
+        id: check
+        env:
+          PYTHONPATH: ${{ github.workspace }}
+        run: |
+          status=0
+          uv run --frozen python scripts/live_check.py --report "$RUNNER_TEMP/report.md" || status=$?
+          cat "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY"
+          delimiter="REPORT_$(openssl rand -hex 16)"
+          {
+            if [ "$status" -eq 0 ]; then echo "failed=false"; else echo "failed=true"; fi
+            echo "report<<$delimiter"
+            cat "$RUNNER_TEMP/report.md"
+            echo "$delimiter"
+          } >> "$GITHUB_OUTPUT"
+          exit "$status"
+
+  issue:
+    name: File, update or close the issue
+    needs: check
+    # Pull requests only check; the schedule and manual runs report.
+    if: always() && github.event_name != 'pull_request' && needs.check.result != 'cancelled'
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+      - name: Report on the issue labelled "live check"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          FAILED: ${{ needs.check.outputs.failed }}
+          REPORT: ${{ needs.check.outputs.report }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          open_issue=$(gh issue list --label "live check" --state open --json number --jq '.[0].number // empty')
+          if [ "$FAILED" = "false" ]; then
+            if [ -n "$open_issue" ]; then
+              gh issue comment "$open_issue" --body "Every service answers again: $RUN_URL"
+              gh issue close "$open_issue"
+            fi
+            exit 0
+          fi
+          body="${REPORT:-The check did not finish; see the run.}
+
+          Last run: $RUN_URL"
+          if [ -n "$open_issue" ]; then
+            gh issue edit "$open_issue" --body "$body"
+          else
+            gh issue create --title "An operator's service does not answer as expected" --label "live check" --body "$body"
+          fi
