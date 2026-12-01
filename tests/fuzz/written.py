@@ -193,13 +193,13 @@ def handwritten_locality(
             for number in listed:
                 written.expect(Location(city, None, house_number=number), ADDRESS)
             return f"{city} {text}"
-        case _:  # Brzozowo dz. nr 573/1
-            plot = f"{provider.ConsumeIntInRange(1, 999)}"
-            if provider.ConsumeBool():
-                plot += f"/{provider.ConsumeIntInRange(1, 99)}"
-            written.expect(Location(city, None, plot=plot), ADDRESS)
-            word = pick(provider, ("dz.", "dz. nr", "działka", "działka nr"))
-            return f"{city} {word} {plot}"
+    # Brzozowo dz. nr 573/1
+    plot = f"{provider.ConsumeIntInRange(1, 999)}"
+    if provider.ConsumeBool():
+        plot += f"/{provider.ConsumeIntInRange(1, 99)}"
+    written.expect(Location(city, None, plot=plot), ADDRESS)
+    word = pick(provider, ("dz.", "dz. nr", "działka", "działka nr"))
+    return f"{city} {word} {plot}"
 
 
 def check_handwritten(provider: atheris.FuzzedDataProvider) -> None:
@@ -273,23 +273,19 @@ def energa_place(
         case 1:  # Gałązki Wielkie: the whole locality
             written.expect(Location(city, None, house_number=house(provider)), LOCALITY)
             return city
-        case _:  # Droszew ulica Kościelna 11, 14 / ulice Lipowa, Polna 2, 4
-            items = []
-            for street in sample(provider, STREETS, MAX_PLACES):
-                if provider.ConsumeIntInRange(0, 3) == 0:
-                    items.append(street)
-                    written.expect(
-                        Location(
-                            city, None, street=street, house_number=house(provider)
-                        ),
-                        STREET,
-                    )
-                else:
-                    items.append(
-                        f"{street} {energa_numbers(provider, written, city, street)}"
-                    )
-            keyword = "ulica" if len(items) == 1 else "ulice"
-            return f"{city} {keyword} " + ", ".join(items)
+    # Droszew ulica Kościelna 11, 14 / ulice Lipowa, Polna 2, 4
+    items = []
+    for street in sample(provider, STREETS, MAX_PLACES):
+        if provider.ConsumeIntInRange(0, 3) == 0:
+            items.append(street)
+            written.expect(
+                Location(city, None, street=street, house_number=house(provider)),
+                STREET,
+            )
+        else:
+            items.append(f"{street} {energa_numbers(provider, written, city, street)}")
+    keyword = "ulica" if len(items) == 1 else "ulice"
+    return f"{city} {keyword} " + ", ".join(items)
 
 
 def check_energa(provider: atheris.FuzzedDataProvider) -> None:
