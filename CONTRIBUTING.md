@@ -37,7 +37,8 @@ an update flows, how matching and regions work, and why.
 | `mise run test:docker` | Both test suites in containers, nothing installed locally. |
 | `mise run fuzz` | Fuzz the house number parser and the feed reader for a minute each (`FUZZ_SECONDS`). Crashes land in `.fuzz/`. |
 | `mise run live-check` | Ask every operator's service, and GUGiK's, whether it still answers as the integration expects. |
-| `mise run dev` | Home Assistant with the integration at http://localhost:8123. |
+| `mise run dev` | Home Assistant with the integration at http://localhost:8123, with two public offices for every operator. |
+| `mise run dev:seed` | Add the public offices again, to an instance already running. |
 | `mise run dev:restart` | Load changed Python code or a new card build. |
 | `mise run build` / `watch` | Bundle the card once, or on every change. |
 | `mise run translations` | Regenerate the translation files. |
@@ -46,16 +47,21 @@ an update flows, how matching and regions work, and why.
 
 ## Trying it in Home Assistant
 
-`mise run dev` starts Home Assistant in Docker with `custom_components/`
-and the blueprint mounted, and its configuration in `.devhome/` (ignored by
-git). After onboarding, add the integration with a real address: it talks
-to the live services of the operators and of GUGiK. Use public offices,
-such as the city hall `Łódź, Piotrkowska 104` or the voivodeship office
-`Lublin, Spokojna 4` for PGE Dystrybucja, and the voivodeship office
-`Katowice, Jagiellońska 25` for TAURON Dystrybucja, and the city hall
-`Poznań, Plac Kolegiacki 17` for Enea Operator, and the city hall
-`Warszawa, Plac Bankowy 3/5` for Stoen Operator, rather than your own
-address, which would otherwise end up in logs, issues and screenshots. Set `HA_PORT` for another port.
+`mise run dev` builds the card and starts Home Assistant in Docker with
+`custom_components/` and the blueprint mounted, and its configuration in
+`.devhome/` (ignored by git). Set `HA_PORT` for another port.
+
+It then adds public offices through the config flow, two for every
+operator, as `dev/seed.py` lists them: the integration talks to the live
+services of the operators and of GUGiK, and your own address would end up
+in logs, issues and screenshots. Offices already added are left alone, and
+`mise run dev:seed` adds them again after you remove one.
+
+- A fresh `.devhome/` is onboarded on the way: log in as `dev`, with the
+  password in `.devhome/dev-login.txt`.
+- An instance you onboarded yourself needs a long-lived access token from
+  your profile page, once: `HA_TOKEN=<token> mise run dev:seed`. It is kept
+  in `.devhome/.seed-token`.
 
 For card work, run `mise run watch` next to it and `mise run dev:restart`
 after a change: the card's URL carries a hash of its content, so browsers

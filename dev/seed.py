@@ -1,0 +1,209 @@
+"""Fill the local Home Assistant with public offices, two for every operator.
+
+Run by ``mise run dev`` once Home Assistant answers, and by hand with
+``mise run dev:seed``. Each office is added through the config flow, as a
+user would add it; offices already added are left as they are.
+
+A fresh instance is onboarded on the way: its owner is ``dev``, with a
+random password written to ``.devhome/dev-login.txt``. An instance onboarded
+by hand needs a long-lived access token, from the profile page, in
+``HA_TOKEN`` or in ``.devhome/.seed-token``; without one nothing is added.
+"""
+
+import asyncio
+from http import HTTPStatus
+import os
+from pathlib import Path
+import secrets
+import sys
+from typing import Any, Final
+
+from aiohttp import ClientError, ClientSession
+
+DEVHOME: Final = Path(
+    os.environ.get("HA_CONFIG") or Path(__file__).parents[1] / ".devhome"
+)
+URL: Final = f"http://localhost:{os.environ.get('HA_PORT', '8123')}"
+CLIENT_ID: Final = f"{URL}/"
+DOMAIN: Final = "poland_power_outages"
+OFFICES: Final = (
+    ("pge", "Lublin, Spokojna 4"),
+    ("pge", "Łódź, Piotrkowska 104"),
+    ("tauron", "Katowice, Jagiellońska 25"),
+    ("tauron", "Kraków, Basztowa 22"),
+    ("energa", "Gdańsk, Nowe Ogrody 8/12"),
+    ("energa", "Olsztyn, Plac Jana Pawła II 1"),
+    ("enea", "Poznań, Plac Kolegiacki 17"),
+    ("enea", "Szczecin, Wały Chrobrego 4"),
+    ("stoen", "Warszawa, Plac Bankowy 3/5"),
+    ("stoen", "Warszawa, Wiejska 4"),
+)
+START_TIMEOUT: Final = 180
+ATTEMPTS: Final = 3
+TRANSIENT: Final = frozenset({"cannot_connect", "geocoder_unavailable"})
+
+
+class SeedError(Exception):
+    """Home Assistant could not be reached or answered unexpectedly."""
+
+
+async def _json(session: ClientSession, method: str, path: str, **kwargs: Any) -> Any:  # noqa: ANN401
+    async with session.request(method, f"{URL}{path}", **kwargs) as response:
+        if response.status >= HTTPStatus.BAD_REQUEST:
+            raise SeedError(f"{method} {path}: HTTP {response.status}")
+        return await response.json(content_type=None)
+
+
+async def _wait_until_running(session: ClientSession) -> None:
+    for _ in range(START_TIMEOUT):
+        try:
+            async with session.get(f"{URL}/manifest.json") as response:
+                if response.status == HTTPStatus.OK:
+                    return
+        except ClientError:
+            pass
+        await asyncio.sleep(1)
+    raise SeedError(f"Home Assistant does not answer at {URL}")
+
+
+async def _onboard(session: ClientSession) -> str:
+    """Create the owner of a fresh instance; return its refresh token."""
+    password = secrets.token_urlsafe(12)
+    answer = await _json(
+        session,
+        "post",
+        "/api/onboarding/users",
+        json={
+            "client_id": CLIENT_ID,
+            "name": "Dev",
+            "username": "dev",
+            "password": password,
+            "language": "pl",
+        },
+    )
+    tokens = await _json(
+        session,
+        "post",
+        "/auth/token",
+        data={
+            "grant_type": "authorization_code",
+            "code": answer["auth_code"],
+            "client_id": CLIENT_ID,
+        },
+    )
+    headers = {"Authorization": f"Bearer {tokens['access_token']}"}
+    await _json(session, "post", "/api/onboarding/core_config", headers=headers)
+    await _json(session, "post", "/api/onboarding/analytics", headers=headers)
+    await _json(
+        session,
+        "post",
+        "/api/onboarding/integration",
+        headers=headers,
+        json={"client_id": CLIENT_ID, "redirect_uri": f"{URL}/?auth_callback=1"},
+    )
+    (DEVHOME / "dev-login.txt").write_text(f"dev\n{password}\n", encoding="utf-8")
+    print(f"Onboarded: log in at {URL} as dev, password in {DEVHOME / 'dev-login.txt'}")
+    return str(tokens["refresh_token"])
+
+
+async def _onboarded(session: ClientSession) -> bool:
+    """Return whether the instance has its owner; once done, onboarding is gone."""
+    async with session.get(f"{URL}/api/onboarding") as response:
+        if response.status == HTTPStatus.NOT_FOUND:
+            return True
+        if response.status >= HTTPStatus.BAD_REQUEST:
+            raise SeedError(f"get /api/onboarding: HTTP {response.status}")
+        steps = await response.json(content_type=None)
+    return any(step["step"] == "user" and step["done"] for step in steps)
+
+
+async def _access_token(session: ClientSession) -> str | None:
+    """Return a token for the owner, onboarding a fresh instance first."""
+    if token := os.environ.get("HA_TOKEN"):
+        (DEVHOME / ".seed-token").write_text(token, encoding="utf-8")
+        return token
+    stored = DEVHOME / ".seed-token"
+    refresh = DEVHOME / ".seed-refresh-token"
+    if stored.exists():
+        return stored.read_text(encoding="utf-8").strip()
+    if not await _onboarded(session):
+        refresh.write_text(await _onboard(session), encoding="utf-8")
+    if not refresh.exists():
+        return None
+    tokens = await _json(
+        session,
+        "post",
+        "/auth/token",
+        data={
+            "grant_type": "refresh_token",
+            "refresh_token": refresh.read_text(encoding="utf-8").strip(),
+            "client_id": CLIENT_ID,
+        },
+    )
+    return str(tokens["access_token"])
+
+
+async def _add(
+    session: ClientSession, headers: dict[str, str], operator: str, address: str
+) -> str:
+    """Add one office through the config flow; return what happened."""
+    flows = "/api/config/config_entries/flow"
+    for attempt in range(1, ATTEMPTS + 1):
+        step = await _json(
+            session, "post", flows, headers=headers, json={"handler": DOMAIN}
+        )
+        flow = f"{flows}/{step['flow_id']}"
+        step = await _json(
+            session, "post", flow, headers=headers, json={"address": address}
+        )
+        if step.get("step_id") == "place":
+            step = await _json(
+                session, "post", flow, headers=headers, json={"place": "0"}
+            )
+        if step.get("step_id") == "operator":
+            step = await _json(
+                session, "post", flow, headers=headers, json={"operator": operator}
+            )
+        if step.get("type") == "create_entry":
+            return f"added as {step['title']}"
+        if step.get("type") == "abort":
+            return (
+                "already there"
+                if step["reason"] == "already_configured"
+                else step["reason"]
+            )
+        await _json(session, "delete", flow, headers=headers)
+        errors = set((step.get("errors") or {}).values())
+        if not errors & TRANSIENT or attempt == ATTEMPTS:
+            break
+        await asyncio.sleep(10)
+    return f"not added: {step.get('errors')}"
+
+
+async def main() -> int:
+    """Seed the local Home Assistant; fail only if it cannot be reached."""
+    async with ClientSession() as session:
+        try:
+            await _wait_until_running(session)
+            token = await _access_token(session)
+        except (ClientError, SeedError) as err:
+            print(f"Not seeded: {err}", file=sys.stderr)
+            return 1
+        if token is None:
+            print(
+                "Not seeded: create a long-lived access token on your profile page "
+                "and run HA_TOKEN=<token> mise run dev:seed"
+            )
+            return 0
+        headers = {"Authorization": f"Bearer {token}"}
+        for operator, address in OFFICES:
+            try:
+                result = await _add(session, headers, operator, address)
+            except (ClientError, SeedError) as err:
+                result = f"not added: {err}"
+            print(f"{operator:7} {address:32} {result}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(asyncio.run(main()))
