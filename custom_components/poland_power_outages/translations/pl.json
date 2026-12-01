@@ -23,7 +23,7 @@
       },
       "place": {
         "title": "Wybierz adres",
-        "description": "Znaleziono pasujące miejsca: {count}. Jeśli nie ma wśród nich twojego, wróć i dopisz do adresu gminę lub powiat.",
+        "description": "Wybierz adres, o który chodzi. Gdy nie ma dokładnie takiego, lista pokazuje podobne. Jeśli twojego na niej nie ma, wróć i popraw adres albo dopisz gminę lub powiat.",
         "data": {
           "place": "Adres"
         }
@@ -37,7 +37,7 @@
       }
     },
     "error": {
-      "address_not_found": "Nie znaleziono takiego adresu. Sprawdź pisownię albo dopisz gminę.",
+      "address_not_found": "Nie znaleziono takiego adresu. Sprawdź pisownię albo dopisz gminę. Jeśli dom nie ma numeru w rejestrze adresów, pomiń numer, żeby obserwować całą ulicę.",
       "geocoder_unavailable": "Usługa wyszukiwania adresów (GUGiK) nie odpowiada. Spróbuj ponownie później.",
       "cannot_connect": "Lista wyłączeń tego operatora nie odpowiada. Spróbuj ponownie później.",
       "feed_blocked": "Lista wyłączeń tego operatora odrzuciła zapytanie. Spróbuj ponownie później."

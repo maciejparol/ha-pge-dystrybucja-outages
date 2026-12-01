@@ -191,6 +191,11 @@ enter the address:
 
 If the name is ambiguous (there are many villages called *Nowa Wieś*), you
 pick the right one from a list showing the commune, county and voivodeship.
+A flat number, as in `104 m. 5` or `104/5`, is left out. Where the address
+register has no exact match, similar addresses are listed to confirm: a
+street written shorter than registered, or a house it numbers together with
+its neighbour, such as `46/47` for `47`. An address is never taken for a
+similar one without asking.
 
 Then you choose the [operator](#operators) that delivers electricity to the
 address. Its name is on the electricity bill, as the distribution system

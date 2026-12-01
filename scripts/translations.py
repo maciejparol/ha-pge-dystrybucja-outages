@@ -87,8 +87,9 @@ STRINGS = {
             "reconfigure_title": "Change the address",
             "place_title": "Choose the address",
             "place_description": (
-                "{count} places match. If yours is not listed, go back and add "
-                "the commune or county to the address."
+                "Choose the address you meant. Where there is no exact match, "
+                "similar ones are listed. If yours is not among them, go back "
+                "and correct the address, or add the commune or county."
             ),
             "place_data": "Address",
             "operator_title": "Operator",
@@ -102,7 +103,9 @@ STRINGS = {
             ),
             "operator_data": "Operator",
             "address_not_found": (
-                "No such address was found. Check the spelling, or add the commune."
+                "No such address was found. Check the spelling, or add the "
+                "commune. If the house has no number in the address register, "
+                "leave out the number to watch the whole street."
             ),
             "geocoder_unavailable": (
                 "The address lookup service (GUGiK) is not responding. Try again later."
@@ -223,8 +226,9 @@ STRINGS = {
             "reconfigure_title": "Zmień adres",
             "place_title": "Wybierz adres",
             "place_description": (
-                "Znaleziono pasujące miejsca: {count}. Jeśli nie ma wśród nich "
-                "twojego, wróć i dopisz do adresu gminę lub powiat."
+                "Wybierz adres, o który chodzi. Gdy nie ma dokładnie takiego, "
+                "lista pokazuje podobne. Jeśli twojego na niej nie ma, wróć i "
+                "popraw adres albo dopisz gminę lub powiat."
             ),
             "place_data": "Adres",
             "operator_title": "Operator",
@@ -238,7 +242,9 @@ STRINGS = {
             ),
             "operator_data": "Operator",
             "address_not_found": (
-                "Nie znaleziono takiego adresu. Sprawdź pisownię albo dopisz gminę."
+                "Nie znaleziono takiego adresu. Sprawdź pisownię albo dopisz "
+                "gminę. Jeśli dom nie ma numeru w rejestrze adresów, pomiń numer, "
+                "żeby obserwować całą ulicę."
             ),
             "geocoder_unavailable": (
                 "Usługa wyszukiwania adresów (GUGiK) nie odpowiada. "

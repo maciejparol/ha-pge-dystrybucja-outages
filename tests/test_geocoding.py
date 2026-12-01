@@ -21,13 +21,35 @@ from .conftest import load_fixture
 def mock_query(
     aioclient_mock: AiohttpClientMocker,
     query: str,
+    *,
+    exact_number: str | None = None,
     **response: Any,  # noqa: ANN401
 ) -> None:
-    aioclient_mock.get(
-        GEOCODER_URL,
-        params={"request": "GetAddress", "address": query, "srid": "4326"},
-        **response,
-    )
+    """Answer a query; a loose one must be mocked before the exact one."""
+    params = {"request": "GetAddress", "address": query, "srid": "4326"}
+    if exact_number is not None:
+        params["exact_number"] = exact_number
+    aioclient_mock.get(GEOCODER_URL, params=params, **response)
+
+
+def item(
+    street: str, number: str, accuracy: float, **accuracies: float
+) -> dict[str, str]:
+    """Return one address of the geocoder, with its accuracies."""
+    return {
+        "city": "Kukki",
+        "simc": "9001181",
+        "teryt": "904500",
+        "street": street,
+        "ulic": "90452",
+        "number": number,
+        "accuracy": str(accuracy),
+        **{name: str(value) for name, value in accuracies.items()},
+    }
+
+
+def answer(*items: dict[str, str]) -> dict[str, Any]:
+    return {"results": {str(index): data for index, data in enumerate(items, 1)}}
 
 
 async def test_village_address(
@@ -148,3 +170,105 @@ async def test_missing_coordinates(
     (place,) = await GugikGeocoder(mocked_session).async_search("x")
     assert place.city_id == "0123456"
     assert (place.latitude, place.longitude) == (None, None)
+
+
+async def test_exact_match_wins(
+    aioclient_mock: AiohttpClientMocker, mocked_session: ClientSession
+) -> None:
+    mock_query(
+        aioclient_mock,
+        "Kukki, Chusany 100",
+        json=answer(item("Chusany", "100", 1), item("Chusanowa", "100", 0.5)),
+    )
+    (place,) = await GugikGeocoder(mocked_session).async_search("Kukki, Chusany 100")
+    assert place.street == "Chusany"
+    assert place.exact
+
+
+@pytest.mark.parametrize("flat", ["m. 5", "m 5", "M.5", "m5", "lok. 5", ", m. 5"])
+async def test_flat_number_is_left_out(
+    aioclient_mock: AiohttpClientMocker, mocked_session: ClientSession, flat: str
+) -> None:
+    """The geocoder would take the flat number for the house number."""
+    mock_query(
+        aioclient_mock, "Kukki, Chusany 100", json=load_fixture("gugik/town_house.json")
+    )
+    (place,) = await GugikGeocoder(mocked_session).async_search(
+        f"Kukki, Chusany 100 {flat}"
+    )
+    assert place.house_number == "100"
+
+
+async def test_flat_number_after_a_slash(
+    aioclient_mock: AiohttpClientMocker, mocked_session: ClientSession
+) -> None:
+    mock_query(
+        aioclient_mock,
+        "Kukki, Chusany 100/5",
+        json=load_fixture("gugik/not_found.json"),
+    )
+    mock_query(
+        aioclient_mock, "Kukki, Chusany 100", json=load_fixture("gugik/town_house.json")
+    )
+    (place,) = await GugikGeocoder(mocked_session).async_search("Kukki, Chusany 100/5")
+    assert (place.house_number, place.exact) == ("100", True)
+    assert aioclient_mock.call_count == 2
+
+
+async def test_compound_numbers_are_offered(
+    aioclient_mock: AiohttpClientMocker, mocked_session: ClientSession
+) -> None:
+    """Some registers know a house only by a compound number, such as 46/47."""
+    on_street = {"city_accuracy": 1, "street_part_accuracy": 1}
+    mock_query(
+        aioclient_mock,
+        "Kukki, Chusany 47",
+        exact_number="0",
+        json=answer(
+            item("Chusany", "47/49", 0.89, **on_street),
+            item("Chusany", "46/47", 0.89, **on_street),
+            item("Chusany", "4", 0.82, **on_street),
+            item("Chusanowa", "47/48", 0.6, city_accuracy=1, street_part_accuracy=0.4),
+        ),
+    )
+    mock_query(
+        aioclient_mock, "Kukki, Chusany 47", json=load_fixture("gugik/not_found.json")
+    )
+    places = await GugikGeocoder(mocked_session).async_search("Kukki, Chusany 47")
+    assert [(p.street, p.house_number, p.exact) for p in places] == [
+        ("Chusany", "47/49", False),
+        ("Chusany", "46/47", False),
+    ]
+
+
+async def test_similar_street_is_not_exact(
+    aioclient_mock: AiohttpClientMocker, mocked_session: ClientSession
+) -> None:
+    """A similar street is offered, but not taken for the one asked for."""
+    similar = answer(
+        item("Chusany", "100", 0.64, city_accuracy=1, street_part_accuracy=0.3)
+    )
+    mock_query(aioclient_mock, "Kukki, Chusan 100", exact_number="0", json=similar)
+    mock_query(aioclient_mock, "Kukki, Chusan 100", json=similar)
+    (place,) = await GugikGeocoder(mocked_session).async_search("Kukki, Chusan 100")
+    assert place.street == "Chusany"
+    assert not place.exact
+
+
+async def test_compound_number_of_a_longer_street_name(
+    aioclient_mock: AiohttpClientMocker, mocked_session: ClientSession
+) -> None:
+    """A street written shorter than registered is offered to confirm."""
+    longer = answer(
+        item("Aleja Chusany", "52/54", 0.61, city_accuracy=1, street_part_accuracy=1)
+    )
+    mock_query(aioclient_mock, "Kukki, Chusany 52/54", exact_number="0", json=longer)
+    mock_query(aioclient_mock, "Kukki, Chusany 52/54", json=longer)
+    not_found = load_fixture("gugik/not_found.json")
+    mock_query(aioclient_mock, "Kukki, Chusany 52", json=not_found)
+    (place,) = await GugikGeocoder(mocked_session).async_search("Kukki, Chusany 52/54")
+    assert (place.street, place.house_number, place.exact) == (
+        "Aleja Chusany",
+        "52/54",
+        False,
+    )

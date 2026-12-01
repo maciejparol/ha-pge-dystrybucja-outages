@@ -1,6 +1,7 @@
 """Tests for adding, changing and tuning a watched address."""
 
 from collections.abc import Iterator
+from dataclasses import replace
 from unittest.mock import AsyncMock, patch
 
 from homeassistant.config_entries import SOURCE_USER, ConfigFlowResult
@@ -129,13 +130,32 @@ async def test_ambiguous_address(hass: HomeAssistant, mock_geocoder: AsyncMock) 
     )
     assert result["type"] is FlowResultType.FORM
     assert result["step_id"] == "place"
-    assert result["description_placeholders"] == {"count": "15"}
 
     result = await hass.config_entries.flow.async_configure(flow_id, {"place": "1"})
     result = await choose_operator(hass, result)
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["data"]["city_id"] == candidates[1].city_id
     assert result["title"] == "Nowa Rakno 5"
+
+
+async def test_similar_address_is_confirmed(
+    hass: HomeAssistant, mock_geocoder: AsyncMock
+) -> None:
+    """A single match that is not exact is not taken without asking."""
+    (place,) = places("village_house")
+    mock_geocoder.return_value = [replace(place, exact=False)]
+    flow_id = await start(hass)
+
+    result = await hass.config_entries.flow.async_configure(
+        flow_id, {"address": "Pino Guowo 3"}
+    )
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "place"
+
+    result = await hass.config_entries.flow.async_configure(flow_id, {"place": "0"})
+    result = await choose_operator(hass, result)
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["title"] == "Pino Guowo 33"
 
 
 async def test_district_alone(hass: HomeAssistant, mock_geocoder: AsyncMock) -> None:

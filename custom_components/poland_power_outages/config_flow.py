@@ -106,7 +106,7 @@ class OutagesConfigFlow(ConfigFlow, domain=DOMAIN):
             else:
                 if not places:
                     errors[CONF_ADDRESS] = "address_not_found"
-                elif len(places) == 1:
+                elif len(places) == 1 and places[0].exact:
                     return await self._async_use_place(places[0])
                 else:
                     self._places = places
@@ -127,7 +127,7 @@ class OutagesConfigFlow(ConfigFlow, domain=DOMAIN):
     async def async_step_place(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Pick one of several matching places."""
+        """Pick one of several matching places, or confirm a similar one."""
         if user_input is not None:
             return await self._async_use_place(
                 self._places[int(user_input[CONF_PLACE])]
@@ -147,7 +147,6 @@ class OutagesConfigFlow(ConfigFlow, domain=DOMAIN):
                     )
                 }
             ),
-            description_placeholders={"count": str(len(self._places))},
         )
 
     async def _async_use_place(self, place: GeocodedPlace) -> ConfigFlowResult:

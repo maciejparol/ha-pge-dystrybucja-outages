@@ -9,6 +9,7 @@ import asyncio
 from collections.abc import Mapping
 from dataclasses import dataclass
 import json
+import re
 from typing import Any, Final
 
 from aiohttp import ClientError, ClientSession
@@ -19,6 +20,10 @@ from .operators.pge.districts import District, split_district
 
 DEFAULT_TIMEOUT: Final = 15.0
 _PLACE_PARTS: Final = 4  # "{Polska,voivodeship,county,commune}"
+_FLAT: Final = re.compile(
+    r"(\d\w*)\s*,?\s*(?:m|lok|lokal|mieszk|mieszkanie)\.?\s*\d+\w*$", re.IGNORECASE
+)
+_NUMBERED: Final = re.compile(r"^(?P<place>.*\S)\s+(?P<number>\d[^\s,]*)$")
 
 
 class GeocoderError(Exception):
@@ -41,6 +46,7 @@ class GeocodedPlace:
     voivodeship: str | None
     county: str | None
     commune: str | None
+    exact: bool = True
 
     @property
     def name(self) -> str:
@@ -106,6 +112,7 @@ class GeocodedPlace:
             voivodeship=voivodeship or None,
             county=county or None,
             commune=commune or None,
+            exact=_float(data.get("accuracy")) == 1,
         )
 
 
@@ -140,8 +147,41 @@ class GugikGeocoder:
         return await self.async_search(f"{district.city}, {rest}")
 
     async def async_search(self, query: str) -> list[GeocodedPlace]:
-        """Find places matching free text such as ``"Łódź, Piotrkowska 104"``."""
-        params = {"request": "GetAddress", "address": query.strip(), "srid": "4326"}
+        """Find places matching free text such as ``"Łódź, Piotrkowska 104"``.
+
+        Exact matches win over similar ones. A flat number is left out, and a
+        house number the register knows only within compound ones, such as 47
+        in ``46/47``, brings those to choose from.
+        """
+        query = _FLAT.sub(r"\1", query.strip())
+        places = await self._async_get(query)
+        if (exact := _exact(places)) or (found := _NUMBERED.match(query)) is None:
+            return exact or places
+        number = found["number"]
+        if "/" in number:
+            building = f"{found['place']} {number.partition('/')[0]}"
+            if exact := _exact(await self._async_get(building)):
+                return exact
+        wanted = _number_parts(number)
+        compound = [
+            place
+            for place, item in await self._async_get_items(query, exact_number=False)
+            if place.house_number
+            and wanted <= _number_parts(place.house_number)
+            and _float(item.get("city_accuracy")) == 1
+            and _float(item.get("street_part_accuracy")) in {1, None}
+        ]
+        return compound or places
+
+    async def _async_get(self, query: str) -> list[GeocodedPlace]:
+        return [place for place, _ in await self._async_get_items(query)]
+
+    async def _async_get_items(
+        self, query: str, *, exact_number: bool = True
+    ) -> list[tuple[GeocodedPlace, Mapping[str, Any]]]:
+        params = {"request": "GetAddress", "address": query, "srid": "4326"}
+        if not exact_number:
+            params["exact_number"] = "0"
         try:
             async with (
                 asyncio.timeout(self._timeout),
@@ -163,12 +203,20 @@ class GugikGeocoder:
         results = payload.get("results") or {}
         if not isinstance(results, Mapping):
             raise GeocoderError("unexpected answer from the geocoder")
-        places: list[GeocodedPlace] = []
+        places: list[tuple[GeocodedPlace, Mapping[str, Any]]] = []
         for key in sorted(results, key=lambda key: (len(str(key)), str(key))):
             item = results[key]
             if isinstance(item, Mapping) and (place := GeocodedPlace.from_api(item)):
-                places.append(place)
+                places.append((place, item))
         return places
+
+
+def _exact(places: list[GeocodedPlace]) -> list[GeocodedPlace]:
+    return [place for place in places if place.exact]
+
+
+def _number_parts(number: str) -> frozenset[str]:
+    return frozenset(part.strip().lower() for part in number.split("/"))
 
 
 def _text(value: object) -> str | None:

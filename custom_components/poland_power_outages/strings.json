@@ -23,7 +23,7 @@
       },
       "place": {
         "title": "Choose the address",
-        "description": "{count} places match. If yours is not listed, go back and add the commune or county to the address.",
+        "description": "Choose the address you meant. Where there is no exact match, similar ones are listed. If yours is not among them, go back and correct the address, or add the commune or county.",
         "data": {
           "place": "Address"
         }
@@ -37,7 +37,7 @@
       }
     },
     "error": {
-      "address_not_found": "No such address was found. Check the spelling, or add the commune.",
+      "address_not_found": "No such address was found. Check the spelling, or add the commune. If the house has no number in the address register, leave out the number to watch the whole street.",
       "geocoder_unavailable": "The address lookup service (GUGiK) is not responding. Try again later.",
       "cannot_connect": "The outage list of this operator is not responding. Try again later.",
       "feed_blocked": "The outage list of this operator refused the request. Try again later."
