@@ -196,6 +196,8 @@ operator (OSD), which is not always the company that sells the electricity.
 An operator that confirms it serves the address is already selected; both
 PGE Dystrybucja and TAURON Dystrybucja can tell for most addresses.
 
+<img alt="Choosing the operator: the one that confirms it serves the address is selected" src="docs/images/config-flow-operator.png" width="620">
+
 PGE Dystrybucja lists outages in Łódź by its five districts (*Łódź-Bałuty*,
 *-Górna*, *-Polesie*, *-Śródmieście*, *-Widzew*), which the address lookup
 does not know. An address in Łódź is entered as usual and matches whichever
