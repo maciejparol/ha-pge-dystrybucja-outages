@@ -16,10 +16,52 @@ the impact you see.
 - The advisory is published together with the fix, crediting you unless you
   prefer otherwise.
 
-The integration downloads public data from PGE Dystrybucja and, during
-setup, from the GUGiK geocoder. It stores the watched address in Home
-Assistant's configuration and sends it nowhere else; reports about leaking
-it, or about the dashboard card, are especially welcome.
+The integration downloads public outage data from the distribution system
+operators. During setup the address is looked up in the public GUGiK
+geocoder, and its locality at the operators, to suggest one; TAURON
+Dystrybucja also receives the house number once, to find its id of the
+house. Afterwards only the operator's region or commune is asked for. The
+address is stored in Home Assistant's configuration and sent nowhere else;
+reports about leaking it, or about the dashboard card, are especially
+welcome.
+
+## Secrets
+
+The project keeps no secrets of its own. Workflows use only the token of
+each run, read-only by default and widened per job only as far as the job
+needs; releases are attested with GitHub's OIDC identity, not with a stored
+key. Secret scanning with push protection is enabled, and a pre-commit hook
+rejects private keys. A secret needed in the future is stored as an
+environment secret available to the one job that needs it, and replaced
+when anyone who could read it leaves.
+
+## Dependencies and code analysis
+
+- Dependabot reports vulnerable dependencies. One in what a release ships,
+  the card's production dependencies, is fixed before the next release, and
+  within 30 days if it is rated high or critical; one in a development tool
+  is fixed with the next update of that tool.
+- A dependency must have an OSI-approved license.
+- CI blocks a change with any finding of ruff's security rules
+  (flake8-bandit), of the zizmor audit of the workflows, or of mypy. CodeQL
+  analyses every pull request; its alerts are fixed before the next release.
+
+## Security assessment
+
+What is at stake is the watched address, which is personal data, and the
+Home Assistant instance the integration runs in.
+
+| Attack surface | How it is handled |
+| --- | --- |
+| Data from the operators' services and from GUGiK: JSON and free text from outside | Read as untrusted: an entry that cannot be read is skipped, never fatal. The readers of house numbers and of the PGE feed are fuzzed in CI. At worst, wrong outages are shown. |
+| The WebSocket command that feeds the card | Only for authenticated Home Assistant users, read-only, and only for devices of this integration. |
+| The dashboard card | Renders the operators' texts through Lit templates, which escape them; it never injects HTML. |
+| The release | Built by GitHub Actions from the tagged commit, with actions pinned by commit hash and hardened runners, and signed provenance. Nothing is installed at runtime. |
+| The CI | No workflow runs code from a pull request with write permissions or secrets; zizmor audits the workflows. |
+
+The threats considered are a malicious or compromised operator service, the
+address leaking beyond what is described above (diagnostics redact it), a
+compromised dependency or action, and injection into CI.
 
 ## Verifying a release
 

@@ -119,3 +119,27 @@ To release, open the draft under **Releases**, review the notes and publish
 it; the tag is created then. Published releases are immutable. For another
 version than the labels give, run the workflow by hand with that version:
 **Actions → Release draft → Run workflow**.
+
+## Maintainers and access
+
+The project has one maintainer, [@maciejparol](https://github.com/maciejparol),
+the only person with write access to the repository, its settings and its
+releases. The maintainer reviews and merges pull requests, publishes
+releases and handles vulnerability reports ([SECURITY.md](SECURITY.md)).
+
+Write access is granted only to a contributor whose earlier contributions
+the maintainer has reviewed, and only after the maintainer reviews the
+request; anyone granted it is listed here.
+
+## Dependencies
+
+The integration has no runtime requirements: it uses only what Home
+Assistant ships, and installing it downloads nothing else. The card bundles
+its few production dependencies. Development tools are pinned in
+[`mise.toml`](mise.toml), [`.python-version`](.python-version) and
+[`.nvmrc`](.nvmrc); Python packages are locked in [`uv.lock`](uv.lock) and
+the card's in [`frontend/pnpm-lock.yaml`](frontend/pnpm-lock.yaml).
+
+A new dependency needs a reason that a few lines of code cannot give, and an
+OSI-approved license. Dependabot proposes updates of every ecosystem weekly,
+a week after their release, and CI checks each update like any other change.
