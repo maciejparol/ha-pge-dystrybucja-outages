@@ -128,7 +128,9 @@ the next release:
 - the version: `breaking-change` bumps the major version, `enhancement` the
   minor one, anything else the patch;
 - `poland_power_outages.zip`, which HACS installs, built from that commit
-  with the version in its manifest and signed build provenance;
+  with the version in its manifest and signed build provenance; in the
+  repository the manifest says `0.0.0-dev`, so a local Home Assistant and
+  its card show that they run unreleased code;
 - `poland_power_outages.spdx.json`, the software bill of materials of the
   zip: the card's production dependencies, as the integration has none.
 
