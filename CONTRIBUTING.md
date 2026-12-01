@@ -51,7 +51,8 @@ git). After onboarding, add the integration with a real address: it talks
 to the live services of the operators and of GUGiK. Use public offices,
 such as the city hall `Łódź, Piotrkowska 104` or the voivodeship office
 `Lublin, Spokojna 4` for PGE Dystrybucja, and the voivodeship office
-`Katowice, Jagiellońska 25` for TAURON Dystrybucja, rather than your own
+`Katowice, Jagiellońska 25` for TAURON Dystrybucja, and the city hall
+`Poznań, Plac Kolegiacki 17` for Enea Operator, rather than your own
 address, which would otherwise end up in logs, issues and screenshots. Set `HA_PORT` for another port.
 
 For card work, run `mise run watch` next to it and `mise run dev:restart`
@@ -62,7 +63,7 @@ pick up the new build without clearing their cache.
 
 | Path | |
 | --- | --- |
-| `custom_components/poland_power_outages/` | The integration. `models`, `house_numbers`, `matching`, `geocoding`, `plots` and everything in `operators/` do not depend on Home Assistant. |
+| `custom_components/poland_power_outages/` | The integration. `models`, `house_numbers`, `matching`, `handwritten`, `geocoding`, `plots` and everything in `operators/` do not depend on Home Assistant. |
 | `custom_components/poland_power_outages/operators/` | One package per distribution system operator: its client and how its publications are read. |
 | `custom_components/poland_power_outages/www/` | The built card, made by `mise run build`. Not committed. |
 | `frontend/` | The card and dashboard strategy: TypeScript, Lit, esbuild, vitest. |

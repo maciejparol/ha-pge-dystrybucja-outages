@@ -1,7 +1,7 @@
-"""Finding a watched place in the text of a TAURON Dystrybucja outage.
+"""Finding a watched place in an outage text written by hand.
 
-TAURON's dispatchers write the affected places by hand, each region in its
-own way::
+The dispatchers of TAURON Dystrybucja and Enea Operator write the affected
+places by hand, each region in its own way::
 
     Wyrzyki Dolne: Lipowa Od 2 do 20 oraz od 1 do 11, Polna 138.
     Wyrzyki Dolne ul. Krótka 15-19 i 14-18a, ul. Długa 27A, dz. nr 573/1.
@@ -24,9 +24,8 @@ import re
 from typing import Final
 import unicodedata
 
-from ...house_numbers import HouseNumbers, NumberMatch
-from ...matching import ON_STREET, Location, Proximity
-from .models import TauronOutage
+from .house_numbers import HouseNumbers, NumberMatch
+from .matching import ON_STREET, Location, Proximity
 
 _SEPARATORS: Final = r"[\s\-\u2010-\u2015.]+"
 _STREET_PREFIX: Final = re.compile(r"^(?:ul|al|pl|os)\.?\s+", re.IGNORECASE)
@@ -302,16 +301,3 @@ def classify_message(
         for match in named or inflected.finditer(search.folded)
     ]
     return min(found, key=lambda proximity: proximity.rank, default=None)
-
-
-def classify_outage(
-    outage: TauronOutage,
-    location: Location,
-    *,
-    address_point_id: int | None = None,
-    street_names: Iterable[str] = (),
-) -> Proximity | None:
-    """Relate an outage to a location, by its address point or its text."""
-    if outage.affects_address_point(address_point_id):
-        return Proximity.ADDRESS
-    return classify_message(outage.message, location, street_names)
