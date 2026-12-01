@@ -51,11 +51,13 @@ an update flows, how matching and regions work, and why.
 `custom_components/` and the blueprint mounted, and its configuration in
 `.devhome/` (ignored by git). Set `HA_PORT` for another port.
 
-It then adds public offices through the config flow, two for every
-operator, as `dev/seed.py` lists them: the integration talks to the live
-services of the operators and of GUGiK, and your own address would end up
-in logs, issues and screenshots. Offices already added are left alone, and
-`mise run dev:seed` adds them again after you remove one.
+It then adds public offices through the config flow, as `dev/seed.py`
+lists them, for every operator that watches fewer than two places: the
+integration talks to the live services of the operators and of GUGiK, and
+your own address would end up in logs, issues and screenshots. Offices
+already added are left alone, and `mise run dev:seed` adds them again after
+you remove one. It ends with the address of Home Assistant and whom to log
+in as.
 
 - A fresh `.devhome/` is onboarded on the way, with the owner `dev` and the
   password you type when asked (or `HA_PASSWORD`); it is not stored.

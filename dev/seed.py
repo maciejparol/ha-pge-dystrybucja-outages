@@ -2,7 +2,9 @@
 
 Run by ``mise run dev`` once Home Assistant answers, and by hand with
 ``mise run dev:seed``. Each office is added through the config flow, as a
-user would add it; offices already added are left as they are.
+user would add it, for every operator that watches fewer than two places;
+offices already added are left as they are. It ends by saying where to log in
+and as whom.
 
 A fresh instance is onboarded on the way: its owner is ``dev``, with the
 password typed when asked, or given in ``HA_PASSWORD``; it is not stored. An
@@ -12,9 +14,11 @@ is added.
 """
 
 import asyncio
+from collections import Counter
 import contextlib
 import getpass
 from http import HTTPStatus
+import json
 import os
 from pathlib import Path
 import sys
@@ -40,6 +44,8 @@ OFFICES: Final = (
     ("stoen", "Warszawa, Plac Bankowy 3/5"),
     ("stoen", "Warszawa, Wiejska 4"),
 )
+OWNER: Final = "dev"
+PLACES_PER_OPERATOR: Final = 2
 START_TIMEOUT: Final = 180
 ATTEMPTS: Final = 3
 ONBOARDING_PAGE: Final = "/onboarding.html"
@@ -75,7 +81,7 @@ def _new_password() -> str | None:
     if password := os.environ.get("HA_PASSWORD"):
         return password
     if sys.stdin.isatty():
-        return getpass.getpass(f"Password for dev, the owner of {URL}: ") or None
+        return getpass.getpass(f"Password for {OWNER}, the owner of {URL}: ") or None
     return None
 
 
@@ -88,7 +94,7 @@ async def _onboard(session: ClientSession, password: str) -> str:
         json={
             "client_id": CLIENT_ID,
             "name": "Dev",
-            "username": "dev",
+            "username": OWNER,
             "password": password,
             "language": "pl",
         },
@@ -113,7 +119,7 @@ async def _onboard(session: ClientSession, password: str) -> str:
         headers=headers,
         json={"client_id": CLIENT_ID, "redirect_uri": f"{URL}/?auth_callback=1"},
     )
-    print(f"Onboarded: log in at {URL} as dev")
+    print(f"Onboarded, with the owner {OWNER}.")
     return str(tokens["refresh_token"])
 
 
@@ -182,30 +188,75 @@ async def _add(
     return f"not added: {step.get('errors')}"
 
 
+def _places_per_operator() -> Counter[str]:
+    """Count the places each operator watches, from Home Assistant's storage."""
+    path = DEVHOME / ".storage" / "core.config_entries"
+    if not path.exists():
+        return Counter()
+    entries = json.loads(path.read_text(encoding="utf-8"))["data"]["entries"]
+    return Counter(
+        entry["data"].get("operator") for entry in entries if entry["domain"] == DOMAIN
+    )
+
+
+def _usernames() -> list[str]:
+    """Return who can log in, from Home Assistant's storage."""
+    path = DEVHOME / ".storage" / "auth_provider.homeassistant"
+    if not path.exists():
+        return []
+    users = json.loads(path.read_text(encoding="utf-8"))["data"]["users"]
+    return [user["username"] for user in users]
+
+
+def _login() -> str:
+    """Describe how to log in: who, and which password."""
+    users = _usernames()
+    if (DEVHOME / ".seed-refresh-token").exists() or users == [OWNER]:
+        return f"{OWNER}, with the password typed when it was first set up"
+    if users:
+        return f"{', '.join(users)}, with the password set during onboarding"
+    return "finish the onboarding in the browser"
+
+
+async def _seed(session: ClientSession, *, fresh: bool) -> None:
+    """Add the offices of every operator with fewer than two places."""
+    places = _places_per_operator()
+    missing = [
+        (operator, address)
+        for operator, address in OFFICES
+        if places[operator] < PLACES_PER_OPERATOR
+    ]
+    if not missing:
+        print(f"Every operator watches {PLACES_PER_OPERATOR} places or more.")
+        return
+    token = await _access_token(session, fresh=fresh)
+    if token is None:
+        print(
+            "Offices not added: give the owner's password for a fresh instance, "
+            "HA_PASSWORD=<password> mise run dev:seed, or for one you onboarded a "
+            "long-lived access token from your profile page, "
+            "HA_TOKEN=<token> mise run dev:seed."
+        )
+        return
+    headers = {"Authorization": f"Bearer {token}"}
+    for operator, address in missing:
+        try:
+            result = await _add(session, headers, operator, address)
+        except (ClientError, SeedError) as err:
+            result = f"not added: {err}"
+        print(f"{operator:7} {address:32} {result}")
+
+
 async def main() -> int:
-    """Seed the local Home Assistant; fail only if it cannot be reached."""
+    """Seed the local Home Assistant and say where to log in."""
     async with ClientSession() as session:
         try:
             fresh = await _wait_until_running(session)
-            token = await _access_token(session, fresh=fresh)
+            await _seed(session, fresh=fresh)
         except (ClientError, SeedError) as err:
-            print(f"Not seeded: {err}", file=sys.stderr)
+            print(f"Offices not added: {err}", file=sys.stderr)
             return 1
-        if token is None:
-            print(
-                "Not seeded: onboard a fresh instance with HA_PASSWORD=<password> "
-                "mise run dev:seed; for one you onboarded, create a long-lived "
-                "access token on your profile page and run HA_TOKEN=<token> "
-                "mise run dev:seed"
-            )
-            return 0
-        headers = {"Authorization": f"Bearer {token}"}
-        for operator, address in OFFICES:
-            try:
-                result = await _add(session, headers, operator, address)
-            except (ClientError, SeedError) as err:
-                result = f"not added: {err}"
-            print(f"{operator:7} {address:32} {result}")
+    print(f"\nHome Assistant: {URL}\nLog in as:      {_login()}")
     return 0
 
 
