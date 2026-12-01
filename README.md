@@ -78,7 +78,8 @@ Energa Operator, Enea Operator and Stoen Operator.
 - **News as events**: announced, rescheduled, cancelled and cleared
   outages, never reported twice, even across restarts.
 - **Phone notifications** through a blueprint, with failures sent as
-  time-sensitive alerts and a reminder before planned outages.
+  time-sensitive alerts and a reminder before planned outages; optionally
+  kept among Home Assistant's own notifications too.
 - **Several addresses**: home, a holiday cottage, your parents.
 - **Configurable**: how far from the address an outage still counts, which
   kinds, how far ahead.

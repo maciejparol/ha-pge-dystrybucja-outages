@@ -37,7 +37,8 @@ Operator, Enea Operator and Stoen Operator.
 - **News as events**: announced, rescheduled, cancelled and cleared outages,
   never reported twice, even across restarts.
 - **Phone notifications** through a blueprint, with failures sent as
-  time-sensitive alerts.
+  time-sensitive alerts; optionally kept among Home Assistant's own
+  notifications too.
 - **Several addresses**: home, a holiday cottage, your parents, a plot
   without an address.
 - **Light on the operators' servers**: only your area's list is
