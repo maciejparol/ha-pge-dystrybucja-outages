@@ -65,9 +65,13 @@ run = [
   "mkdir -p .devhome",
   "test -f .devhome/configuration.yaml || cp dev/configuration.yaml .devhome/",
   "touch .devhome/automations.yaml .devhome/scripts.yaml .devhome/scenes.yaml",
-  "docker compose up --detach homeassistant",
-  "echo 'Home Assistant: http://localhost:${HA_PORT:-8123}'",
+  "docker compose up --detach --force-recreate homeassistant",
+  "uv run python dev/seed.py",
 ]
+
+[tasks."dev:seed"]
+description = "Add public offices, two for every operator, to the local Home Assistant"
+run = "uv run python dev/seed.py"
 
 [tasks."dev:restart"]
 description = "Restart Home Assistant to load changed Python code or a new card build"
