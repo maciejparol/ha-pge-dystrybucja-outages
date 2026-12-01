@@ -5,7 +5,7 @@
   "codeowners": ["@maciejparol"],
   "config_flow": true,
   "dependencies": ["http", "websocket_api"],
-  "documentation": "https://github.com/maciejparol/ha-poland-power-outages",
+  "documentation": "https://maciejparol.github.io/ha-poland-power-outages/",
   "integration_type": "service",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/maciejparol/ha-poland-power-outages/issues",

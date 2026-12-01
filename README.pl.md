@@ -26,6 +26,10 @@ Dystrybucja, Energa Operator, Enea Operator i Stoen Operator.
 
 </div>
 
+**[Dokumentacja](https://maciejparol.github.io/ha-poland-power-outages/)** ·
+[gotowe automatyzacje](https://maciejparol.github.io/ha-poland-power-outages/automations/) ·
+[najczęstsze pytania](https://maciejparol.github.io/ha-poland-power-outages/faq/)
+
 > 🇬🇧 **In English:** [README.md](README.md)
 
 ## Spis treści
@@ -405,6 +409,10 @@ actions:
 Identyfikatory encji, np. `event.dom_zmiany_w_wylaczeniach`, zależą od nazwy
 adresu i języka Home Assistanta w chwili jego dodania; sprawdzisz je
 w ustawieniach urządzenia.
+
+Więcej, od ładowania samochodu przed planowanym wyłączeniem po lampkę, która
+pokazuje awarię w domu rodziców, jest w
+[gotowych automatyzacjach](https://maciejparol.github.io/ha-poland-power-outages/automations/).
 
 ## Blueprint z powiadomieniami
 

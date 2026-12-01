@@ -27,7 +27,12 @@ Energa Operator, Enea Operator and Stoen Operator.
 
 </div>
 
-> 🇵🇱 **Po polsku:** pełna instrukcja jest w [README.pl.md](README.pl.md).
+**[Documentation](https://maciejparol.github.io/ha-poland-power-outages/en/)** ·
+[ready-made automations](https://maciejparol.github.io/ha-poland-power-outages/en/automations/) ·
+[FAQ](https://maciejparol.github.io/ha-poland-power-outages/en/faq/)
+
+> 🇵🇱 **Po polsku:** pełna instrukcja jest w [README.pl.md](README.pl.md)
+> i w [dokumentacji](https://maciejparol.github.io/ha-poland-power-outages/).
 > Integracja pokazuje planowane wyłączenia prądu i awarie ogłaszane przez
 > operatorów systemów dystrybucyjnych dla wybranego adresu, z kartą na
 > dashboard, kalendarzem i powiadomieniami na telefon, a jej interfejs jest
@@ -401,6 +406,10 @@ actions:
 ```
 
 </details>
+
+More, from charging a car before a planned outage to a lamp that shows a
+failure at your parents' house, are among the
+[ready-made automations](https://maciejparol.github.io/ha-poland-power-outages/en/automations/).
 
 ## Notifications blueprint
 

@@ -46,6 +46,7 @@ an update flows, how matching and regions work, and why.
 | `mise run dev:restart` | Load changed Python code or a new card build. |
 | `mise run build` / `watch` | Bundle the card once, or on every change. |
 | `mise run translations` | Regenerate the translation files. |
+| `mise run docs` | The documentation site at http://localhost:8000, rebuilt on every change. |
 
 `mise tasks` lists them all.
 
@@ -88,7 +89,7 @@ pick up the new build without clearing their cache.
 | `blueprints/` | The notifications blueprint. |
 | `scripts/translations.py` | The source of `strings.json` and `translations/`. |
 | `tests/` | Integration tests, with anonymized recordings of each operator's service and of the geocoder in `fixtures/`, a folder each. Tests of one operator are named `test_<operator>_*.py`. |
-| `docs/` | [The architecture](docs/architecture.md) and the README images. |
+| `docs/` | The documentation site, in Polish (`page.md`) and English (`page.en.md`), [the architecture](docs/architecture.md) and the images. |
 | `tools/collector/` | A standalone recorder of PGE Dystrybucja's feed, for studying how outages evolve. |
 
 ## Conventions
@@ -97,6 +98,9 @@ pick up the new build without clearing their cache.
   belongs in `scripts/translations.py` and the card's `localize.ts`.
 - Change user-facing text in `scripts/translations.py`, then run
   `mise run translations`. The pre-commit hook rejects stale files.
+- A change users notice is described in the README, its Polish
+  translation `README.pl.md` and the documentation site, in both languages.
+  The site is published from `main` by the Docs workflow.
 - The card is built, not committed: `mise run setup`, `mise run build` and
   `mise run dev` build it locally, and the release workflow builds it into
   the zip that HACS installs.
