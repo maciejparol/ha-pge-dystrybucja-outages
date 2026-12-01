@@ -349,7 +349,7 @@
     },
     "region_unknown": {
       "title": "No {operator} outages near {location}",
-      "description": "{operator} has not published any outage near {location} yet, so it is not known which of its areas serves the address. The integration keeps checking, less and less often, and picks the area up as soon as an outage is published nearby; this message then disappears by itself.\n\nIf {operator} does not serve the address, nothing will ever be reported for it: reconfigure it (⋮ → Reconfigure) and choose the operator named on the electricity bill."
+      "description": "{operator} has not published any outage near {location} yet, so it is not known yet whether and where it serves the address. The integration keeps checking and picks it up as soon as an outage is published nearby; this message then disappears by itself.\n\nIf {operator} does not serve the address, nothing will ever be reported for it: reconfigure it (⋮ → Reconfigure) and choose the operator named on the electricity bill."
     },
     "not_served": {
       "title": "{operator} does not serve {location}",

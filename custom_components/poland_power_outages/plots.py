@@ -64,6 +64,12 @@ class FoundPlot:
         return self.plot.identifier[:6]
 
 
+def precinct_of(identifier: str) -> str | None:
+    """Return the precinct of a plot identifier: ``"0015"`` of ``"…_5.0015.83"``."""
+    precinct, found, _ = identifier.partition(".")[2].partition(".")
+    return precinct if found else None
+
+
 def plot_query(text: str) -> str | None:
     """Return what to search for if the text names a plot, else ``None``.
 

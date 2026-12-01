@@ -217,10 +217,10 @@ STRINGS = {
             "region_unknown_title": "No {operator} outages near {location}",
             "region_unknown_description": (
                 "{operator} has not published any outage near {location} yet, "
-                "so it is not known which of its areas serves the address. The "
-                "integration keeps checking, less and less often, and picks the "
-                "area up as soon as an outage is published nearby; this message "
-                "then disappears by itself.\n\n"
+                "so it is not known yet whether and where it serves the address. "
+                "The integration keeps checking and picks it up as soon as an "
+                "outage is published nearby; this message then disappears by "
+                "itself.\n\n"
                 "If {operator} does not serve the address, nothing will ever be "
                 "reported for it: reconfigure it (⋮ → Reconfigure) and choose "
                 "the operator named on the electricity bill."
@@ -369,9 +369,9 @@ STRINGS = {
             ),
             "region_unknown_description": (
                 "Operator {operator} nie opublikował jeszcze żadnego wyłączenia "
-                "w pobliżu adresu {location}, więc nie wiadomo, który z jego "
-                "rejonów obsługuje ten adres. Integracja dalej to sprawdza, coraz "
-                "rzadziej, i ustali rejon, gdy tylko w pobliżu pojawi się jakieś "
+                "w pobliżu adresu {location}, więc nie wiadomo jeszcze, czy i w "
+                "którym rejonie obsługuje ten adres. Integracja dalej to "
+                "sprawdza i ustali to, gdy tylko w pobliżu pojawi się jakieś "
                 "wyłączenie; wtedy ten komunikat zniknie sam.\n\n"
                 "Jeśli ten adres obsługuje inny operator, integracja nic dla "
                 "niego nie zgłosi. W ustawieniach integracji zmień konfigurację "

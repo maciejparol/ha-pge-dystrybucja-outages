@@ -349,7 +349,7 @@
     },
     "region_unknown": {
       "title": "Brak wyłączeń operatora {operator} w pobliżu adresu {location}",
-      "description": "Operator {operator} nie opublikował jeszcze żadnego wyłączenia w pobliżu adresu {location}, więc nie wiadomo, który z jego rejonów obsługuje ten adres. Integracja dalej to sprawdza, coraz rzadziej, i ustali rejon, gdy tylko w pobliżu pojawi się jakieś wyłączenie; wtedy ten komunikat zniknie sam.\n\nJeśli ten adres obsługuje inny operator, integracja nic dla niego nie zgłosi. W ustawieniach integracji zmień konfigurację adresu (menu ⋮) i wybierz operatora z rachunku za prąd."
+      "description": "Operator {operator} nie opublikował jeszcze żadnego wyłączenia w pobliżu adresu {location}, więc nie wiadomo jeszcze, czy i w którym rejonie obsługuje ten adres. Integracja dalej to sprawdza i ustali to, gdy tylko w pobliżu pojawi się jakieś wyłączenie; wtedy ten komunikat zniknie sam.\n\nJeśli ten adres obsługuje inny operator, integracja nic dla niego nie zgłosi. W ustawieniach integracji zmień konfigurację adresu (menu ⋮) i wybierz operatora z rachunku za prąd."
     },
     "not_served": {
       "title": "{operator} nie obsługuje adresu {location}",

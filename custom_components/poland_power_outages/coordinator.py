@@ -20,6 +20,7 @@ from homeassistant.util.hass_dict import HassKey
 from .const import (
     CONF_CITY,
     CONF_CITY_ID,
+    CONF_COMMUNE,
     CONF_COMMUNE_ID,
     CONF_HOUSE_NUMBER,
     CONF_INCLUDE_UNCERTAIN,
@@ -304,6 +305,8 @@ def location_from_data(data: Mapping[str, Any]) -> Location:
         street_id=data.get(CONF_STREET_ID),
         house_number=data.get(CONF_HOUSE_NUMBER),
         plot=data.get(CONF_PLOT),
+        plot_id=data.get(CONF_PLOT_ID),
+        commune=data.get(CONF_COMMUNE),
     )
 
 

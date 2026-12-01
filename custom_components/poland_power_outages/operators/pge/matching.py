@@ -9,8 +9,7 @@ in a sample most affected addresses lay outside their outage's polygon.
 from collections.abc import Iterable
 import re
 
-from ...house_numbers import NumberMatch
-from ...matching import ON_STREET, Location, MatchedOutage, Proximity
+from ...matching import Location, MatchedOutage, Proximity, relate_listing
 from ...models import Outage, OutageAddress
 from .districts import locality_ids
 
@@ -44,74 +43,18 @@ def _same_street(address: OutageAddress, location: Location) -> bool:
     return normalize_name(address.street) == normalize_name(location.street)
 
 
-_LOCALITY_WIDE = {
-    NumberMatch.ALL: Proximity.LOCALITY,
-    NumberMatch.UNKNOWN: Proximity.UNCERTAIN,
-    NumberMatch.NOT_LISTED: Proximity.SAME_LOCALITY,
-}
-
-
-def _classify_watched_area(address: OutageAddress, location: Location) -> Proximity:
-    """Relate an address in the locality to a whole street or locality watched.
-
-    Without a house number the watched place is the whole street or locality,
-    so an outage of any house in it affects the place itself, as ``address``.
-    An outage of all of it keeps ``street`` or ``locality``, which say so.
-    """
-    whole = address.house_numbers.match(None) is NumberMatch.ALL
-    if address.street is None:
-        if whole:
-            return Proximity.LOCALITY
-        # Houses named without a street are in the watched locality for
-        # sure, but on the watched street only perhaps.
-        return Proximity.ADDRESS if location.street is None else Proximity.UNCERTAIN
-    if location.street is None or _same_street(address, location):
-        return Proximity.STREET if whole else Proximity.ADDRESS
-    return Proximity.SAME_LOCALITY
-
-
-_PLOT_ON_A_STREET = {
-    NumberMatch.ALL: Proximity.UNCERTAIN,
-    NumberMatch.UNKNOWN: Proximity.UNCERTAIN,
-    NumberMatch.NOT_LISTED: Proximity.SAME_LOCALITY,
-}
-
-
-def _classify_watched_plot(address: OutageAddress, location: Location) -> Proximity:
-    """Relate an address in the locality to a plot watched without an address.
-
-    The plot's street is not known, so a whole street may be its own.
-    """
-    numbers = address.house_numbers.match(None, location.plot)
-    if numbers is NumberMatch.LISTED:
-        return Proximity.ADDRESS
-    if address.street is None:
-        return _LOCALITY_WIDE[numbers]
-    return _PLOT_ON_A_STREET[numbers]
-
-
 def classify_address(address: OutageAddress, location: Location) -> Proximity | None:
     """Relate one affected address of an outage to a location."""
     if not _same_locality(address, location):
         same_commune = location.commune_id and address.commune_id == location.commune_id
         return Proximity.SAME_COMMUNE if same_commune else None
-    if location.house_number is None:
-        watched = _classify_watched_plot if location.plot else _classify_watched_area
-        return watched(address, location)
-
-    numbers = address.house_numbers.match(location.house_number, location.plot)
-    if address.street is None:
-        if numbers is NumberMatch.LISTED:
-            # Numbers without a street are only certain where there are no
-            # streets at all, or for the plot under the house.
-            certain = location.street is None or address.house_numbers.names_plot(
-                location.plot
-            )
-            return Proximity.ADDRESS if certain else Proximity.UNCERTAIN
-        return _LOCALITY_WIDE[numbers]
-    if _same_street(address, location):
-        return ON_STREET[numbers]
-    return Proximity.SAME_LOCALITY
+    return relate_listing(
+        address.house_numbers,
+        location,
+        street_named=address.street is not None,
+        on_watched_street=_same_street(address, location),
+        plot_named=address.house_numbers.names_plot(location.plot),
+    )
 
 
 def classify(outage: Outage, location: Location) -> Proximity | None:

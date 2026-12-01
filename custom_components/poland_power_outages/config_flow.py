@@ -28,6 +28,7 @@ import probatio
 from .const import (
     CONF_CITY,
     CONF_CITY_ID,
+    CONF_COMMUNE,
     CONF_COMMUNE_ID,
     CONF_HOUSE_NUMBER,
     CONF_INCLUDE_UNCERTAIN,
@@ -259,6 +260,7 @@ class OutagesConfigFlow(ConfigFlow, domain=DOMAIN):
             CONF_CITY: place.city,
             CONF_CITY_ID: place.city_id,
             CONF_COMMUNE_ID: place.commune_id,
+            CONF_COMMUNE: place.commune,
             CONF_STREET: place.street,
             CONF_STREET_ID: place.street_id,
             CONF_HOUSE_NUMBER: place.house_number,

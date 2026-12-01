@@ -7,7 +7,7 @@ location are shared, and so is what the options report.
 from dataclasses import dataclass
 from enum import StrEnum
 
-from .house_numbers import NumberMatch
+from .house_numbers import HouseNumbers, NumberMatch
 from .models import Outage
 
 
@@ -99,6 +99,12 @@ class Location:
     """The number of the plot under the house, or of a plot watched without
     an address, e.g. ``"24/35"``."""
 
+    plot_id: str | None = None
+    """The plot's full identifier, with its precinct: ``"141207_5.0015.83"``."""
+
+    commune: str | None = None
+    """The commune's name, e.g. ``"Halinów"``."""
+
 
 ON_STREET = {
     NumberMatch.LISTED: Proximity.ADDRESS,
@@ -106,6 +112,81 @@ ON_STREET = {
     NumberMatch.UNKNOWN: Proximity.UNCERTAIN,
     NumberMatch.NOT_LISTED: Proximity.SAME_STREET,
 }
+
+
+_LOCALITY_WIDE = {
+    NumberMatch.ALL: Proximity.LOCALITY,
+    NumberMatch.UNKNOWN: Proximity.UNCERTAIN,
+    NumberMatch.NOT_LISTED: Proximity.SAME_LOCALITY,
+}
+_PLOT_ON_A_STREET = {
+    NumberMatch.ALL: Proximity.UNCERTAIN,
+    NumberMatch.UNKNOWN: Proximity.UNCERTAIN,
+    NumberMatch.NOT_LISTED: Proximity.SAME_LOCALITY,
+}
+
+
+def relate_listing(
+    numbers: HouseNumbers,
+    location: Location,
+    *,
+    street_named: bool,
+    on_watched_street: bool,
+    plot_named: bool,
+) -> Proximity:
+    """Relate what an outage lists in the watched locality to the location.
+
+    ``numbers`` are listed on a street when ``street_named``, else in the
+    locality itself; ``plot_named`` tells whether they name the location's
+    plot, which each operator writes its own way.
+    """
+    if location.house_number is None and location.plot is None:
+        return _relate_to_area(
+            numbers,
+            location,
+            street_named=street_named,
+            on_watched_street=on_watched_street,
+        )
+    found = NumberMatch.LISTED if plot_named else numbers.match(location.house_number)
+    if location.house_number is None:
+        # A plot watched without an address: its street is not known, so a
+        # whole street may be its own.
+        if found is NumberMatch.LISTED:
+            return Proximity.ADDRESS
+        return (_PLOT_ON_A_STREET if street_named else _LOCALITY_WIDE)[found]
+    if not street_named:
+        if found is NumberMatch.LISTED:
+            # Numbers without a street are only certain where there are no
+            # streets at all, or for the plot under the house.
+            certain = location.street is None or plot_named
+            return Proximity.ADDRESS if certain else Proximity.UNCERTAIN
+        return _LOCALITY_WIDE[found]
+    return ON_STREET[found] if on_watched_street else Proximity.SAME_LOCALITY
+
+
+def _relate_to_area(
+    numbers: HouseNumbers,
+    location: Location,
+    *,
+    street_named: bool,
+    on_watched_street: bool,
+) -> Proximity:
+    """Relate a listing to a whole street or locality watched.
+
+    Without a house number the watched place is the whole street or locality,
+    so an outage of any house in it affects the place itself, as ``address``.
+    An outage of all of it keeps ``street`` or ``locality``, which say so.
+    """
+    whole = numbers.match(None) is NumberMatch.ALL
+    if not street_named:
+        if whole:
+            return Proximity.LOCALITY
+        # Houses named without a street are in the watched locality for
+        # sure, but on the watched street only perhaps.
+        return Proximity.ADDRESS if location.street is None else Proximity.UNCERTAIN
+    if location.street is None or on_watched_street:
+        return Proximity.STREET if whole else Proximity.ADDRESS
+    return Proximity.SAME_LOCALITY
 
 
 @dataclass(frozen=True, slots=True)

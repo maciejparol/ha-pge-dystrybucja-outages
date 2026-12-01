@@ -73,6 +73,7 @@ async def test_village_address(
         street=None,
         street_id=None,
         house_number="33",
+        commune="Stemin",
     )
     assert place.latitude == pytest.approx(16.60900)
     assert place.longitude == pytest.approx(28.58900)
@@ -320,6 +321,8 @@ async def test_plot_in_its_precinct(
         city_id="9000625",
         commune_id="903405",
         plot="24/35",
+        plot_id="903405_2.0001.24/35",
+        commune="Stemin",
     )
     assert (place.latitude, place.longitude) == (10.75, 22.25)
     assert place.exact
@@ -374,3 +377,15 @@ async def test_plot_service_unavailable(
     aioclient_mock.get(PLOT_SERVICE_URL, status=503)
     with pytest.raises(GeocoderError, match="503"):
         await GugikGeocoder(mocked_session).async_find("Stemin, dz. 24/35")
+
+
+async def test_names_with_spaces(
+    aioclient_mock: AiohttpClientMocker, mocked_session: ClientSession
+) -> None:
+    """The geocoder quotes names with spaces in its list of units."""
+    village = dict(VILLAGE["results"]["1"])
+    village["jednostka"] = '{Polska,krukice,tresosz,"Stemin Wielki"}'
+    mock_query(aioclient_mock, "Pino Guowo", json={"results": {"1": village}})
+    (place,) = await GugikGeocoder(mocked_session).async_search("Pino Guowo")
+    assert place.commune == "Stemin Wielki"
+    assert place.label == "Pino Guowo (Stemin Wielki, tresosz, krukice)"

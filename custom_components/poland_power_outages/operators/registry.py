@@ -3,9 +3,10 @@
 from typing import Final
 
 from . import Operator
+from .energa.operator import Energa
 from .pge.operator import PgeDystrybucja
 from .tauron.operator import Tauron
 
 OPERATORS: Final[dict[str, type[Operator]]] = {
-    operator.key: operator for operator in (PgeDystrybucja, Tauron)
+    operator.key: operator for operator in (PgeDystrybucja, Tauron, Energa)
 }

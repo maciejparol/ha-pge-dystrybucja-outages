@@ -7,6 +7,7 @@ codes the outage feed uses. It is only needed while setting up a location.
 
 import asyncio
 from collections.abc import Mapping
+import csv
 from dataclasses import dataclass, replace
 import json
 import re
@@ -80,6 +81,8 @@ class GeocodedPlace:
             street_id=self.street_id,
             house_number=self.house_number,
             plot=self.plot.number if self.plot else None,
+            plot_id=self.plot.identifier if self.plot else None,
+            commune=self.commune,
         )
 
     @classmethod
@@ -106,7 +109,9 @@ class GeocodedPlace:
         city, city_id = _text(data.get("city")), _code(data.get("simc"), 7)
         if city is None or city_id is None:
             return None
-        parts = (_text(data.get("jednostka")) or "").strip("{}").split(",")
+        # An array as PostgreSQL writes it: names with spaces are quoted.
+        units = (_text(data.get("jednostka")) or "").strip("{}")
+        parts = next(csv.reader([units]), [])
         voivodeship, county, commune = (
             parts[1:] if len(parts) == _PLACE_PARTS else (None, None, None)
         )

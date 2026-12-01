@@ -18,6 +18,7 @@ from custom_components.poland_power_outages.geocoding import (
     GugikGeocoder,
     TooManyPlotsError,
 )
+from custom_components.poland_power_outages.operators.energa.operator import Energa
 from custom_components.poland_power_outages.operators.pge.api import (
     PgeDystrybucjaBlockedError,
     PgeDystrybucjaClient,
@@ -69,6 +70,12 @@ def mock_tauron_serves() -> Iterator[AsyncMock]:
 
 
 @pytest.fixture(autouse=True)
+def mock_energa_serves() -> Iterator[AsyncMock]:
+    with patch.object(Energa, "async_serves", autospec=True, return_value=None) as mock:
+        yield mock
+
+
+@pytest.fixture(autouse=True)
 def mock_setup_entry() -> Iterator[AsyncMock]:
     with patch(
         "custom_components.poland_power_outages.async_setup_entry", return_value=True
@@ -112,6 +119,7 @@ async def test_single_match(hass: HomeAssistant, mock_geocoder: AsyncMock) -> No
         "city": "Pino Guowo",
         "city_id": "9000625",
         "commune_id": "903405",
+        "commune": "Stemin",
         "street": None,
         "street_id": None,
         "house_number": "33",
@@ -468,6 +476,7 @@ async def test_operators_offered(hass: HomeAssistant, mock_geocoder: AsyncMock) 
     assert [option["label"] for option in selector.config["options"]] == [
         "PGE Dystrybucja",
         "TAURON Dystrybucja",
+        "Energa Operator",
     ]
 
 
