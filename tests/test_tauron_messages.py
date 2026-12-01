@@ -218,3 +218,57 @@ def test_classify_outage() -> None:
     assert classify_outage(by_message["Brzozowo: Szkolna 3."], location) is None
     lipowa = by_message["Wyrzyki Dolne: Lipowa 1-15, Polna."]
     assert classify_outage(lipowa, location, address_point_id=7001234) is SAME_LOCALITY
+
+
+KRUCZKA_ON_PLOT = Location(
+    city="Wyrzyki Dolne",
+    city_id=None,
+    street="Jana Kruczka",
+    house_number="2",
+    plot="24/35",
+)
+
+
+@pytest.mark.parametrize(
+    ("message", "location", "expected"),
+    [
+        ("Wyrzyki Dolne dz. 24/35", KRUCZKA_ON_PLOT, ADDRESS),
+        ("Wyrzyki Dolne dz. nr 24/35, 24/36", KRUCZKA_ON_PLOT, ADDRESS),
+        (
+            "Wyrzyki Dolne dz. 24/35",
+            place("Wyrzyki Dolne", "Jana Kruczka", "2"),
+            UNCERTAIN,
+        ),
+        ("Wyrzyki Dolne dz. 24/36", KRUCZKA_ON_PLOT, UNCERTAIN),
+        ("Wyrzyki Dolne ul. Jana Kruczka dz. 24/35", KRUCZKA_ON_PLOT, ADDRESS),
+        (
+            "Wyrzyki Dolne dz. 83",
+            Location(city="Wyrzyki Dolne", city_id=None, house_number="7", plot="83"),
+            ADDRESS,
+        ),
+    ],
+)
+def test_plot_under_the_house(
+    message: str, location: Location, expected: Proximity
+) -> None:
+    assert classify_message(message, location) is expected
+
+
+PLOT_WATCH = Location(city="Wyrzyki Dolne", city_id=None, plot="24/35")
+
+
+@pytest.mark.parametrize(
+    ("message", "expected"),
+    [
+        ("Wyrzyki Dolne dz. 24/35", ADDRESS),
+        ("Wyrzyki Dolne ul. Polna 4, dz. 24/35", ADDRESS),
+        ("Wyrzyki Dolne", Proximity.LOCALITY),
+        ("Wyrzyki Dolne ul. Polna 5, 7", Proximity.SAME_LOCALITY),
+        ("Wyrzyki Dolne dz. 24/36", Proximity.SAME_LOCALITY),
+        # The plot's street is not known: a whole street may be its own.
+        ("Wyrzyki Dolne ul. Polna", UNCERTAIN),
+        ("Wyrzyki Dolne okolice dz. 24/36", UNCERTAIN),
+    ],
+)
+def test_watched_plot(message: str, expected: Proximity) -> None:
+    assert classify_message(message, PLOT_WATCH) is expected

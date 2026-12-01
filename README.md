@@ -8,8 +8,9 @@
 # Power Outages Poland for Home Assistant
 
 **Planned power outages and power failures announced by Polish distribution
-system operators, for your address.** Supported so far: PGE Dystrybucja
-and TAURON Dystrybucja; the [other operators](#operators) are next.
+system operators, for your address.** Supported so far: PGE Dystrybucja,
+TAURON Dystrybucja and Energa Operator; the [other operators](#operators)
+are next.
 
 [![CI](https://github.com/maciejparol/ha-poland-power-outages/actions/workflows/ci.yml/badge.svg)](https://github.com/maciejparol/ha-poland-power-outages/actions/workflows/ci.yml)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/maciejparol/ha-poland-power-outages/badge)](https://scorecard.dev/viewer/?uri=github.com/maciejparol/ha-poland-power-outages)
@@ -28,7 +29,7 @@ and TAURON Dystrybucja; the [other operators](#operators) are next.
 
 > 🇵🇱 **Po polsku:** integracja pokazuje planowane wyłączenia prądu i bieżące
 > awarie ogłaszane przez operatorów sieci dystrybucyjnych (na razie PGE
-> Dystrybucja i TAURON Dystrybucja) dla wybranego adresu, z kartą na
+> Dystrybucja, TAURON Dystrybucja i Energa Operator) dla wybranego adresu, z kartą na
 > dashboard, kalendarzem i powiadomieniami na telefon. Interfejs jest po
 > polsku. [Skrócona instrukcja po polsku ↓](#po-polsku)
 
@@ -58,7 +59,9 @@ and TAURON Dystrybucja; the [other operators](#operators) are next.
   at PGE Dystrybucja by its official TERYT codes and the listed house
   numbers, including ranges, even and odd sides of a street and whole
   localities; at TAURON Dystrybucja by the house itself where TAURON lists
-  it, and otherwise in the text it writes.
+  it, and otherwise in the text it writes; at Energa Operator in the text
+  it writes for the address's commune. Where an outage names plots of land
+  instead of houses, the plot under the house counts too.
 - **Planned outages and failures** with their exact time windows. States
   change at the minute an outage starts or ends, not at the next refresh.
 - **When power comes back.** A sensor with the expected restoration time,
@@ -76,7 +79,8 @@ and TAURON Dystrybucja; the [other operators](#operators) are next.
   kinds, how far ahead.
 - **Light on the operators' servers.** Only your distribution region (PGE)
   or commune (TAURON) is downloaded, once per 5 minutes, shared by all
-  addresses in it.
+  addresses in it. Energa publishes one list for its whole area, which is
+  downloaded only when it changes.
 - **English and Polish.**
 
 ## Use cases
@@ -103,7 +107,7 @@ way. The integration reads them one by one:
 | --- | --- | --- |
 | PGE Dystrybucja | eastern and central Poland, part of Warsaw | supported |
 | TAURON Dystrybucja | southern Poland | supported |
-| Energa Operator | northern Poland | planned |
+| Energa Operator | northern and central Poland | supported |
 | Enea Operator | western Poland | planned |
 | Stoen Operator | Warsaw | planned, if its outage service allows it |
 
@@ -124,13 +128,15 @@ text: `33, 33b, 34`, `od nr 1 do 27`, `2-34 parzyste 1-15 nieparzyste`,
 
 1. **Setup.** The address you type is resolved to TERYT codes with the
    public geocoder of [GUGiK](https://www.geoportal.gov.pl/), the Polish
-   geodesy office. This is the only time the address leaves Home Assistant.
+   geodesy office, and the plot of land under the house is found from its
+   coordinates in GUGiK's land register service. Neither is asked again.
 2. **Region.** The integration finds which of PGE's distribution regions
    serves the address from outages published around it, remembers it and
    checks it again daily.
 3. **Updates.** Every 5 minutes it downloads that region's list (tens of
    kilobytes) and matches every entry against the address: the locality and
-   street by code, the house number against PGE's list.
+   street by code, the house number, or the plot under the house, against
+   PGE's list.
 4. **Reporting.** Matching outages become entity states, calendar events and
    events; their start and end move the states exactly on time.
 
@@ -154,7 +160,28 @@ with numbers only, hamlets, plots.
 3. **Matching.** An outage that lists the house is at the address. Any
    other outage's text is searched for the locality, then for the street
    within that locality's part of the text, then for the house number after
-   the street. Estates, hamlets, plots and prose make it *uncertain*.
+   the street. The plot under the house counts as the house; other plots,
+   estates, hamlets and prose make it *uncertain*.
+
+### Energa Operator
+
+Energa publishes every outage of its area in one list, with the county's
+TERYT code and the commune's name, and the affected places as text written
+from its records: a locality, then *ulica* or *ulice* and its streets with
+their houses, or the houses right after a locality without streets:
+`Droszew ulica Kościelna 11, 14, Gałązki Wielkie 4, od 7 do 10`. Plots carry
+their precinct, `0008.78/1`.
+
+1. **Setup.** Nothing is sent to Energa: it has no register to look the
+   address up in.
+2. **Updates.** Every 5 minutes Energa's outages page is read to see whether
+   the list has changed; the list itself, about half a megabyte, is
+   downloaded only then, and shared by all addresses.
+3. **Matching.** An outage in the address's county and commune is read
+   place by place: the locality and street by name, the house number or the
+   plot, in its precinct, against what is listed. Until Energa has published
+   an outage in the address's county, a repair says it is not known yet
+   whether Energa serves it.
 
 ## Installation
 
@@ -188,15 +215,31 @@ enter the address:
 | a town and street, e.g. `Łódź, Piotrkowska` | the whole street |
 | a locality alone | the whole locality |
 | a district of Łódź, e.g. `Łódź-Polesie` | the whole district |
+| a precinct (*obręb*) and plot number, e.g. `Nowa Wieś, dz. 24/35`, or the plot's identifier from the land register | one plot without an address, such as an allotment or a building site |
 
 If the name is ambiguous (there are many villages called *Nowa Wieś*), you
 pick the right one from a list showing the commune, county and voivodeship.
+A flat number, as in `104 m. 5` or `104/5`, is left out. Where the address
+register has no exact match, similar addresses are listed to confirm: a
+street written shorter than registered, or a house it numbers together with
+its neighbour, such as `46/47` for `47`. An address is never taken for a
+similar one without asking.
+
+A plot without an address is found in GUGiK's land register service and
+watched in its locality: the precinct of the same name in the same commune,
+or else the locality of the nearest address. An outage that names the plot
+is at the address and one of the whole locality is too; one of a whole
+street is *uncertain*, as the plot's street is not known. If many plots
+share the precinct's name and number (there are dozens of *Nowa Wieś*),
+enter the identifier, which [Geoportal](https://www.geoportal.gov.pl/)
+shows for any plot.
 
 Then you choose the [operator](#operators) that delivers electricity to the
 address. Its name is on the electricity bill, as the distribution system
 operator (OSD), which is not always the company that sells the electricity.
-An operator that confirms it serves the address is already selected; both
-PGE Dystrybucja and TAURON Dystrybucja can tell for most addresses.
+An operator that confirms it serves the address is already selected: PGE
+Dystrybucja and TAURON Dystrybucja can tell for most addresses, Energa
+Operator only where a current outage names the locality.
 
 <img alt="Choosing the operator: the one that confirms it serves the address is selected" src="docs/images/config-flow-operator.png" width="620">
 
@@ -381,7 +424,8 @@ device_id: 0123456789abcdef0123456789abcdef  # the address, picked in the editor
 
 Clicking the status opens the history of the *Power outage* sensor. The
 footer names the operator and its area of the address (a region of PGE
-Dystrybucja, a commune of TAURON Dystrybucja), and links to the operator's
+Dystrybucja, a commune of TAURON Dystrybucja or Energa Operator), and links
+to the operator's
 outages page: TAURON's opens with the locality filled in, PGE's page takes
 no address. The card follows your theme, language, time zone and 12/24-hour
 setting.
@@ -403,14 +447,15 @@ the classification as a label; automations get it as `proximity`.
 
 ## Known limitations
 
-- **Two operators so far.** PGE Dystrybucja and TAURON Dystrybucja cover
-  eastern, central and southern Poland; the others are on their way, see
-  [Operators](#operators).
+- **Three operators so far.** PGE Dystrybucja, TAURON Dystrybucja and
+  Energa Operator cover most of Poland; Enea and Stoen are on their way,
+  see [Operators](#operators).
 - **Unofficial sources.** The outage lists are not documented APIs. They can
   change or start rejecting requests; a repair issue then says so.
-- **TAURON writes places as text.** Where it does not list the house, an
-  outage is found in its text; unusual wording is reported as *uncertain*,
-  and a missed outage is worth an issue with TAURON's exact text.
+- **TAURON and Energa write places as text.** Where TAURON does not list
+  the house, and always at Energa, an outage is found in its text; unusual
+  wording is reported as *uncertain*, and a missed outage is worth an issue
+  with the operator's exact text.
 - **Failures arrive late.** An operator lists a failure once it has been
   reported, and its expected end is an estimate that may move.
 - **House numbers are free text.** Unusual wording is reported as
@@ -502,14 +547,20 @@ each user's language.
 ## Privacy
 
 - The address is sent once, during setup, to the public geocoder of GUGiK.
+- The coordinates of the house are sent once, during setup, to GUGiK's land
+  register service (ULDK), to find the plot under it. A plot watched without
+  an address is looked up there by its precinct and number, and its centre
+  in GUGiK's geocoder, to find its locality.
 - To suggest the operator, the locality's name and TERYT code are sent to
   PGE Dystrybucja and TAURON Dystrybucja during setup.
+- Nothing about the address is sent to Energa Operator: its whole list is
+  downloaded and read in Home Assistant.
 - Requests to PGE Dystrybucja contain only the number of the distribution
   region, never the address.
 - Requests to TAURON Dystrybucja contain the TERYT codes of the locality and
   street, and, once, the house number, to find TAURON's id of the house;
   afterwards only the commune is asked for.
-- Diagnostics redact the address, its coordinates and the entry title.
+- Diagnostics redact the address, its coordinates, its plot and the entry title.
 
 ## Po polsku
 
@@ -547,7 +598,8 @@ checks CI runs.
 ## Disclaimer
 
 An unofficial project, not affiliated with or endorsed by PGE Dystrybucja
-S.A., TAURON Dystrybucja S.A. or any other distribution system operator.
+S.A., TAURON Dystrybucja S.A., Energa-Operator S.A. or any other
+distribution system operator.
 The outage lists it reads are undocumented and may change without notice. Do not rely on it where safety depends on knowing about an outage.
 
 ## License

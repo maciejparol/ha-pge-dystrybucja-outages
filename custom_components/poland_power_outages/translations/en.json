@@ -8,7 +8,7 @@
           "address": "Address"
         },
         "data_description": {
-          "address": "Locality, street and house number. Leave out the house number to watch a whole street, or the street and number to watch a whole locality."
+          "address": "Locality, street and house number. Leave out the house number to watch a whole street, or the street and number to watch a whole locality. For a plot without an address, enter its precinct (obręb) and number, e.g. `Nowa Wieś, dz. 24/35`, or its full identifier from the land register."
         }
       },
       "reconfigure": {
@@ -18,12 +18,12 @@
           "address": "Address"
         },
         "data_description": {
-          "address": "Locality, street and house number. Leave out the house number to watch a whole street, or the street and number to watch a whole locality."
+          "address": "Locality, street and house number. Leave out the house number to watch a whole street, or the street and number to watch a whole locality. For a plot without an address, enter its precinct (obręb) and number, e.g. `Nowa Wieś, dz. 24/35`, or its full identifier from the land register."
         }
       },
       "place": {
         "title": "Choose the address",
-        "description": "{count} places match. If yours is not listed, go back and add the commune or county to the address.",
+        "description": "Choose the address you meant. Where there is no exact match, similar ones are listed. If yours is not among them, go back and correct the address, or add the commune or county.",
         "data": {
           "place": "Address"
         }
@@ -37,7 +37,9 @@
       }
     },
     "error": {
-      "address_not_found": "No such address was found. Check the spelling, or add the commune.",
+      "address_not_found": "No such address was found. Check the spelling, or add the commune. If the house has no number in the address register, leave out the number to watch the whole street.",
+      "plot_not_found": "No such plot was found. Check the precinct (obręb) and the plot number, or enter the plot's full identifier from the land register.",
+      "too_many_plots": "Too many plots have this precinct name and number. Enter the plot's full identifier from the land register, which Geoportal shows.",
       "geocoder_unavailable": "The address lookup service (GUGiK) is not responding. Try again later.",
       "cannot_connect": "The outage list of this operator is not responding. Try again later.",
       "feed_blocked": "The outage list of this operator refused the request. Try again later."
@@ -347,7 +349,7 @@
     },
     "region_unknown": {
       "title": "No {operator} outages near {location}",
-      "description": "{operator} has not published any outage near {location} yet, so it is not known which of its areas serves the address. The integration keeps checking, less and less often, and picks the area up as soon as an outage is published nearby; this message then disappears by itself.\n\nIf {operator} does not serve the address, nothing will ever be reported for it: reconfigure it (⋮ → Reconfigure) and choose the operator named on the electricity bill."
+      "description": "{operator} has not published any outage near {location} yet, so it is not known yet whether and where it serves the address. The integration keeps checking and picks it up as soon as an outage is published nearby; this message then disappears by itself.\n\nIf {operator} does not serve the address, nothing will ever be reported for it: reconfigure it (⋮ → Reconfigure) and choose the operator named on the electricity bill."
     },
     "not_served": {
       "title": "{operator} does not serve {location}",

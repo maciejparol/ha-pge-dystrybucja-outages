@@ -28,6 +28,7 @@ import probatio
 from .const import (
     CONF_CITY,
     CONF_CITY_ID,
+    CONF_COMMUNE,
     CONF_COMMUNE_ID,
     CONF_HOUSE_NUMBER,
     CONF_INCLUDE_UNCERTAIN,
@@ -43,13 +44,19 @@ from .const import (
     DOMAIN,
     USER_AGENT,
 )
-from .coordinator import OutagesConfigEntry
-from .geocoding import GeocodedPlace, GeocoderError, GugikGeocoder
+from .coordinator import OutagesConfigEntry, plot_data
+from .geocoding import (
+    GeocodedPlace,
+    GeocoderError,
+    GugikGeocoder,
+    TooManyPlotsError,
+)
 from .house_numbers import normalize_house_number
 from .matching import Scope
 from .models import OutageKind
 from .operators import OperatorBlockedError, OperatorError
 from .operators.registry import OPERATORS
+from .plots import PlotFinder, PlotFinderError, plot_query
 
 CONF_PLACE = "place"
 SUGGESTION_TIMEOUT: Final = 15.0
@@ -57,6 +64,8 @@ SUGGESTION_TIMEOUT: Final = 15.0
 
 def location_unique_id(place: GeocodedPlace) -> str:
     """Identify a watched place, so the same address is not added twice."""
+    if place.plot is not None and place.house_number is None:
+        return f"{place.city_id}-plot-{place.plot.identifier}"
     house_number = normalize_house_number(place.house_number or "")
     return "-".join((place.city_id, place.street_id or "", house_number))
 
@@ -103,10 +112,16 @@ class OutagesConfigFlow(ConfigFlow, domain=DOMAIN):
                 places = await geocoder.async_find(user_input[CONF_ADDRESS])
             except GeocoderError:
                 errors["base"] = "geocoder_unavailable"
+            except TooManyPlotsError:
+                errors[CONF_ADDRESS] = "too_many_plots"
             else:
                 if not places:
-                    errors[CONF_ADDRESS] = "address_not_found"
-                elif len(places) == 1:
+                    errors[CONF_ADDRESS] = (
+                        "plot_not_found"
+                        if plot_query(user_input[CONF_ADDRESS])
+                        else "address_not_found"
+                    )
+                elif len(places) == 1 and places[0].exact:
                     return await self._async_use_place(places[0])
                 else:
                     self._places = places
@@ -127,7 +142,7 @@ class OutagesConfigFlow(ConfigFlow, domain=DOMAIN):
     async def async_step_place(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Pick one of several matching places."""
+        """Pick one of several matching places, or confirm a similar one."""
         if user_input is not None:
             return await self._async_use_place(
                 self._places[int(user_input[CONF_PLACE])]
@@ -147,7 +162,6 @@ class OutagesConfigFlow(ConfigFlow, domain=DOMAIN):
                     )
                 }
             ),
-            description_placeholders={"count": str(len(self._places))},
         )
 
     async def _async_use_place(self, place: GeocodedPlace) -> ConfigFlowResult:
@@ -174,7 +188,7 @@ class OutagesConfigFlow(ConfigFlow, domain=DOMAIN):
             if error := await self._async_check_operator(key):
                 errors["base"] = error
             else:
-                return self._async_finish(place, key)
+                return self._async_finish(place, key, await self._async_plot(place))
 
         suggested = user_input or {}
         if not suggested and self.source == SOURCE_RECONFIGURE:
@@ -222,18 +236,37 @@ class OutagesConfigFlow(ConfigFlow, domain=DOMAIN):
             return "cannot_connect"
         return None
 
+    async def _async_plot(self, place: GeocodedPlace) -> dict[str, str | None]:
+        """Look up the plot under a house; nothing if it cannot be told."""
+        if place.plot is not None:
+            return plot_data(place.plot)
+        if place.house_number is None or place.latitude is None:
+            return {}
+        if place.longitude is None:  # pragma: no cover - given with latitude
+            return {}
+        try:
+            finder = PlotFinder(async_get_clientsession(self.hass))
+            plot = await finder.async_find(place.latitude, place.longitude)
+        except PlotFinderError:
+            return {}
+        return plot_data(plot)
+
     @callback
-    def _async_finish(self, place: GeocodedPlace, operator: str) -> ConfigFlowResult:
+    def _async_finish(
+        self, place: GeocodedPlace, operator: str, plot: dict[str, str | None]
+    ) -> ConfigFlowResult:
         data = {
             CONF_OPERATOR: operator,
             CONF_CITY: place.city,
             CONF_CITY_ID: place.city_id,
             CONF_COMMUNE_ID: place.commune_id,
+            CONF_COMMUNE: place.commune,
             CONF_STREET: place.street,
             CONF_STREET_ID: place.street_id,
             CONF_HOUSE_NUMBER: place.house_number,
             CONF_LATITUDE: place.latitude,
             CONF_LONGITUDE: place.longitude,
+            **plot,
         }
         if self.source == SOURCE_RECONFIGURE:
             return self.async_update_reload_and_abort(

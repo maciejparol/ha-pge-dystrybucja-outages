@@ -11,19 +11,24 @@ flowchart LR
     subgraph internet[Internet]
         feed[(PGE Dystrybucja<br>outage feed)]
         tauron[(TAURON Dystrybucja<br>outage service)]
-        gugik[(GUGiK<br>geocoder)]
+        energa[(Energa Operator<br>outages page and list)]
+        gugik[(GUGiK<br>geocoder, land register)]
     end
 
     subgraph ha[Home Assistant]
-        flow[Config flow] -- "address → TERYT codes, once" --> gugik
+        flow[Config flow] -- "address → TERYT codes and plot, once" --> gugik
         flow -- "up? serves the address?" --> feed
         flow -- "up? serves the address?" --> tauron
+        flow -- "up?" --> energa
         pge[Operator PGE<br>region feed cache, matching] -- "region list, every 5 min" --> feed
         tau[Operator TAURON<br>commune cache, messages] -- "commune list, every 5 min" --> tauron
+        ene[Operator Energa<br>list cache, messages] -- "version every 5 min, list when it changes" --> energa
         coord[Coordinator<br>one per address] -- "Watch: update" --> pge
         coord -- "Watch: update" --> tau
+        coord -- "Watch: update" --> ene
         pge --> match[house_numbers]
         tau --> match
+        ene --> match
         coord <--> store[(Store<br>seen outages, operator state)]
         coord --> entities[Binary sensors · Sensors<br>Calendar · Event]
         coord --> repairs[Repair issues]
@@ -50,7 +55,7 @@ operators only through the contract in `operators/__init__.py`:
 
 The config entry names its operator, which the user chooses; an operator
 that can tell it serves the address (`Operator.async_serves`) is suggested.
-PGE Dystrybucja and TAURON Dystrybucja are registered in
+PGE Dystrybucja, TAURON Dystrybucja and Energa Operator are registered in
 `operators/registry.py`.
 
 | Module | Home Assistant? | Responsibility |
@@ -60,8 +65,10 @@ PGE Dystrybucja and TAURON Dystrybucja are registered in
 | `matching.py` | no | The watched `Location`, the `Proximity` scale every operator relates outages on, and the `Scope` that decides what is reported. |
 | `operators/` | no | The contract between the integration and its operators (`Operator`, `Watch`, `Report`, errors), and the registry of operators. |
 | `geocoding.py` | aiohttp | The GUGiK client: free text to localities, streets and TERYT codes. |
+| `plots.py` | aiohttp | The ULDK client: the plot of land under a point, and plots by identifier or by precinct and number. |
 | `operators/pge/` | aiohttp | PGE Dystrybucja: the feed client with its errors and a two-byte reachability check (`api`), reading entries into the shared model (`feed`), learning the region of a location (`regions`), and the districts of Łódź (`districts`); matching by TERYT code (`matching`); the operator, which shares region feeds between locations and learns their regions (`operator`). |
 | `operators/tauron/` | aiohttp | TAURON Dystrybucja: its register looked up by TERYT code, and outages by address or commune (`api`, `models`); a watched place found in the hand-written text of an outage (`messages`); the operator, which reads the outages of a location's commune, shared between its locations (`operator`). |
+| `operators/energa/` | aiohttp | Energa Operator: its outages page for the list's current version, and the list itself (`api`, `models`); the places read from an outage's text and related to a location (`messages`); the operator, which shares the list and reads it again only when it changes (`operator`). |
 | `coordinator.py` | yes | Updating through the operator, filtering by the options, event detection, reminders, persistence, repair issues. |
 | `entity.py` and the platforms | yes | Entities, and their refresh at outage window boundaries. |
 | `config_flow.py` | yes | Address lookup, choice among ambiguous places, the operator the user names, reconfiguration, options. |
@@ -74,7 +81,9 @@ PGE Dystrybucja and TAURON Dystrybucja are registered in
    Dystrybucja that is its region's list: locations in the same region share
    one download for four minutes; the server caches the feed for five, so
    polling faster gains nothing. For TAURON Dystrybucja it is its commune's
-   list, shared the same way between the locations in the commune.
+   list, shared the same way between the locations in the commune. For
+   Energa Operator it is its one list, downloaded again only when its
+   outages page names a new version.
 2. Each entry becomes an `Outage`. Entries that cannot be read are skipped and
    counted, never fatal.
 3. The operator relates every outage to the location; for PGE,
@@ -114,6 +123,21 @@ number in the text counts, and a list that is only prose counts as
 numbers but may be any house: a list that names only those is *uncertain*
 too. A false alarm is better than a missed outage.
 
+The plot under the watched house is the exception. The config flow looks it
+up once in GUGiK's land register service (ULDK), from the address point the
+geocoder gave, and an entry added before that gets it in the background at
+its next start. A plot number is unique only within its precinct, which
+streets do not divide: a listed plot is the `address` where the text names
+no street or the watched one, but not after another street, whose plot it
+may be in another precinct of the same town.
+
+A plot can also be watched without an address. The geocoder finds it in
+ULDK and places it in the locality its precinct is named after, in the same
+commune, or else in the locality of the nearest address point, as town
+precincts are named by codes. Its street is not known: an outage that names
+the plot is `address`, one of the whole locality `locality`, one of a whole
+street `uncertain`, and one that lists other numbers `same_locality`.
+
 A location without a house number watches its whole street or locality:
 an outage of any house in it affects the place itself, so it is `address`,
 and `street` or `locality` only when all of it is affected. Numbers listed
@@ -129,9 +153,19 @@ TAURON Dystrybucja writes the affected places as free text only, each
 region in its own way. Its text is not parsed into addresses: it is searched
 for the watched place, the locality first (also declined after *w*, as in
 *w Nowym Targu*), then the street within that locality's part of the text,
-then the house numbers after the street. Plots, stations, estates, hamlets
-and prose make the result *uncertain*. Where TAURON lists the address
+then the house numbers or the plot under the house after the street. Other
+plots, stations, estates, hamlets and prose make the result *uncertain*. Where TAURON lists the address
 points of an outage and knows the watched house, that decides first.
+
+Energa Operator writes the places from its records, always the same way,
+so its text is parsed into places: a locality, then *ulica* or *ulice* and
+its streets with their houses, or the houses right after a locality without
+streets. A name in a list of streets may also be the next locality, one
+without streets, so it is read as either. Plots carry their precinct
+(`0008.78/1`) and match the plot under the house only in the same precinct.
+Only outages in the location's county, by TERYT code, and commune, by name,
+are related to it; the rules for each place are those of PGE, shared in
+`matching.relate_listing`.
 
 ## PGE's regions
 
@@ -223,6 +257,7 @@ and regenerates when the entity or device registry changes.
 | Generous parsing, *uncertain* | Missing an outage is worse than an occasional false alarm. |
 | PGE: learned region | No published list; filtering saves PGE's servers and users' bandwidth. |
 | TAURON: the commune's list | Asking by address returns the same outages as the commune's list, which the locations in a commune share; the house number is sent once, to find TAURON's id of the house. |
+| Energa: the list by its version | The list is half a megabyte, neither compressed nor cacheable; the outages page, a fifteenth of that, names its version, and the list is downloaded only when that changes. |
 | One entry per address | Each address has its own operator, area, options and device. |
 | No services | Entities, the calendar and the event entity cover the use cases. |
 | Card bundled, URL hashed | Works right after installation and never shows a stale build. |
@@ -233,7 +268,7 @@ and regenerates when the entity or device registry changes.
 | Change | Files |
 | --- | --- |
 | A new house number phrasing | `house_numbers.py`, `tests/test_house_numbers.py` |
-| How outages relate to an address | the operator's package: `operators/pge/matching.py` and `tests/test_pge_matching.py`, `operators/tauron/messages.py` and `tests/test_tauron_messages.py` |
+| How outages relate to an address | the operator's package: `operators/pge/matching.py` and `tests/test_pge_matching.py`, `operators/tauron/messages.py` and `tests/test_tauron_messages.py`, `operators/energa/messages.py` and `tests/test_energa_messages.py` |
 | A new entity | a platform module, `scripts/translations.py`, `icons.json`, README |
 | User-facing text | `scripts/translations.py` (then `mise run translations`), `frontend/src/localize.ts` |
 | An event type | `coordinator.py` (`OutageEventType`, `detect_events`), translations, the blueprint |

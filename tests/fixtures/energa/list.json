@@ -1,0 +1,176 @@
+{
+ "document": {
+  "id": "EXTERNAL_DOCUMENT-305647",
+  "name": "shutdown-report",
+  "lastUpdate": "2026-12-04T05:40:58.621Z",
+  "payload": {
+   "shutdowns": [
+    {
+     "guid": "7d1c0a52-3f4e-4b1a-9c6d-2e8f5a7b9c01",
+     "areas": [
+      "Stemin gmina wiejska"
+     ],
+     "hours": [
+      {
+       "fromDate": "2026-12-04T07:00:00Z",
+       "toDate": "2026-12-04T11:00:00Z"
+      }
+     ],
+     "deptId": 9,
+     "deptName": "Kukki",
+     "regionId": 91,
+     "regionName": "Kukki",
+     "startDate": "2026-12-04T07:00:00Z",
+     "endDate": "2026-12-04T11:00:00Z",
+     "groupId": null,
+     "message": "Pino Guowo 31, 33, od 40 do 44, Kukki ulica Chusany 100, 102.",
+     "polygon": {
+      "poly": {
+       "coordinates": []
+      },
+      "centroid": {
+       "coordinates": [
+        22.1,
+        10.7
+       ]
+      }
+     },
+     "counties": [
+      9034
+     ],
+     "shutdownType": 2,
+     "topologyElements": [
+      1
+     ]
+    },
+    {
+     "guid": "5b8e2d47-61a9-4f03-8d2c-7a1e9f4c3b02",
+     "areas": [
+      "Stemin gmina wiejska"
+     ],
+     "hours": [],
+     "deptId": 9,
+     "deptName": "Kukki",
+     "regionId": 91,
+     "regionName": "Kukki",
+     "startDate": "2026-12-04T06:30:00Z",
+     "endDate": "2026-12-04T09:00:00Z",
+     "groupId": null,
+     "message": "Pino Promki, Pino Guowo ulice Lipowa, Polna 2, 4.",
+     "polygon": {
+      "poly": {
+       "coordinates": []
+      },
+      "centroid": {
+       "coordinates": [
+        22.1,
+        10.7
+       ]
+      }
+     },
+     "counties": [
+      9034
+     ],
+     "shutdownType": 1,
+     "topologyElements": [
+      2
+     ]
+    },
+    {
+     "guid": "c3f9a8e1-2b7d-4e56-a0c4-9d8b1e2f3a03",
+     "areas": [
+      "Trynina obszar wiejski w gminie miejsko-wiejskiej"
+     ],
+     "hours": [
+      {
+       "fromDate": "2026-12-08T07:00:00Z",
+       "toDate": "2026-12-08T09:00:00Z"
+      },
+      {
+       "fromDate": "2026-12-07T07:00:00Z",
+       "toDate": "2026-12-07T09:00:00Z"
+      }
+     ],
+     "deptId": 9,
+     "deptName": "Kukki",
+     "regionId": 92,
+     "regionName": "Trynina",
+     "startDate": "2026-12-07T07:00:00Z",
+     "endDate": "2026-12-08T09:00:00Z",
+     "groupId": null,
+     "message": "Mysow 20, 0012.46/1.",
+     "polygon": {
+      "poly": {
+       "coordinates": []
+      },
+      "centroid": {
+       "coordinates": [
+        22.2,
+        10.8
+       ]
+      }
+     },
+     "counties": [
+      9034
+     ],
+     "shutdownType": 2,
+     "topologyElements": [
+      3
+     ]
+    },
+    {
+     "guid": "e4a7b6c5-9d8e-4f12-b3a4-5c6d7e8f9a04",
+     "areas": [
+      "Stemin gmina wiejska"
+     ],
+     "hours": [
+      {
+       "fromDate": "2026-12-05T07:00:00Z",
+       "toDate": "2026-12-05T10:00:00Z"
+      }
+     ],
+     "deptId": 8,
+     "deptName": "Woewo",
+     "regionId": 81,
+     "regionName": "Woewo",
+     "startDate": "2026-12-05T07:00:00Z",
+     "endDate": "2026-12-05T10:00:00Z",
+     "groupId": null,
+     "message": "Pino Guowo 33.",
+     "polygon": {
+      "poly": {
+       "coordinates": []
+      },
+      "centroid": {
+       "coordinates": [
+        23.0,
+        11.0
+       ]
+      }
+     },
+     "counties": [
+      9101
+     ],
+     "shutdownType": 2,
+     "topologyElements": [
+      4
+     ]
+    },
+    {
+     "areas": [
+      "Stemin gmina wiejska"
+     ],
+     "message": "Bez numeru 1.",
+     "counties": [
+      9034
+     ]
+    }
+   ]
+  }
+ },
+ "downloadUrls": {
+  "originalDownloadUrl": "",
+  "versions": {},
+  "tracks": {}
+ }
+}

@@ -25,6 +25,7 @@ from custom_components.poland_power_outages.operators.pge.api import (
     PgeDystrybucjaClient,
 )
 from custom_components.poland_power_outages.operators.pge.feed import parse_outage
+from custom_components.poland_power_outages.plots import PlotFinder, PlotFinderError
 
 FIXTURES = Path(__file__).parent / "fixtures"
 
@@ -66,6 +67,18 @@ async def mocked_session(
     session = aioclient_mock.create_session(asyncio.get_running_loop())
     yield session
     await session.close()
+
+
+@pytest.fixture(autouse=True)
+def plot_finder() -> Iterator[AsyncMock]:
+    """Answer plot lookups as if the service were down; tests may change it."""
+    with patch.object(
+        PlotFinder,
+        "async_find",
+        autospec=True,
+        side_effect=PlotFinderError("offline"),
+    ) as mock:
+        yield mock
 
 
 @pytest.fixture(autouse=True)

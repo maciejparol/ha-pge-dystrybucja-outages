@@ -185,3 +185,23 @@ def test_real_feed_loses_no_numbers(full_feed: list[dict[str, Any]]) -> None:
         assert {int(n) for n in DIGITS.findall(raw)} <= understood | kept, raw
     # Unparsed digits are cable joint and station ids ("ZK 1/2/2/1").
     assert leftovers <= len(lists) // 100
+
+
+def test_plot_under_the_house() -> None:
+    numbers = HouseNumbers.parse("5, 7, dz. 24/35")
+    assert numbers.names_plot("24/35")
+    assert not numbers.names_plot("24/3")
+    assert not numbers.names_plot(None)
+    assert numbers.match("9", "24/35") is NumberMatch.LISTED
+    assert numbers.match("9", "83") is NumberMatch.NOT_LISTED
+
+    plots_only = HouseNumbers.parse("dz. nr 24/35")
+    assert plots_only.match("9", "24/35") is NumberMatch.LISTED
+    assert plots_only.match("9", "83") is NumberMatch.UNKNOWN
+    assert plots_only.match("9") is NumberMatch.UNKNOWN
+
+
+def test_watched_plot_without_a_house() -> None:
+    numbers = HouseNumbers.parse("5, 7, dz. 24/35")
+    assert numbers.match(None, "24/35") is NumberMatch.LISTED
+    assert numbers.match(None, "83") is NumberMatch.NOT_LISTED

@@ -1,6 +1,13 @@
 """Power Outages Poland: planned outages and power failures at an address."""
 
-from homeassistant.const import Platform, __version__ as ha_version
+import logging
+
+from homeassistant.const import (
+    CONF_LATITUDE,
+    CONF_LONGITUDE,
+    Platform,
+    __version__ as ha_version,
+)
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
@@ -13,10 +20,15 @@ from .coordinator import (
     OutagesConfigEntry,
     OutagesCoordinator,
     async_remove_store,
+    lacks_plot,
+    plot_data,
 )
 from .frontend import async_register_card
 from .operators.registry import OPERATORS
+from .plots import PlotFinder, PlotFinderError
 from .websocket_api import async_register_websocket_commands
+
+_LOGGER = logging.getLogger(__name__)
 
 PLATFORMS = [
     Platform.BINARY_SENSOR,
@@ -50,7 +62,29 @@ async def async_setup_entry(hass: HomeAssistant, entry: OutagesConfigEntry) -> b
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    if lacks_plot(entry.data):
+        entry.async_create_background_task(
+            hass, _async_add_plot(hass, entry), "find the plot under the house"
+        )
     return True
+
+
+async def _async_add_plot(hass: HomeAssistant, entry: OutagesConfigEntry) -> None:
+    """Look up the plot of an address added before plots were looked up."""
+    try:
+        plot = await PlotFinder(async_get_clientsession(hass)).async_find(
+            entry.data[CONF_LATITUDE], entry.data[CONF_LONGITUDE]
+        )
+    except PlotFinderError as err:
+        _LOGGER.debug(
+            "Plot of %s not found, trying again later: %s", entry.entry_id, err
+        )
+        return
+    hass.config_entries.async_update_entry(
+        entry, data={**entry.data, **plot_data(plot)}
+    )
+    if plot is not None:
+        hass.config_entries.async_schedule_reload(entry.entry_id)
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: OutagesConfigEntry) -> bool:

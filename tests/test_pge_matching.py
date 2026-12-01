@@ -308,3 +308,65 @@ def test_a_city_the_feed_lists_by_districts() -> None:
     )
     assert classify(outage(elsewhere), house) is Proximity.ADDRESS
     assert classify(outage(elsewhere), watched_district) is None
+
+
+ON_PLOT = Location(
+    "Mysow", MYSOW, "909601", "Woewo", WOEWO, house_number="20", plot="24/35"
+)
+
+
+@pytest.mark.parametrize(
+    ("entry", "location", "expected"),
+    [
+        # Plots are named within their precinct, not on a street.
+        (address("Mysow", MYSOW, numbers="dz. 24/35"), ON_PLOT, Proximity.ADDRESS),
+        (address("Mysow", MYSOW, numbers="dz. 24/35"), TOWN_HOME, Proximity.UNCERTAIN),
+        (address("Mysow", MYSOW, numbers="dz. 24/36"), ON_PLOT, Proximity.UNCERTAIN),
+        (
+            address("Mysow", MYSOW, "ul. Woewo", WOEWO, numbers="dz. 24/35"),
+            ON_PLOT,
+            Proximity.ADDRESS,
+        ),
+        (
+            address("Mysow", MYSOW, "ul. Woewo", WOEWO, numbers="2, dz. 24/36"),
+            ON_PLOT,
+            Proximity.SAME_STREET,
+        ),
+        # The same number in another street's text is another precinct's.
+        (
+            address("Mysow", MYSOW, "ul. Nowa", "85702", numbers="dz. 24/35"),
+            ON_PLOT,
+            Proximity.SAME_LOCALITY,
+        ),
+    ],
+)
+def test_plot_under_the_house(
+    entry: dict[str, Any], location: Location, expected: Proximity
+) -> None:
+    assert classify(outage(entry), location) is expected
+
+
+PLOT_WATCH = Location("Mysow", MYSOW, "909601", plot="24/35")
+
+
+@pytest.mark.parametrize(
+    ("entry", "expected"),
+    [
+        (address("Mysow", MYSOW, numbers="dz. 24/35"), Proximity.ADDRESS),
+        (
+            address("Mysow", MYSOW, "ul. Woewo", WOEWO, numbers="1, dz. 24/35"),
+            Proximity.ADDRESS,
+        ),
+        (address("Mysow", MYSOW, numbers=None), Proximity.LOCALITY),
+        (address("Mysow", MYSOW, numbers="(wieś i kolonia)"), Proximity.UNCERTAIN),
+        (address("Mysow", MYSOW, numbers="5, 7"), Proximity.SAME_LOCALITY),
+        # The plot's street is not known: a whole street may be its own.
+        (address("Mysow", MYSOW, "ul. Woewo", WOEWO), Proximity.UNCERTAIN),
+        (
+            address("Mysow", MYSOW, "ul. Woewo", WOEWO, numbers="1, 3"),
+            Proximity.SAME_LOCALITY,
+        ),
+    ],
+)
+def test_watched_plot(entry: dict[str, Any], expected: Proximity) -> None:
+    assert classify(outage(entry), PLOT_WATCH) is expected

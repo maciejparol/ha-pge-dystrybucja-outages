@@ -146,11 +146,11 @@ def _headings(text: str) -> list[int]:
     return found
 
 
-def _on_street(numbers: HouseNumbers, house_number: str | None) -> Proximity:
-    if house_number is None:
+def _on_street(numbers: HouseNumbers, location: Location) -> Proximity:
+    if location.house_number is None:
         whole = numbers.match(None) is NumberMatch.ALL
         return Proximity.STREET if whole else Proximity.ADDRESS
-    return ON_STREET[numbers.match(house_number)]
+    return ON_STREET[numbers.match(location.house_number, location.plot)]
 
 
 @dataclass(frozen=True, slots=True)
@@ -182,16 +182,33 @@ class _Rest:
         )
 
 
+def _on_watched_plot(rest: _Rest, numbers: HouseNumbers, plot: str) -> Proximity:
+    """Relate a locality's text to a plot watched without an address.
+
+    The plot's street is not known: only numbers that leave it out make an
+    outage elsewhere in the locality.
+    """
+    if numbers.names_plot(plot):
+        return Proximity.ADDRESS
+    if rest.bare:
+        return Proximity.LOCALITY
+    specific = numbers.numbers or numbers.ranges or numbers.plots
+    return (
+        Proximity.SAME_LOCALITY if specific and not rest.area else Proximity.UNCERTAIN
+    )
+
+
 def _elsewhere(rest: _Rest, location: Location) -> Proximity:
     """Relate a locality whose text does not name the watched street."""
     if location.street is None and location.house_number is None:
         return Proximity.LOCALITY if rest.bare else Proximity.ADDRESS
     if rest.bare:
         return Proximity.LOCALITY
-    if location.street is not None:
+    # A plot is named within its precinct, which streets do not divide.
+    if location.street is not None and not rest.numbers.names_plot(location.plot):
         named = rest.names_follow and not (rest.lists_houses or rest.area)
         return Proximity.SAME_LOCALITY if named else Proximity.UNCERTAIN
-    match rest.numbers.match(location.house_number):
+    match rest.numbers.match(location.house_number, location.plot):
         case NumberMatch.LISTED:
             return Proximity.ADDRESS
         case NumberMatch.NOT_LISTED if not (rest.area or rest.names_follow):
@@ -219,7 +236,7 @@ class _Search:
                         _house_numbers(
                             text[match.end() : _name_start(text, match.end(), end)]
                         ),
-                        self.location.house_number,
+                        self.location,
                     )
                     for pattern in patterns
                     for match in pattern.finditer(self.folded, start, end)
@@ -232,6 +249,9 @@ class _Search:
             names_follow=stop < end,
             area=_AREA.search(self.folded, start, end) is not None,
         )
+        plot = self.location.plot
+        if plot is not None and self.location.house_number is None:
+            return _on_watched_plot(rest, _house_numbers(text[start:end]), plot)
         return _elsewhere(rest, self.location)
 
 

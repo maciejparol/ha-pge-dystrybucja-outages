@@ -1,6 +1,8 @@
 """Tests for adding, changing and tuning a watched address."""
 
 from collections.abc import Iterator
+from dataclasses import replace
+from typing import Any
 from unittest.mock import AsyncMock, patch
 
 from homeassistant.config_entries import SOURCE_USER, ConfigFlowResult
@@ -14,7 +16,9 @@ from custom_components.poland_power_outages.geocoding import (
     GeocodedPlace,
     GeocoderError,
     GugikGeocoder,
+    TooManyPlotsError,
 )
+from custom_components.poland_power_outages.operators.energa.operator import Energa
 from custom_components.poland_power_outages.operators.pge.api import (
     PgeDystrybucjaBlockedError,
     PgeDystrybucjaClient,
@@ -28,6 +32,7 @@ from custom_components.poland_power_outages.operators.tauron.api import (
     TauronConnectionError,
 )
 from custom_components.poland_power_outages.operators.tauron.operator import Tauron
+from custom_components.poland_power_outages.plots import Plot
 
 from .conftest import load_fixture
 
@@ -61,6 +66,12 @@ def mock_pge_serves() -> Iterator[AsyncMock]:
 @pytest.fixture(autouse=True)
 def mock_tauron_serves() -> Iterator[AsyncMock]:
     with patch.object(Tauron, "async_serves", autospec=True, return_value=None) as mock:
+        yield mock
+
+
+@pytest.fixture(autouse=True)
+def mock_energa_serves() -> Iterator[AsyncMock]:
+    with patch.object(Energa, "async_serves", autospec=True, return_value=None) as mock:
         yield mock
 
 
@@ -108,6 +119,7 @@ async def test_single_match(hass: HomeAssistant, mock_geocoder: AsyncMock) -> No
         "city": "Pino Guowo",
         "city_id": "9000625",
         "commune_id": "903405",
+        "commune": "Stemin",
         "street": None,
         "street_id": None,
         "house_number": "33",
@@ -117,6 +129,91 @@ async def test_single_match(hass: HomeAssistant, mock_geocoder: AsyncMock) -> No
     assert result["options"] == DEFAULT_OPTIONS
     assert result["result"].unique_id == "9000625--33"
     assert mock_geocoder.call_args.args[1:] == ("Pino Guowo 33",)
+
+
+async def test_plot_under_the_house(
+    hass: HomeAssistant, mock_geocoder: AsyncMock, plot_finder: AsyncMock
+) -> None:
+    plot_finder.side_effect = None
+    plot_finder.return_value = Plot("903405_2.0001.83", "83")
+    mock_geocoder.return_value = places("village_house")
+    flow_id = await start(hass)
+
+    result = await hass.config_entries.flow.async_configure(
+        flow_id, {"address": "Pino Guowo 33"}
+    )
+    result = await choose_operator(hass, result)
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert (result["data"]["plot"], result["data"]["plot_id"]) == (
+        "83",
+        "903405_2.0001.83",
+    )
+    assert plot_finder.call_args.args[1:] == (
+        pytest.approx(16.609),
+        pytest.approx(28.589),
+    )
+
+
+async def test_no_plot_for_a_street(
+    hass: HomeAssistant, mock_geocoder: AsyncMock, plot_finder: AsyncMock
+) -> None:
+    mock_geocoder.return_value = places("town_street")
+    flow_id = await start(hass)
+    result = await hass.config_entries.flow.async_configure(
+        flow_id, {"address": "Chyrno, Trikuty"}
+    )
+    result = await choose_operator(hass, result)
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert "plot" not in result["data"]
+    assert not plot_finder.called
+
+
+async def test_plot_without_an_address(
+    hass: HomeAssistant, plot_finder: AsyncMock
+) -> None:
+    (village,) = places("village_house")
+    plot = Plot("903405_2.0001.24/35", "24/35")
+    with patch.object(
+        GugikGeocoder,
+        "_async_find_plots",
+        autospec=True,
+        return_value=[replace(village, house_number=None, plot=plot)],
+    ) as find:
+        flow_id = await start(hass)
+        result = await hass.config_entries.flow.async_configure(
+            flow_id, {"address": "Pino Guowo, dz. 24/35"}
+        )
+    assert find.call_args.args[1:] == ("Pino Guowo 24/35",)
+    assert result["description_placeholders"] == {"address": "Pino Guowo, dz. 24/35"}
+    result = await choose_operator(hass, result)
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["title"] == "Pino Guowo, dz. 24/35"
+    assert result["data"]["house_number"] is None
+    assert (result["data"]["plot"], result["data"]["plot_id"]) == (
+        "24/35",
+        "903405_2.0001.24/35",
+    )
+    assert result["result"].unique_id == "9000625-plot-903405_2.0001.24/35"
+    assert not plot_finder.called
+
+
+@pytest.mark.parametrize(
+    ("answer", "error"),
+    [
+        ({"return_value": []}, "plot_not_found"),
+        ({"side_effect": TooManyPlotsError(11)}, "too_many_plots"),
+    ],
+)
+async def test_plot_errors(
+    hass: HomeAssistant, answer: dict[str, Any], error: str
+) -> None:
+    with patch.object(GugikGeocoder, "_async_find_plots", autospec=True, **answer):
+        flow_id = await start(hass)
+        result = await hass.config_entries.flow.async_configure(
+            flow_id, {"address": "Stemin, dz. 1"}
+        )
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] == {"address": error}
 
 
 async def test_ambiguous_address(hass: HomeAssistant, mock_geocoder: AsyncMock) -> None:
@@ -129,13 +226,32 @@ async def test_ambiguous_address(hass: HomeAssistant, mock_geocoder: AsyncMock) 
     )
     assert result["type"] is FlowResultType.FORM
     assert result["step_id"] == "place"
-    assert result["description_placeholders"] == {"count": "15"}
 
     result = await hass.config_entries.flow.async_configure(flow_id, {"place": "1"})
     result = await choose_operator(hass, result)
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["data"]["city_id"] == candidates[1].city_id
     assert result["title"] == "Nowa Rakno 5"
+
+
+async def test_similar_address_is_confirmed(
+    hass: HomeAssistant, mock_geocoder: AsyncMock
+) -> None:
+    """A single match that is not exact is not taken without asking."""
+    (place,) = places("village_house")
+    mock_geocoder.return_value = [replace(place, exact=False)]
+    flow_id = await start(hass)
+
+    result = await hass.config_entries.flow.async_configure(
+        flow_id, {"address": "Pino Guowo 3"}
+    )
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "place"
+
+    result = await hass.config_entries.flow.async_configure(flow_id, {"place": "0"})
+    result = await choose_operator(hass, result)
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["title"] == "Pino Guowo 33"
 
 
 async def test_district_alone(hass: HomeAssistant, mock_geocoder: AsyncMock) -> None:
@@ -360,6 +476,7 @@ async def test_operators_offered(hass: HomeAssistant, mock_geocoder: AsyncMock) 
     assert [option["label"] for option in selector.config["options"]] == [
         "PGE Dystrybucja",
         "TAURON Dystrybucja",
+        "Energa Operator",
     ]
 
 

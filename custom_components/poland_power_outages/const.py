@@ -7,6 +7,7 @@ from zoneinfo import ZoneInfo
 DOMAIN: Final = "poland_power_outages"
 
 GEOCODER_URL: Final = "https://services.gugik.gov.pl/uug/"
+PLOT_SERVICE_URL: Final = "https://uldk.gugik.gov.pl/"
 
 USER_AGENT: Final = "HomeAssistant-PowerOutagesPoland"
 HTTP_TIMEOUT: Final = 30.0
@@ -18,9 +19,12 @@ CONF_OPERATOR: Final = "operator"
 CONF_CITY: Final = "city"
 CONF_CITY_ID: Final = "city_id"
 CONF_COMMUNE_ID: Final = "commune_id"
+CONF_COMMUNE: Final = "commune"
 CONF_STREET: Final = "street"
 CONF_STREET_ID: Final = "street_id"
 CONF_HOUSE_NUMBER: Final = "house_number"
+CONF_PLOT: Final = "plot"
+CONF_PLOT_ID: Final = "plot_id"
 
 CONF_SCOPE: Final = "scope"
 CONF_INCLUDE_UNCERTAIN: Final = "include_uncertain"

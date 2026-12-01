@@ -8,6 +8,7 @@ import logging
 from typing import Any, NotRequired, Self, TypedDict
 
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import CONF_LATITUDE, CONF_LONGITUDE
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
 from homeassistant.helpers import device_registry as dr, issue_registry as ir
 from homeassistant.helpers.event import async_track_point_in_time
@@ -19,11 +20,14 @@ from homeassistant.util.hass_dict import HassKey
 from .const import (
     CONF_CITY,
     CONF_CITY_ID,
+    CONF_COMMUNE,
     CONF_COMMUNE_ID,
     CONF_HOUSE_NUMBER,
     CONF_INCLUDE_UNCERTAIN,
     CONF_LOOKAHEAD_DAYS,
     CONF_OUTAGE_KINDS,
+    CONF_PLOT,
+    CONF_PLOT_ID,
     CONF_REMINDER_HOURS,
     CONF_SCOPE,
     CONF_SHOW_REVOKED,
@@ -48,6 +52,7 @@ from .operators import (
     Report,
     Watch,
 )
+from .plots import Plot
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -299,7 +304,28 @@ def location_from_data(data: Mapping[str, Any]) -> Location:
         street=data.get(CONF_STREET),
         street_id=data.get(CONF_STREET_ID),
         house_number=data.get(CONF_HOUSE_NUMBER),
+        plot=data.get(CONF_PLOT),
+        plot_id=data.get(CONF_PLOT_ID),
+        commune=data.get(CONF_COMMUNE),
     )
+
+
+def lacks_plot(data: Mapping[str, Any]) -> bool:
+    """Return whether the plot under a house was not looked up yet."""
+    return (
+        CONF_PLOT_ID not in data
+        and data.get(CONF_HOUSE_NUMBER) is not None
+        and data.get(CONF_LATITUDE) is not None
+        and data.get(CONF_LONGITUDE) is not None
+    )
+
+
+def plot_data(plot: Plot | None) -> dict[str, str | None]:
+    """Return what a config entry keeps of the plot under its house."""
+    return {
+        CONF_PLOT: plot.number if plot else None,
+        CONF_PLOT_ID: plot.identifier if plot else None,
+    }
 
 
 class OutagesCoordinator(DataUpdateCoordinator[OutagesData]):

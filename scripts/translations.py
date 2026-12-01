@@ -42,7 +42,9 @@ TEXT = {
         "address_data_description": (
             "Locality, street and house number. Leave out the house number to "
             "watch a whole street, or the street and number to watch a whole "
-            "locality."
+            "locality. For a plot without an address, enter its precinct "
+            "(obręb) and number, e.g. `Nowa Wieś, dz. 24/35`, or its full "
+            "identifier from the land register."
         ),
     },
     "pl": {
@@ -75,7 +77,10 @@ TEXT = {
         "address_data": "Adres",
         "address_data_description": (
             "Miejscowość, ulica i numer domu. Pomiń numer, żeby obserwować całą "
-            "ulicę, albo ulicę i numer, żeby obserwować całą miejscowość."
+            "ulicę, albo ulicę i numer, żeby obserwować całą miejscowość. Dla "
+            "działki bez adresu podaj obręb i numer działki, np. "
+            "`Nowa Wieś, dz. 24/35`, albo jej pełny identyfikator z ewidencji "
+            "gruntów."
         ),
     },
 }
@@ -87,8 +92,9 @@ STRINGS = {
             "reconfigure_title": "Change the address",
             "place_title": "Choose the address",
             "place_description": (
-                "{count} places match. If yours is not listed, go back and add "
-                "the commune or county to the address."
+                "Choose the address you meant. Where there is no exact match, "
+                "similar ones are listed. If yours is not among them, go back "
+                "and correct the address, or add the commune or county."
             ),
             "place_data": "Address",
             "operator_title": "Operator",
@@ -102,10 +108,21 @@ STRINGS = {
             ),
             "operator_data": "Operator",
             "address_not_found": (
-                "No such address was found. Check the spelling, or add the commune."
+                "No such address was found. Check the spelling, or add the "
+                "commune. If the house has no number in the address register, "
+                "leave out the number to watch the whole street."
             ),
             "geocoder_unavailable": (
                 "The address lookup service (GUGiK) is not responding. Try again later."
+            ),
+            "plot_not_found": (
+                "No such plot was found. Check the precinct (obręb) and the plot "
+                "number, or enter the plot's full identifier from the land register."
+            ),
+            "too_many_plots": (
+                "Too many plots have this precinct name and number. Enter the "
+                "plot's full identifier from the land register, which Geoportal "
+                "shows."
             ),
             "cannot_connect": (
                 "The outage list of this operator is not responding. Try again later."
@@ -200,10 +217,10 @@ STRINGS = {
             "region_unknown_title": "No {operator} outages near {location}",
             "region_unknown_description": (
                 "{operator} has not published any outage near {location} yet, "
-                "so it is not known which of its areas serves the address. The "
-                "integration keeps checking, less and less often, and picks the "
-                "area up as soon as an outage is published nearby; this message "
-                "then disappears by itself.\n\n"
+                "so it is not known yet whether and where it serves the address. "
+                "The integration keeps checking and picks it up as soon as an "
+                "outage is published nearby; this message then disappears by "
+                "itself.\n\n"
                 "If {operator} does not serve the address, nothing will ever be "
                 "reported for it: reconfigure it (⋮ → Reconfigure) and choose "
                 "the operator named on the electricity bill."
@@ -223,8 +240,9 @@ STRINGS = {
             "reconfigure_title": "Zmień adres",
             "place_title": "Wybierz adres",
             "place_description": (
-                "Znaleziono pasujące miejsca: {count}. Jeśli nie ma wśród nich "
-                "twojego, wróć i dopisz do adresu gminę lub powiat."
+                "Wybierz adres, o który chodzi. Gdy nie ma dokładnie takiego, "
+                "lista pokazuje podobne. Jeśli twojego na niej nie ma, wróć i "
+                "popraw adres albo dopisz gminę lub powiat."
             ),
             "place_data": "Adres",
             "operator_title": "Operator",
@@ -238,11 +256,21 @@ STRINGS = {
             ),
             "operator_data": "Operator",
             "address_not_found": (
-                "Nie znaleziono takiego adresu. Sprawdź pisownię albo dopisz gminę."
+                "Nie znaleziono takiego adresu. Sprawdź pisownię albo dopisz "
+                "gminę. Jeśli dom nie ma numeru w rejestrze adresów, pomiń numer, "
+                "żeby obserwować całą ulicę."
             ),
             "geocoder_unavailable": (
                 "Usługa wyszukiwania adresów (GUGiK) nie odpowiada. "
                 "Spróbuj ponownie później."
+            ),
+            "plot_not_found": (
+                "Nie znaleziono takiej działki. Sprawdź obręb i numer działki albo "
+                "podaj jej pełny identyfikator z ewidencji gruntów."
+            ),
+            "too_many_plots": (
+                "Działek o tej nazwie obrębu i numerze jest zbyt wiele. Podaj pełny "
+                "identyfikator działki z ewidencji gruntów; pokazuje go Geoportal."
             ),
             "cannot_connect": (
                 "Lista wyłączeń tego operatora nie odpowiada. Spróbuj ponownie później."
@@ -341,9 +369,9 @@ STRINGS = {
             ),
             "region_unknown_description": (
                 "Operator {operator} nie opublikował jeszcze żadnego wyłączenia "
-                "w pobliżu adresu {location}, więc nie wiadomo, który z jego "
-                "rejonów obsługuje ten adres. Integracja dalej to sprawdza, coraz "
-                "rzadziej, i ustali rejon, gdy tylko w pobliżu pojawi się jakieś "
+                "w pobliżu adresu {location}, więc nie wiadomo jeszcze, czy i w "
+                "którym rejonie obsługuje ten adres. Integracja dalej to "
+                "sprawdza i ustali to, gdy tylko w pobliżu pojawi się jakieś "
                 "wyłączenie; wtedy ten komunikat zniknie sam.\n\n"
                 "Jeśli ten adres obsługuje inny operator, integracja nic dla "
                 "niego nie zgłosi. W ustawieniach integracji zmień konfigurację "
@@ -407,6 +435,8 @@ def build(language: str) -> dict:
             },
             "error": {
                 "address_not_found": c["address_not_found"],
+                "plot_not_found": c["plot_not_found"],
+                "too_many_plots": c["too_many_plots"],
                 "geocoder_unavailable": c["geocoder_unavailable"],
                 "cannot_connect": c["cannot_connect"],
                 "feed_blocked": c["feed_blocked"],
