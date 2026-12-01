@@ -27,12 +27,11 @@ Energa Operator, Enea Operator and Stoen Operator.
 
 </div>
 
-> 🇵🇱 **Po polsku:** integracja pokazuje planowane wyłączenia prądu i bieżące
-> awarie ogłaszane przez operatorów sieci dystrybucyjnych (PGE Dystrybucja,
-> TAURON Dystrybucja, Energa Operator, Enea Operator i Stoen Operator) dla
-> wybranego adresu, z kartą na
-> dashboard, kalendarzem i powiadomieniami na telefon. Interfejs jest po
-> polsku. [Skrócona instrukcja po polsku ↓](#po-polsku)
+> 🇵🇱 **Po polsku:** pełna instrukcja jest w [README.pl.md](README.pl.md).
+> Integracja pokazuje planowane wyłączenia prądu i awarie ogłaszane przez
+> operatorów systemów dystrybucyjnych dla wybranego adresu, z kartą na
+> dashboard, kalendarzem i powiadomieniami na telefon, a jej interfejs jest
+> po polsku.
 
 ## Contents
 
@@ -51,7 +50,6 @@ Energa Operator, Enea Operator and Stoen Operator.
 - [FAQ and troubleshooting](#faq-and-troubleshooting)
 - [Removal](#removal)
 - [Privacy](#privacy)
-- [Po polsku](#po-polsku)
 - [Contributing](#contributing)
 
 ## Features
@@ -609,32 +607,6 @@ each user's language.
   street, and, once, the house number, to find TAURON's id of the house;
   afterwards only the commune is asked for.
 - Diagnostics redact the address, its coordinates, its plot and the entry title.
-
-## Po polsku
-
-**Instalacja:** HACS → ⋮ → *Custom repositories* → dodaj
-`https://github.com/maciejparol/ha-poland-power-outages` jako *Integration*,
-pobierz *Power Outages Poland* i zrestartuj Home Assistant.
-
-**Konfiguracja:** *Ustawienia → Urządzenia oraz usługi → Dodaj integrację →
-Power Outages Poland* i wpisz adres, np. `Łódź, Piotrkowska 104`, wieś z numerem
-domu, jeśli nie ma tam ulic, albo samą ulicę lub miejscowość, żeby obserwować
-całą, a potem wybierz operatora systemu dystrybucyjnego (OSD) z rachunku za
-prąd. Każdy kolejny adres (działka, rodzice) dodajesz osobno. W opcjach
-ustawisz, jak daleko od adresu wyłączenie jeszcze się liczy (adres, ulica,
-miejscowość, gmina), czy zgłaszać niepewne dopasowania, rodzaje wyłączeń
-i horyzont.
-
-**Dashboard:** *Ustawienia → Dashboardy → Dodaj dashboard → Power Outages Poland*,
-albo karta *Power Outages Poland* na dowolnym dashboardzie.
-
-**Powiadomienia:** zaimportuj [blueprint](#notifications-blueprint), wybierz
-encję *Zmiany w wyłączeniach*, telefon i język wiadomości.
-
-<p>
-  <img alt="Karta podczas awarii" src="docs/images/card-failure-pl.png" width="400">
-  <img alt="Karta z planowanymi wyłączeniami" src="docs/images/card-planned-pl.png" width="400">
-</p>
 
 ## Contributing
 
