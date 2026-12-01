@@ -25,7 +25,6 @@ import {
 import { cardStyles } from "./styles";
 
 export const CARD_TYPE = "poland-power-outages-card";
-const OUTAGES_PAGE = "https://pgedystrybucja.pl/wylaczenia/planowane-wylaczenia";
 const CLOCK_MS = 30_000;
 const RESUBSCRIBE_MS = 2_000;
 const DEFAULT_MAX_ITEMS = 5;
@@ -329,16 +328,20 @@ export class PowerOutagesCard extends LitElement {
           ${
             this.config?.show_addresses
               ? html`<div class="addresses">
-                  ${outage.addresses
-                    .map((address) =>
-                      [
-                        [address.city, address.street].filter(Boolean).join(", "),
-                        address.numbers,
-                      ]
-                        .filter(Boolean)
-                        .join(": "),
-                    )
-                    .join(" · ")}
+                  ${
+                    outage.addresses.length
+                      ? outage.addresses
+                          .map((address) =>
+                            [
+                              [address.city, address.street].filter(Boolean).join(", "),
+                              address.numbers,
+                            ]
+                              .filter(Boolean)
+                              .join(": "),
+                          )
+                          .join(" · ")
+                      : outage.description
+                  }
                 </div>`
               : nothing
           }
@@ -360,9 +363,12 @@ export class PowerOutagesCard extends LitElement {
     return html`
       <div class="footer">
         <span>
+          <span class="operator">${data.operator.name}</span> ·
           ${
-            data.region
-              ? html`<span class="region">${t("region", { name: data.region })}</span>
+            data.area
+              ? html`<span class="area"
+                    >${t(`area.${data.area.kind}`, { name: data.area.name })}</span
+                  >
                   · `
               : nothing
           }
@@ -373,11 +379,11 @@ export class PowerOutagesCard extends LitElement {
           }
         </span>
         <a
-          href=${OUTAGES_PAGE}
+          href=${data.operator.page}
           target="_blank"
           rel="noreferrer"
-          title=${t("link.pge")}
-          aria-label=${t("link.pge")}
+          title=${t("link.operator", { operator: data.operator.name })}
+          aria-label=${t("link.operator", { operator: data.operator.name })}
           ><ha-icon icon="mdi:open-in-new"></ha-icon
         ></a>
       </div>

@@ -17,6 +17,7 @@ description = "Install the Python and card dependencies and the git hooks"
 run = [
   "uv sync",
   "pnpm --dir frontend install",
+  "pnpm --dir frontend run build",
   "uv run pre-commit install",
 ]
 
@@ -54,6 +55,7 @@ run = "uv run python scripts/translations.py"
 
 [tasks.dev]
 description = "Start Home Assistant with the integration at http://localhost:8123"
+depends = ["build"]
 run = [
   "mkdir -p .devhome",
   "test -f .devhome/configuration.yaml || cp dev/configuration.yaml .devhome/",

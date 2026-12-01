@@ -16,7 +16,7 @@ export interface OutageWindow {
 }
 
 export interface Outage {
-  id: number;
+  id: string;
   kind: Kind;
   proximity: Proximity;
   revoked: boolean;
@@ -28,7 +28,8 @@ export interface Outage {
 
 export interface LocationOutages {
   title: string;
-  region: string | null;
+  operator: { name: string; page: string };
+  area: { kind: "region" | "commune"; name: string } | null;
   fetched_at: string;
   last_update_success: boolean;
   scope: string;
@@ -93,8 +94,7 @@ export const status = (data: LocationOutages, now: Date): Status => {
   return { power: "on", next };
 };
 
-const slotKey = (slot: Slot) =>
-  `${String(slot.outage.id)}@${String(slot.start.getTime())}`;
+const slotKey = (slot: Slot) => `${slot.outage.id}@${String(slot.start.getTime())}`;
 
 /** The windows to list below the status: everything not already shown in it. */
 export const listed = (data: LocationOutages, now: Date): Slot[] => {

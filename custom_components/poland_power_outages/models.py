@@ -64,7 +64,9 @@ class OutageAddress:
 class Outage:
     """One published outage, planned or a failure."""
 
-    id: int
+    id: str
+    """The operator's identifier, unique among its outages."""
+
     uuid: str | None
     kind: OutageKind
     type_code: object

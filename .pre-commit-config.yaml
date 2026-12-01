@@ -14,12 +14,9 @@ repos:
         args: [--allow-multiple-documents, --unsafe]  # pnpm-lock, blueprint !input
       - id: detect-private-key
       - id: end-of-file-fixer
-        exclude: &bundle ^custom_components/poland_power_outages/www/
       - id: mixed-line-ending
         args: [--fix=lf]
-        exclude: *bundle
       - id: trailing-whitespace
-        exclude: *bundle
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
     rev: v0.17.6
@@ -75,10 +72,4 @@ repos:
         entry: pnpm --dir frontend run typecheck
         language: system
         files: ^frontend/
-        pass_filenames: false
-      - id: card-bundle
-        name: card bundle matches its sources
-        entry: pnpm --dir frontend run build
-        language: system
-        files: ^(frontend/|custom_components/poland_power_outages/(manifest\.json|www/))
         pass_filenames: false

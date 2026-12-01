@@ -53,7 +53,50 @@ describe("poland-power-outages-card", () => {
     expect(shown).toContain("Awaria zasilania");
     expect(shown).toContain("Przewidywany powrót prądu 09:00 (za 30 minut)");
     expect(shown).toContain("czw., 3 gru");
-    expect(shown).toContain("Rejon Trynina-Steno");
+    expect(shown).toContain("PGE Dystrybucja · Rejon Trynina-Steno");
+  });
+
+  it("links to the outages of the address's operator", async () => {
+    const card = await mount(hass("en", subscribe), { device_id: "dev1" });
+    listener?.({
+      ...data([]),
+      operator: { name: "TAURON Dystrybucja", page: "https://example.com/outages" },
+    });
+    await card.updateComplete;
+    const link = card.shadowRoot?.querySelector("a");
+    expect(link?.getAttribute("href")).toBe("https://example.com/outages");
+    expect(link?.getAttribute("title")).toBe(
+      "Outages on the TAURON Dystrybucja website",
+    );
+  });
+
+  it("names a commune where the operator's areas are communes", async () => {
+    const card = await mount(hass("pl", subscribe), { device_id: "dev1" });
+    listener?.({
+      ...data([]),
+      operator: { name: "TAURON Dystrybucja", page: "https://example.com/outages" },
+      area: { kind: "commune", name: "Walim" },
+    });
+    await card.updateComplete;
+    expect(text(card)).toContain("TAURON Dystrybucja · Gmina Walim");
+  });
+
+  it("shows the description where an operator lists no addresses", async () => {
+    const card = await mount(hass("en", subscribe), {
+      device_id: "dev1",
+      show_addresses: true,
+    });
+    listener?.(
+      data([
+        {
+          ...outage(),
+          addresses: [],
+          description: "Pino Guowo: Mymki 2-2a, Dirina 10.",
+        },
+      ]),
+    );
+    await card.updateComplete;
+    expect(text(card)).toContain("Pino Guowo: Mymki 2-2a, Dirina 10.");
   });
 
   it("subscribes again after the integration reloads", async () => {

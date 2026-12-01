@@ -63,7 +63,7 @@ pick up the new build without clearing their cache.
 | --- | --- |
 | `custom_components/poland_power_outages/` | The integration. `models`, `house_numbers`, `matching`, `geocoding` and everything in `operators/` do not depend on Home Assistant. |
 | `custom_components/poland_power_outages/operators/` | One package per distribution system operator: its client and how its publications are read. |
-| `custom_components/poland_power_outages/www/` | The built card. Generated: do not edit. |
+| `custom_components/poland_power_outages/www/` | The built card, made by `mise run build`. Not committed. |
 | `frontend/` | The card and dashboard strategy: TypeScript, Lit, esbuild, vitest. |
 | `blueprints/` | The notifications blueprint. |
 | `scripts/translations.py` | The source of `strings.json` and `translations/`. |
@@ -77,11 +77,13 @@ pick up the new build without clearing their cache.
   belongs in `scripts/translations.py` and the card's `localize.ts`.
 - Change user-facing text in `scripts/translations.py`, then run
   `mise run translations`. The pre-commit hook rejects stale files.
-- The built card is committed so HACS users get it. The pre-commit hook
-  rebuilds it and fails if the result differs from what is staged.
+- The card is built, not committed: `mise run setup`, `mise run build` and
+  `mise run dev` build it locally, and the release workflow builds it into
+  the zip that HACS installs.
 - New functionality and every fix come with tests in the automated suites.
   A new house number phrasing gets a case in `tests/test_house_numbers.py`;
-  a matching rule gets one in `tests/test_matching.py`.
+  a matching rule gets one in the operator's tests, e.g.
+  `tests/test_pge_matching.py`.
 - Commit messages: a short imperative subject, a body that explains why.
 
 ## Pull requests
@@ -118,3 +120,27 @@ To release, open the draft under **Releases**, review the notes and publish
 it; the tag is created then. Published releases are immutable. For another
 version than the labels give, run the workflow by hand with that version:
 **Actions → Release draft → Run workflow**.
+
+## Maintainers and access
+
+The project has one maintainer, [@maciejparol](https://github.com/maciejparol),
+the only person with write access to the repository, its settings and its
+releases. The maintainer reviews and merges pull requests, publishes
+releases and handles vulnerability reports ([SECURITY.md](SECURITY.md)).
+
+Write access is granted only to a contributor whose earlier contributions
+the maintainer has reviewed, and only after the maintainer reviews the
+request; anyone granted it is listed here.
+
+## Dependencies
+
+The integration has no runtime requirements: it uses only what Home
+Assistant ships, and installing it downloads nothing else. The card bundles
+its few production dependencies. Development tools are pinned in
+[`mise.toml`](mise.toml), [`.python-version`](.python-version) and
+[`.nvmrc`](.nvmrc); Python packages are locked in [`uv.lock`](uv.lock) and
+the card's in [`frontend/pnpm-lock.yaml`](frontend/pnpm-lock.yaml).
+
+A new dependency needs a reason that a few lines of code cannot give, and an
+OSI-approved license. Dependabot proposes updates of every ecosystem weekly,
+a week after their release, and CI checks each update like any other change.

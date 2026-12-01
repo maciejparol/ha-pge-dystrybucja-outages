@@ -53,6 +53,7 @@ async def test_one_event_per_window(
 ) -> None:
     freezer.move_to(DURING_FAILURE)
     stonowo = {
+        "operator": "pge",
         "city": "Stonowo",
         "city_id": "9001199",
         "commune_id": "903603",
@@ -84,6 +85,7 @@ async def test_cancelled_outages(
 ) -> None:
     freezer.move_to(DURING_FAILURE)
     zinek = {
+        "operator": "pge",
         "city": "Kolonia Zinek",
         "city_id": "9000601",
         "commune_id": "903401",

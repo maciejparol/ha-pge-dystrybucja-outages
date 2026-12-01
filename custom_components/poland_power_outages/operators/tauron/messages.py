@@ -1,0 +1,297 @@
+"""Finding a watched place in the text of a TAURON Dystrybucja outage.
+
+TAURON's dispatchers write the affected places by hand, each region in its
+own way::
+
+    Wyrzyki Dolne: Lipowa Od 2 do 20 oraz od 1 do 11, Polna 138.
+    Wyrzyki Dolne ul. Krótka 15-19 i 14-18a, ul. Długa 27A, dz. nr 573/1.
+    Brzozowo ulica Szkolna, Leśna
+    Kępa Wielka od nr 27 do 48, 60A, od nr 62 do 72.
+    Wyrzyki Górne: Polna, Krótka, Brzozowo: Szkolna.
+    Kępa PODLESIE
+    MIEJSCOWOŚCI KĘPA ULICE LEŚNA, POLNA
+
+Rather than turn every text into a list of addresses, a text is searched
+for one place: its locality, then its street, then the house numbers
+written after the street. Plots, estates, hamlets and prose make the
+result uncertain: a missed outage is worse than a false alarm.
+"""
+
+from collections.abc import Iterable
+from dataclasses import dataclass
+from functools import cache
+import re
+from typing import Final
+import unicodedata
+
+from ...house_numbers import HouseNumbers, NumberMatch
+from ...matching import ON_STREET, Location, Proximity
+from .models import TauronOutage
+
+_SEPARATORS: Final = r"[\s\-\u2010-\u2015.]+"
+_STREET_PREFIX: Final = re.compile(r"^(?:ul|al|pl|os)\.?\s+", re.IGNORECASE)
+_TOKEN: Final = re.compile(r"\d+|[^\W\d_]+|[^\w\s]")
+_NOT_A_NAME: Final = re.compile(
+    r"od|do|nr|numer\w*|oraz|i|parzyst\w*|nieparzyst\w*|dz|dzialk\w*|konca"
+    r"|posesj\w*|budyn\w*|blok\w*|lokal\w*|ul|ulic\w*|al|alej\w*|pl|plac"
+    r"|miejscowos\w*|w|we|z|ze|na|przy"
+)
+_AREA: Final = re.compile(
+    r"(?<![a-z])(?:osiedl\w*|os|przysiol\w*|koloni\w*|kierun\w*|okolic\w*"
+    r"|czesc\w*|rejon\w*)(?![a-z])"
+)
+_TOWARDS: Final = re.compile(r"kierun\w*\W*$")
+_STREET_KEYWORD: Final = re.compile(
+    r"\b(?:ul|ulic\w*|al|alej\w*|pl|plac|miejscowo[sś]\w*|w|we)\b\.?:?", re.IGNORECASE
+)
+_CONNECTORS: Final = frozenset({"nad", "pod", "w", "z", "na", "przy", "i"})
+_STREET_WORDS: Final = frozenset({"ul", "ulica", "ulice", "ulicy"})
+
+_MAX_SUFFIX_LETTERS: Final = 2
+_MIN_NAME_AFTER_NUMBER: Final = 3
+_MIN_SURNAME: Final = 4
+_SHORT_WORD: Final = 4
+
+
+@cache
+def _fold_char(char: str) -> str:
+    folded = char.casefold().replace("ł", "l")
+    return unicodedata.normalize("NFKD", folded)[:1] or char
+
+
+def _fold(text: str) -> str:
+    """Casefold and drop diacritics, one character for one."""
+    return "".join(_fold_char(char) for char in text)
+
+
+def _words(name: str) -> list[str]:
+    return [word for word in re.split(_SEPARATORS, _fold(name)) if word]
+
+
+def _pattern(name: str) -> re.Pattern[str] | None:
+    if not (words := _words(name)):
+        return None
+    body = _SEPARATORS.join(re.escape(word) for word in words)
+    return re.compile(rf"(?<![0-9a-z]){body}(?![0-9a-z])")
+
+
+def _inflected_pattern(name: str) -> re.Pattern[str] | None:
+    """Match a locality declined after "w": "w Nowym Targu" for "Nowy Targ"."""
+    if not (words := _words(name)):
+        return None
+    stems = [
+        re.escape(word[: max(3, len(word) - (2 if len(word) > _SHORT_WORD else 1))])
+        + "[a-z]{0,4}"
+        for word in words
+    ]
+    body = _SEPARATORS.join(stems)
+    return re.compile(rf"(?<![0-9a-z])we?\s+{body}(?![0-9a-z])")
+
+
+def _is_name(word: str) -> bool:
+    return word[:1].isupper() and not _NOT_A_NAME.fullmatch(_fold(word))
+
+
+def _name_start(text: str, start: int, end: int) -> int:
+    """Return where the next street or locality name begins, or ``end``."""
+    tokens = list(_TOKEN.finditer(text, start, end))
+    previous = ""
+    for index, token in enumerate(tokens):
+        value = token.group()
+        if value.isdigit():
+            following = tokens[index + 1].group() if index + 1 < len(tokens) else ""
+            # "3 Maja", "11 Listopada": a name that starts with a number.
+            if (
+                previous == "separator"
+                and len(following) >= _MIN_NAME_AFTER_NUMBER
+                and _is_name(following)
+            ):
+                return token.start()
+            previous = "digit"
+        elif value[0].isalpha():
+            suffix = (
+                len(value) <= _MAX_SUFFIX_LETTERS
+                and value.isupper()
+                and previous == "digit"
+            )
+            if _is_name(value) and not suffix:
+                return token.start()
+            previous = "word"
+        elif value in ",;:":
+            previous = "separator"
+    return end
+
+
+def _house_numbers(text: str) -> HouseNumbers:
+    return HouseNumbers.parse(_STREET_KEYWORD.sub(" ", text))
+
+
+def _headings(text: str) -> list[int]:
+    """Return where localities written as ``"Name:"`` begin."""
+    found: list[int] = []
+    for match in re.finditer(r"(?:^|(?<=[,;.\n]))[ \t]*([^,;.:\n]+?)[ \t]*:", text):
+        words = match.group(1).split()
+        while words and _fold(words[-1]) in _STREET_WORDS:
+            words.pop()
+        if (
+            words
+            and words[0][:1].isupper()
+            and all(
+                not any(char.isdigit() for char in word)
+                and (word[:1].isupper() or word in _CONNECTORS)
+                for word in words
+            )
+        ):
+            found.append(match.start(1))
+    return found
+
+
+def _on_street(numbers: HouseNumbers, house_number: str | None) -> Proximity:
+    if house_number is None:
+        whole = numbers.match(None) is NumberMatch.ALL
+        return Proximity.STREET if whole else Proximity.ADDRESS
+    return ON_STREET[numbers.match(house_number)]
+
+
+@dataclass(frozen=True, slots=True)
+class _Rest:
+    """What a text says about a locality besides the watched street."""
+
+    numbers: HouseNumbers
+    """Numbers written right after the locality, before any name."""
+
+    names_follow: bool
+    """Streets, hamlets or other places are named."""
+
+    area: bool
+    """Estates, hamlets, parts or surroundings are spoken of."""
+
+    @property
+    def lists_houses(self) -> bool:
+        """Return whether house numbers or plots are given."""
+        numbers = self.numbers
+        return bool(numbers.numbers or numbers.ranges or numbers.plots)
+
+    @property
+    def bare(self) -> bool:
+        """Return whether the locality is named and nothing else."""
+        return (
+            self.numbers.is_unrestricted
+            and not self.numbers.remainder
+            and not (self.area or self.names_follow)
+        )
+
+
+def _elsewhere(rest: _Rest, location: Location) -> Proximity:
+    """Relate a locality whose text does not name the watched street."""
+    if location.street is None and location.house_number is None:
+        return Proximity.LOCALITY if rest.bare else Proximity.ADDRESS
+    if rest.bare:
+        return Proximity.LOCALITY
+    if location.street is not None:
+        named = rest.names_follow and not (rest.lists_houses or rest.area)
+        return Proximity.SAME_LOCALITY if named else Proximity.UNCERTAIN
+    match rest.numbers.match(location.house_number):
+        case NumberMatch.LISTED:
+            return Proximity.ADDRESS
+        case NumberMatch.NOT_LISTED if not (rest.area or rest.names_follow):
+            return Proximity.SAME_LOCALITY
+    return Proximity.UNCERTAIN
+
+
+@dataclass(frozen=True, slots=True)
+class _Search:
+    """A text and what to look for in it."""
+
+    text: str
+    folded: str
+    location: Location
+    streets: tuple[list[re.Pattern[str]], list[re.Pattern[str]]]
+    """Patterns of the watched street, then fallbacks by its surname."""
+
+    def in_locality(self, start: int, end: int) -> Proximity:
+        """Relate the part of the text about the watched locality."""
+        text = self.text
+        if self.location.street is not None:
+            for patterns in self.streets:
+                found = [
+                    _on_street(
+                        _house_numbers(
+                            text[match.end() : _name_start(text, match.end(), end)]
+                        ),
+                        self.location.house_number,
+                    )
+                    for pattern in patterns
+                    for match in pattern.finditer(self.folded, start, end)
+                ]
+                if found:
+                    return min(found, key=lambda proximity: proximity.rank)
+        stop = _name_start(text, start, end)
+        rest = _Rest(
+            numbers=_house_numbers(text[start:stop]),
+            names_follow=stop < end,
+            area=_AREA.search(self.folded, start, end) is not None,
+        )
+        return _elsewhere(rest, self.location)
+
+
+def _street_patterns(
+    location: Location, street_names: Iterable[str]
+) -> tuple[list[re.Pattern[str]], list[re.Pattern[str]]]:
+    names = [
+        _STREET_PREFIX.sub("", name.strip())
+        for name in (location.street or "", *street_names)
+        if name.strip()
+    ]
+    full = [pattern for name in names if (pattern := _pattern(name))]
+    surnames = {name.split()[-1] for name in names if len(name.split()) > 1}
+    fallback = [
+        pattern
+        for word in surnames
+        if len(word) >= _MIN_SURNAME and (pattern := _pattern(word))
+    ]
+    return full, fallback
+
+
+def classify_message(
+    message: str, location: Location, street_names: Iterable[str] = ()
+) -> Proximity | None:
+    """Relate the text of an outage to a location.
+
+    ``street_names`` are other names of the watched street, such as the one
+    in TAURON's register. Returns ``None`` when the locality is not named.
+    """
+    locality = _pattern(location.city)
+    inflected = _inflected_pattern(location.city)
+    if locality is None or inflected is None:
+        return None
+    search = _Search(
+        message, _fold(message), location, _street_patterns(location, street_names)
+    )
+    headings = _headings(message)
+    named = [
+        match
+        for match in locality.finditer(search.folded)
+        if not _TOWARDS.search(search.folded, 0, match.start())
+    ]
+    found = [
+        search.in_locality(
+            match.end(),
+            next((h for h in headings if h > match.start()), len(message)),
+        )
+        for match in named or inflected.finditer(search.folded)
+    ]
+    return min(found, key=lambda proximity: proximity.rank, default=None)
+
+
+def classify_outage(
+    outage: TauronOutage,
+    location: Location,
+    *,
+    address_point_id: int | None = None,
+    street_names: Iterable[str] = (),
+) -> Proximity | None:
+    """Relate an outage to a location, by its address point or its text."""
+    if outage.affects_address_point(address_point_id):
+        return Proximity.ADDRESS
+    return classify_message(outage.message, location, street_names)

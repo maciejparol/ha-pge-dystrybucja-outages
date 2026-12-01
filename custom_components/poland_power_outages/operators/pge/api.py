@@ -18,7 +18,8 @@ from aiohttp import ClientError, ClientSession
 
 from ...const import HTTP_TIMEOUT, TIMEZONE, USER_AGENT
 from ...models import InvalidOutageError, Outage
-from .const import FEED_URL
+from .. import OperatorBlockedError, OperatorError
+from .const import FEED_URL, LOCALITY_SEARCH_URL
 from .feed import parse_entry
 
 _LOGGER = logging.getLogger(__name__)
@@ -32,7 +33,7 @@ _REFUSED: Final = frozenset(
 )
 
 
-class PgeDystrybucjaError(Exception):
+class PgeDystrybucjaError(OperatorError):
     """Base class for errors talking to the outage feed."""
 
 
@@ -40,7 +41,7 @@ class PgeDystrybucjaConnectionError(PgeDystrybucjaError):
     """The feed could not be reached."""
 
 
-class PgeDystrybucjaBlockedError(PgeDystrybucjaError):
+class PgeDystrybucjaBlockedError(PgeDystrybucjaError, OperatorBlockedError):
     """The request was refused, most likely by bot protection."""
 
 
@@ -67,12 +68,14 @@ class PgeDystrybucjaClient:
         session: ClientSession,
         *,
         url: str = FEED_URL,
+        locality_search_url: str = LOCALITY_SEARCH_URL,
         user_agent: str = USER_AGENT,
         timeout: float = HTTP_TIMEOUT,
     ) -> None:
         """Initialize the client with a shared aiohttp session."""
         self._session = session
         self._url = url
+        self._locality_search_url = locality_search_url
         self._headers = {"User-Agent": user_agent, "Accept": "application/json"}
         self._timeout = timeout
 
@@ -105,12 +108,33 @@ class PgeDystrybucjaClient:
                 f"expected a list of outages, got {type(payload).__name__}"
             )
 
-    async def _async_get_json(self, params: Mapping[str, str] | None) -> Any:  # noqa: ANN401
+    async def async_find_localities(self, name: str) -> frozenset[str]:
+        """Return the TERYT SIMC codes of PGE's localities with this name.
+
+        The search knows only the localities PGE Dystrybucja serves.
+        """
+        payload = await self._async_get_json(
+            {"cityName": name, "scope": "PgeDystrybucja"}, self._locality_search_url
+        )
+        if not isinstance(payload, list):
+            raise PgeDystrybucjaResponseError(
+                f"expected a list of localities, got {type(payload).__name__}"
+            )
+        codes = (
+            str(item.get("citySym") or "").strip()
+            for item in payload
+            if isinstance(item, Mapping)
+        )
+        return frozenset(code.zfill(7) for code in codes if code.isdigit())
+
+    async def _async_get_json(
+        self, params: Mapping[str, str] | None, url: str | None = None
+    ) -> Any:  # noqa: ANN401
         try:
             async with (
                 asyncio.timeout(self._timeout),
                 self._session.get(
-                    self._url, params=params, headers=self._headers
+                    url or self._url, params=params, headers=self._headers
                 ) as response,
             ):
                 status = response.status

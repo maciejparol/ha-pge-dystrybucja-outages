@@ -8,8 +8,8 @@
 # Power Outages Poland for Home Assistant
 
 **Planned power outages and power failures announced by Polish distribution
-system operators, for your address.** Supported so far: PGE Dystrybucja;
-TAURON Dystrybucja is on its way, the [other operators](#operators) are next.
+system operators, for your address.** Supported so far: PGE Dystrybucja
+and TAURON Dystrybucja; the [other operators](#operators) are next.
 
 [![CI](https://github.com/maciejparol/ha-poland-power-outages/actions/workflows/ci.yml/badge.svg)](https://github.com/maciejparol/ha-poland-power-outages/actions/workflows/ci.yml)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/maciejparol/ha-poland-power-outages/badge)](https://scorecard.dev/viewer/?uri=github.com/maciejparol/ha-poland-power-outages)
@@ -28,7 +28,7 @@ TAURON Dystrybucja is on its way, the [other operators](#operators) are next.
 
 > 🇵🇱 **Po polsku:** integracja pokazuje planowane wyłączenia prądu i bieżące
 > awarie ogłaszane przez operatorów sieci dystrybucyjnych (na razie PGE
-> Dystrybucja, wkrótce TAURON Dystrybucja) dla wybranego adresu, z kartą na
+> Dystrybucja i TAURON Dystrybucja) dla wybranego adresu, z kartą na
 > dashboard, kalendarzem i powiadomieniami na telefon. Interfejs jest po
 > polsku. [Skrócona instrukcja po polsku ↓](#po-polsku)
 
@@ -72,8 +72,9 @@ TAURON Dystrybucja is on its way, the [other operators](#operators) are next.
 - **Several addresses**: home, a holiday cottage, your parents.
 - **Configurable**: how far from the address an outage still counts, which
   kinds, how far ahead.
-- **Light on PGE's servers.** Only your distribution region is downloaded,
-  once per 5 minutes, shared by all addresses in it.
+- **Light on the operators' servers.** Only your distribution region (PGE)
+  or commune (TAURON) is downloaded, once per 5 minutes, shared by all
+  addresses in it.
 - **English and Polish.**
 
 ## Use cases
@@ -99,7 +100,7 @@ way. The integration reads them one by one:
 | Operator | Area | Status |
 | --- | --- | --- |
 | PGE Dystrybucja | eastern and central Poland, part of Warsaw | supported |
-| TAURON Dystrybucja | southern Poland | in progress |
+| TAURON Dystrybucja | southern Poland | supported |
 | Energa Operator | northern Poland | planned |
 | Enea Operator | western Poland | planned |
 | Stoen Operator | Warsaw | planned, if its outage service allows it |
@@ -110,7 +111,7 @@ covered.
 
 ## How it works
 
-For PGE Dystrybucja, the operator supported so far:
+### PGE Dystrybucja
 
 PGE Dystrybucja publishes its outages, planned and unplanned, as a public
 list behind [its outage pages](https://pgedystrybucja.pl/wylaczenia/planowane-wylaczenia).
@@ -134,6 +135,24 @@ text: `33, 33b, 34`, `od nr 1 do 27`, `2-34 parzyste 1-15 nieparzyste`,
 Where PGE's wording cannot be interpreted reliably, the outage is reported as
 [*uncertain*](#how-close-is-an-outage) rather than ignored: a false alarm is
 better than a missed outage.
+
+### TAURON Dystrybucja
+
+TAURON Dystrybucja's outage service knows every locality and street by its
+TERYT codes, and where it knows the houses an outage affects, it lists them.
+The places themselves are written by hand, each region in its own way:
+`Gliwice: Okrzei 6, 6 A`, `Opole ul. Krapkowicka 15-19 i 14-18a`, villages
+with numbers only, hamlets, plots.
+
+1. **Setup.** The address is looked up in TAURON's register by its TERYT
+   codes, and once by its house number, to find TAURON's own id of the
+   house. If TAURON says it does not serve the address, a repair says so.
+2. **Updates.** Every 5 minutes the outages of the address's commune are
+   downloaded, shared by all addresses in it.
+3. **Matching.** An outage that lists the house is at the address. Any
+   other outage's text is searched for the locality, then for the street
+   within that locality's part of the text, then for the house number after
+   the street. Estates, hamlets, plots and prose make it *uncertain*.
 
 ## Installation
 
@@ -170,6 +189,14 @@ enter the address:
 
 If the name is ambiguous (there are many villages called *Nowa Wieś*), you
 pick the right one from a list showing the commune, county and voivodeship.
+
+Then you choose the [operator](#operators) that delivers electricity to the
+address. Its name is on the electricity bill, as the distribution system
+operator (OSD), which is not always the company that sells the electricity.
+An operator that confirms it serves the address is already selected; both
+PGE Dystrybucja and TAURON Dystrybucja can tell for most addresses.
+
+<img alt="Choosing the operator: the one that confirms it serves the address is selected" src="docs/images/config-flow-operator.png" width="620">
 
 PGE Dystrybucja lists outages in Łódź by its five districts (*Łódź-Bałuty*,
 *-Górna*, *-Polesie*, *-Śródmieście*, *-Widzew*), which the address lookup
@@ -343,7 +370,7 @@ device_id: 0123456789abcdef0123456789abcdef  # the address, picked in the editor
 | `device_id` | | The address. |
 | `title` | the address | Title above the status. |
 | `max_items` | `5` | Outages listed below the status. |
-| `show_addresses` | `false` | List the localities, streets and houses each outage covers. |
+| `show_addresses` | `false` | List the localities, streets and houses each outage covers, or its text where the operator lists none. |
 
 <p>
   <img alt="Card during a power failure, dark theme" src="docs/images/card-failure-dark.png" width="400">
@@ -351,7 +378,11 @@ device_id: 0123456789abcdef0123456789abcdef  # the address, picked in the editor
 </p>
 
 Clicking the status opens the history of the *Power outage* sensor. The
-card follows your theme, language, time zone and 12/24-hour setting.
+footer names the operator and its area of the address (a region of PGE
+Dystrybucja, a commune of TAURON Dystrybucja), and links to the operator's
+outages page: TAURON's opens with the locality filled in, PGE's page takes
+no address. The card follows your theme, language, time zone and 12/24-hour
+setting.
 
 ## How close is an outage?
 
@@ -370,11 +401,14 @@ the classification as a label; automations get it as `proximity`.
 
 ## Known limitations
 
-- **PGE Dystrybucja's area only, for now.** It covers most of eastern and
-  central Poland; the other operators are on their way, see
+- **Two operators so far.** PGE Dystrybucja and TAURON Dystrybucja cover
+  eastern, central and southern Poland; the others are on their way, see
   [Operators](#operators).
-- **An unofficial source.** The outage list is not a documented API. It can
+- **Unofficial sources.** The outage lists are not documented APIs. They can
   change or start rejecting requests; a repair issue then says so.
+- **TAURON writes places as text.** Where it does not list the house, an
+  outage is found in its text; unusual wording is reported as *uncertain*,
+  and a missed outage is worth an issue with TAURON's exact text.
 - **Failures arrive late.** PGE lists a failure once it has been reported,
   and its expected end is an estimate that may move.
 - **House numbers are free text.** Unusual wording is reported as
@@ -414,9 +448,20 @@ be reported for it.
 </details>
 
 <details>
+<summary><b>A repair says "TAURON Dystrybucja does not serve …".</b></summary>
+
+TAURON's service says the address is outside its area, so nothing will be
+reported for it. Reconfigure the address (**⋮ → Reconfigure**) and choose
+the operator named on the electricity bill as the distribution system
+operator (OSD).
+
+</details>
+
+<details>
 <summary><b>A repair says "PGE Dystrybucja blocks the outage list".</b></summary>
 
-PGE's server refused the request, most likely through its bot protection.
+The operator's server refused the request, most likely through its bot
+protection.
 Entities stay unavailable until it serves the list again, and the message
 then disappears. If it persists, check for an update of the integration.
 
@@ -454,8 +499,13 @@ each user's language.
 ## Privacy
 
 - The address is sent once, during setup, to the public geocoder of GUGiK.
+- To suggest the operator, the locality's name and TERYT code are sent to
+  PGE Dystrybucja and TAURON Dystrybucja during setup.
 - Requests to PGE Dystrybucja contain only the number of the distribution
   region, never the address.
+- Requests to TAURON Dystrybucja contain the TERYT codes of the locality and
+  street, and, once, the house number, to find TAURON's id of the house;
+  afterwards only the commune is asked for.
 - Diagnostics redact the address, its coordinates and the entry title.
 
 ## Po polsku
@@ -467,7 +517,8 @@ pobierz *Power Outages Poland* i zrestartuj Home Assistant.
 **Konfiguracja:** *Ustawienia → Urządzenia oraz usługi → Dodaj integrację →
 Power Outages Poland* i wpisz adres, np. `Łódź, Piotrkowska 104`, wieś z numerem
 domu, jeśli nie ma tam ulic, albo samą ulicę lub miejscowość, żeby obserwować
-całą. Każdy kolejny adres (działka, rodzice) dodajesz osobno. W opcjach
+całą, a potem wybierz operatora systemu dystrybucyjnego (OSD) z rachunku za
+prąd. Każdy kolejny adres (działka, rodzice) dodajesz osobno. W opcjach
 ustawisz, jak daleko od adresu wyłączenie jeszcze się liczy (adres, ulica,
 miejscowość, gmina), czy zgłaszać niepewne dopasowania, rodzaje wyłączeń
 i horyzont.

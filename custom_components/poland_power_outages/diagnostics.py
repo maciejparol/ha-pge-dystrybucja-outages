@@ -34,8 +34,10 @@ async def async_get_config_entry_diagnostics(
             "proximities": sorted(coordinator.preferences.proximities),
         },
         "feed": {
+            "operator": coordinator.operator.key,
+            "area": coordinator.area.name if coordinator.area else None,
             "fetched_at": data.fetched_at.isoformat(),
-            "region_outages": data.region_outages,
+            "published_outages": data.published,
             "skipped": data.skipped,
         },
         "reported_outages": [

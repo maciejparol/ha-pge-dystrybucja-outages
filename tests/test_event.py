@@ -21,7 +21,7 @@ from .conftest import get_state
 EVENT = "event.pino_guowo_33_outage_updates"
 
 
-def planned(outage_id: int = 900001, **changes: Any) -> Outage:  # noqa: ANN401
+def planned(outage_id: str = "900001", **changes: Any) -> Outage:  # noqa: ANN401
     return parse_outage(
         {
             "id": outage_id,
@@ -72,7 +72,7 @@ async def test_lifecycle(
     await poll(hass, freezer)
     event = last_event(hass)
     assert event["event_type"] == "planned_outage_announced"
-    assert event["outage_id"] == 900001
+    assert event["outage_id"] == "900001"
     assert event["proximity"] == "address"
     assert event["start"] == "2026-12-05T08:00:00+01:00"
 
@@ -92,7 +92,7 @@ async def test_lifecycle(
     assert last_event(hass)["event_type"] == "outage_revoked"
 
     # The failure disappears before its expected end at 09:00.
-    feed_outages[:] = [o for o in feed_outages if o.id != 641927]
+    feed_outages[:] = [o for o in feed_outages if o.id != "641927"]
     await poll(hass, freezer)
     event = last_event(hass)
     assert event["event_type"] == "outage_cleared"
@@ -107,7 +107,7 @@ async def test_failure_reported(
     feed_outages: list[Outage],
 ) -> None:
     feed_outages.append(
-        planned(900002, type=1, startAt="2026-11-30 08:33:00", stopAt=None)
+        planned("900002", type=1, startAt="2026-11-30 08:33:00", stopAt=None)
     )
     await poll(hass, freezer)
     event = last_event(hass)
@@ -121,7 +121,7 @@ async def test_every_change_is_its_own_event(
     loaded_entry: MockConfigEntry,
     feed_outages: list[Outage],
 ) -> None:
-    seen: list[int] = []
+    seen: list[str] = []
 
     # A callback runs in the event loop, in order; a plain function would run
     # in the executor, where the two appends can swap.
@@ -132,10 +132,10 @@ async def test_every_change_is_its_own_event(
             seen.append(state.attributes["outage_id"])
 
     unsubscribe = hass.bus.async_listen(EVENT_STATE_CHANGED, record)
-    feed_outages.extend([planned(900003), planned(900004)])
+    feed_outages.extend([planned("900003"), planned("900004")])
     await poll(hass, freezer)
     unsubscribe()
-    assert seen == [900003, 900004]
+    assert seen == ["900003", "900004"]
 
 
 async def test_no_repeats_after_restart(
@@ -205,7 +205,7 @@ async def test_events_are_also_on_the_bus(
             **{k: v for k, v in last_event(hass).items() if k in fired[0]},
         }
     ]
-    assert fired[0]["outage_id"] == 900001
+    assert fired[0]["outage_id"] == "900001"
 
 
 async def test_reminder_before_a_planned_outage(
@@ -216,7 +216,7 @@ async def test_reminder_before_a_planned_outage(
 ) -> None:
     fired = bus_events(hass)
     feed_outages.append(
-        planned(900005, startAt="2026-11-30 22:00:00", stopAt="2026-11-30 23:30:00")
+        planned("900005", startAt="2026-11-30 22:00:00", stopAt="2026-11-30 23:30:00")
     )
     await poll(hass, freezer)
     assert [event["event_type"] for event in fired] == ["planned_outage_announced"]
@@ -249,7 +249,7 @@ async def test_no_separate_reminder_for_a_late_announcement(
     """Announced within the reminder time, the announcement is enough."""
     fired = bus_events(hass)
     feed_outages.append(
-        planned(900006, startAt="2026-11-30 15:00:00", stopAt="2026-11-30 16:00:00")
+        planned("900006", startAt="2026-11-30 15:00:00", stopAt="2026-11-30 16:00:00")
     )
     await poll(hass, freezer)
     await poll(hass, freezer)
@@ -269,7 +269,7 @@ async def test_reminders_can_be_turned_off(
     await hass.async_block_till_done()
     fired = bus_events(hass)
     feed_outages.append(
-        planned(900007, startAt="2026-11-30 22:00:00", stopAt="2026-11-30 23:00:00")
+        planned("900007", startAt="2026-11-30 22:00:00", stopAt="2026-11-30 23:00:00")
     )
     await poll(hass, freezer)
     freezer.move_to("2026-11-30T20:00:00+00:00")
@@ -288,7 +288,7 @@ async def test_reminder_between_downloads(
     fired = bus_events(hass)
     # Polled at 08:35 in Warsaw; twelve hours before 20:37 is 08:37.
     feed_outages.append(
-        planned(900008, startAt="2026-11-30 20:37:00", stopAt="2026-11-30 21:00:00")
+        planned("900008", startAt="2026-11-30 20:37:00", stopAt="2026-11-30 21:00:00")
     )
     await poll(hass, freezer)
     freezer.tick(timedelta(minutes=2))

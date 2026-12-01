@@ -24,7 +24,7 @@ describe("status", () => {
     const later = new Date("2026-11-30T09:30:00+01:00");
     const current = status(data([failure, outage()]), later);
     expect(current.power).toBe("on");
-    expect(current.power === "on" && current.next?.outage.id).toBe(1);
+    expect(current.power === "on" && current.next?.outage.id).toBe("1");
   });
 
   it("ignores outages that do not affect the location", () => {
@@ -41,7 +41,7 @@ describe("status", () => {
 describe("slots", () => {
   it("lists each remaining window in order", () => {
     const twoDays = outage({
-      id: 2,
+      id: "2",
       windows: [
         { start: "2026-12-05T08:00:00+01:00", end: "2026-12-05T12:00:00+01:00" },
         { start: "2026-12-04T08:00:00+01:00", end: "2026-12-04T12:00:00+01:00" },
@@ -54,6 +54,8 @@ describe("slots", () => {
   });
 
   it("leaves out what the status already shows", () => {
-    expect(listed(data([failure, outage()]), NOW).map((s) => s.outage.id)).toEqual([1]);
+    expect(listed(data([failure, outage()]), NOW).map((s) => s.outage.id)).toEqual([
+      "1",
+    ]);
   });
 });

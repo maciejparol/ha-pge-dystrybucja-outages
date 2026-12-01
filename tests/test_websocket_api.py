@@ -38,9 +38,13 @@ async def test_subscription(
 
     data = (await client.receive_json())["event"]
     assert data["title"] == "Pino Guowo 33"
-    assert data["region"] == "Trynina-Steno"
+    assert data["area"] == {"kind": "region", "name": "Trynina-Steno"}
+    assert data["operator"] == {
+        "name": "PGE Dystrybucja",
+        "page": "https://pgedystrybucja.pl/wylaczenia/planowane-wylaczenia",
+    }
     assert data["scope"] == "address"
-    failure = next(o for o in data["outages"] if o["id"] == 641927)
+    failure = next(o for o in data["outages"] if o["id"] == "641927")
     assert failure["kind"] == "failure"
     assert failure["proximity"] == "address"
     assert failure["windows"] == [

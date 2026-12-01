@@ -44,9 +44,6 @@ jobs:
           jq --arg version "$VERSION" '.version = $version' \
             custom_components/poland_power_outages/manifest.json > manifest.json
           mv manifest.json custom_components/poland_power_outages/manifest.json
-      - name: Zip the integration
-        working-directory: custom_components/poland_power_outages
-        run: zip -r "$GITHUB_WORKSPACE/poland_power_outages.zip" . -x '__pycache__/*' '*.pyc'
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           package_json_file: frontend/package.json
@@ -55,6 +52,17 @@ jobs:
           node-version-file: .nvmrc
           # A release must not depend on what other runs left in the cache.
           package-manager-cache: false
+      - name: Build the card
+        # After the version is stamped: the card shows it.
+        run: |
+          pnpm --dir frontend install --frozen-lockfile
+          pnpm --dir frontend run build
+      - name: Zip the integration
+        working-directory: custom_components/poland_power_outages
+        run: |
+          test -s www/poland-power-outages-card.js
+          cp "$GITHUB_WORKSPACE/LICENSE" LICENSE
+          zip -r "$GITHUB_WORKSPACE/poland_power_outages.zip" . -x '__pycache__/*' '*.pyc'
       - name: List what the zip contains (SBOM)
         # The integration has no requirements; the card bundles its
         # production dependencies, which pnpm lists.

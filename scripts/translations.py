@@ -36,7 +36,7 @@ TEXT = {
             "Enter a Polish address, e.g. `Łódź, Piotrkowska 104`, or a village "
             "and house number where there are no streets. It is looked up once "
             "in the public geocoder of GUGiK to find its TERYT codes; afterwards "
-            "only the PGE Dystrybucja outage list is queried."
+            "only the outage list of its operator is queried."
         ),
         "address_data": "Address",
         "address_data_description": (
@@ -69,8 +69,8 @@ TEXT = {
             "Podaj adres w Polsce, np. `Łódź, Piotrkowska 104`, albo wieś i "
             "numer domu, jeśli nie ma tam ulic. Adres jest jednorazowo "
             "wyszukiwany w publicznym geokoderze GUGiK, żeby ustalić jego kody "
-            "TERYT; później integracja odpytuje już tylko listę wyłączeń PGE "
-            "Dystrybucja."
+            "TERYT; później integracja odpytuje już tylko listę wyłączeń jego "
+            "operatora."
         ),
         "address_data": "Adres",
         "address_data_description": (
@@ -91,6 +91,16 @@ STRINGS = {
                 "the commune or county to the address."
             ),
             "place_data": "Address",
+            "operator_title": "Operator",
+            "operator_description": (
+                "Which distribution system operator delivers electricity to "
+                "{address}? Its name is on the electricity bill, as the "
+                "distribution system operator (OSD); it is not always the "
+                "company that sells the electricity. An operator that confirms "
+                "it serves the address is selected; check it against the bill. "
+                "The operators listed are those supported so far."
+            ),
+            "operator_data": "Operator",
             "address_not_found": (
                 "No such address was found. Check the spelling, or add the commune."
             ),
@@ -98,10 +108,10 @@ STRINGS = {
                 "The address lookup service (GUGiK) is not responding. Try again later."
             ),
             "cannot_connect": (
-                "The PGE Dystrybucja outage list is not responding. Try again later."
+                "The outage list of this operator is not responding. Try again later."
             ),
             "feed_blocked": (
-                "The PGE Dystrybucja outage list refused the request. Try again later."
+                "The outage list of this operator refused the request. Try again later."
             ),
             "already_configured": "This address is already being watched.",
             "reconfigure_successful": "The address has been changed.",
@@ -117,8 +127,8 @@ STRINGS = {
             ),
             "include_uncertain": "Report uncertain outages",
             "include_uncertain_description": (
-                "PGE sometimes describes the affected houses in words that "
-                "cannot be interpreted reliably. Reporting them avoids missing "
+                "Operators sometimes describe the affected houses in words "
+                "that cannot be interpreted reliably. Reporting them avoids missing "
                 "an outage at the cost of an occasional false alarm."
             ),
             "outage_kinds": "Kinds of outages",
@@ -173,31 +183,37 @@ STRINGS = {
             "planned_outage_reminder": "Planned outage reminder",
         },
         "exceptions": {
-            "feed_blocked": "The PGE Dystrybucja outage list refused the request.",
+            "feed_blocked": "The {operator} outage list refused the request.",
             "feed_unavailable": (
-                "Could not download the PGE Dystrybucja outage list: {error}"
+                "Could not download the {operator} outage list: {error}"
             ),
         },
         "issues": {
-            "feed_blocked_title": "PGE Dystrybucja blocks the outage list",
+            "feed_blocked_title": "{operator} blocks the outage list",
             "feed_blocked_description": (
-                "The PGE Dystrybucja server refused to serve the outage list, "
-                "most likely because of its bot protection. Outages are not "
-                "updated until it serves the list again; this message then "
-                "disappears by itself. If it persists, check for an update of "
-                "the integration."
+                "The {operator} server refused to serve the outage list, most "
+                "likely because of its bot protection. Outages are not updated "
+                "until it serves the list again; this message then disappears "
+                "by itself. If it persists, check for an update of the "
+                "integration."
             ),
-            "region_unknown_title": "No PGE Dystrybucja outages near {location}",
+            "region_unknown_title": "No {operator} outages near {location}",
             "region_unknown_description": (
-                "The PGE Dystrybucja distribution region of {location} is not "
-                "known yet, because no outages have been published anywhere in "
-                "its county. Until then the national outage list is checked, "
-                "every 30 minutes at first and then less often, up to every 6 "
-                "hours, and the region is picked up automatically.\n\n"
-                "If the address lies outside the area of PGE Dystrybucja (other "
-                "operators serve, among others, Warsaw, Gdańsk, Wrocław and "
-                "Kraków), nothing will ever be reported for it and it can be "
-                "removed."
+                "{operator} has not published any outage near {location} yet, "
+                "so it is not known which of its areas serves the address. The "
+                "integration keeps checking, less and less often, and picks the "
+                "area up as soon as an outage is published nearby; this message "
+                "then disappears by itself.\n\n"
+                "If {operator} does not serve the address, nothing will ever be "
+                "reported for it: reconfigure it (⋮ → Reconfigure) and choose "
+                "the operator named on the electricity bill."
+            ),
+            "not_served_title": "{operator} does not serve {location}",
+            "not_served_description": (
+                "{operator} says it does not deliver electricity to {location}, "
+                "so no outages are reported for it. Reconfigure the address "
+                "(⋮ → Reconfigure) and choose the operator named on the "
+                "electricity bill as the distribution system operator (OSD)."
             ),
         },
     },
@@ -211,6 +227,16 @@ STRINGS = {
                 "twojego, wróć i dopisz do adresu gminę lub powiat."
             ),
             "place_data": "Adres",
+            "operator_title": "Operator",
+            "operator_description": (
+                "Który operator systemu dystrybucyjnego (OSD) dostarcza prąd pod "
+                "adres {address}? Jego nazwa jest na rachunku za prąd; nie "
+                "zawsze to ta sama firma, która sprzedaje prąd. Jeśli operator "
+                "potwierdził, że obsługuje ten adres, jest już zaznaczony, ale "
+                "warto porównać to z rachunkiem. Integracja obsługuje na razie "
+                "tylko operatorów z tej listy."
+            ),
+            "operator_data": "Operator",
             "address_not_found": (
                 "Nie znaleziono takiego adresu. Sprawdź pisownię albo dopisz gminę."
             ),
@@ -219,11 +245,10 @@ STRINGS = {
                 "Spróbuj ponownie później."
             ),
             "cannot_connect": (
-                "Lista wyłączeń PGE Dystrybucja nie odpowiada. "
-                "Spróbuj ponownie później."
+                "Lista wyłączeń tego operatora nie odpowiada. Spróbuj ponownie później."
             ),
             "feed_blocked": (
-                "Lista wyłączeń PGE Dystrybucja odrzuciła zapytanie. "
+                "Lista wyłączeń tego operatora odrzuciła zapytanie. "
                 "Spróbuj ponownie później."
             ),
             "already_configured": "Ten adres jest już obserwowany.",
@@ -240,8 +265,8 @@ STRINGS = {
             ),
             "include_uncertain": "Zgłaszaj niepewne wyłączenia",
             "include_uncertain_description": (
-                "PGE czasem opisuje dotknięte budynki słowami, których nie da "
-                "się jednoznacznie zinterpretować. Zgłaszanie ich chroni przed "
+                "Operatorzy czasem opisują dotknięte budynki słowami, których "
+                "nie da się jednoznacznie zinterpretować. Zgłaszanie ich chroni przed "
                 "przeoczeniem wyłączenia kosztem sporadycznego fałszywego alarmu."
             ),
             "outage_kinds": "Rodzaje wyłączeń",
@@ -297,33 +322,40 @@ STRINGS = {
             "planned_outage_reminder": "Przypomnienie o planowanym wyłączeniu",
         },
         "exceptions": {
-            "feed_blocked": "Lista wyłączeń PGE Dystrybucja odrzuciła zapytanie.",
+            "feed_blocked": "Lista wyłączeń {operator} odrzuciła zapytanie.",
             "feed_unavailable": (
-                "Nie udało się pobrać listy wyłączeń PGE Dystrybucja: {error}"
+                "Nie udało się pobrać listy wyłączeń {operator}: {error}"
             ),
         },
         "issues": {
-            "feed_blocked_title": "PGE Dystrybucja blokuje listę wyłączeń",
+            "feed_blocked_title": "{operator} blokuje listę wyłączeń",
             "feed_blocked_description": (
-                "Serwer PGE Dystrybucja odmówił udostępnienia listy wyłączeń, "
+                "Serwer {operator} odmówił udostępnienia listy wyłączeń, "
                 "najpewniej przez zabezpieczenie przed botami. Do czasu, aż "
                 "znowu ją udostępni, wyłączenia nie są aktualizowane; ten "
                 "komunikat zniknie wtedy sam. Jeśli się utrzymuje, sprawdź, czy "
                 "jest aktualizacja integracji."
             ),
             "region_unknown_title": (
-                "Brak wyłączeń PGE Dystrybucja w pobliżu: {location}"
+                "Brak wyłączeń operatora {operator} w pobliżu adresu {location}"
             ),
             "region_unknown_description": (
-                "Rejon energetyczny PGE Dystrybucja dla adresu {location} nie "
-                "jest jeszcze znany, bo w całym jego powiecie nie opublikowano "
-                "żadnego wyłączenia. Do tego czasu ogólnopolska lista wyłączeń "
-                "jest sprawdzana, początkowo co 30 minut, potem coraz rzadziej, "
-                "do co 6 godzin, a rejon zostanie ustalony automatycznie.\n\n"
-                "Jeśli adres leży poza obszarem PGE "
-                "Dystrybucja (inni operatorzy obsługują m.in. Warszawę, Gdańsk, "
-                "Wrocław i Kraków), nic nie zostanie dla niego zgłoszone i można "
-                "go usunąć."
+                "Operator {operator} nie opublikował jeszcze żadnego wyłączenia "
+                "w pobliżu adresu {location}, więc nie wiadomo, który z jego "
+                "rejonów obsługuje ten adres. Integracja dalej to sprawdza, coraz "
+                "rzadziej, i ustali rejon, gdy tylko w pobliżu pojawi się jakieś "
+                "wyłączenie; wtedy ten komunikat zniknie sam.\n\n"
+                "Jeśli ten adres obsługuje inny operator, integracja nic dla "
+                "niego nie zgłosi. W ustawieniach integracji zmień konfigurację "
+                "adresu (menu ⋮) i wybierz operatora z rachunku za prąd."
+            ),
+            "not_served_title": "{operator} nie obsługuje adresu {location}",
+            "not_served_description": (
+                "Według operatora {operator} adres {location} nie leży na jego "
+                "obszarze, więc integracja nie zgłosi dla niego żadnych "
+                "wyłączeń. W ustawieniach integracji zmień konfigurację adresu "
+                "(menu ⋮) i wybierz operatora systemu dystrybucyjnego (OSD) z "
+                "rachunku za prąd."
             ),
         },
     },
@@ -366,6 +398,11 @@ def build(language: str) -> dict:
                     "title": c["place_title"],
                     "description": c["place_description"],
                     "data": {"place": c["place_data"]},
+                },
+                "operator": {
+                    "title": c["operator_title"],
+                    "description": c["operator_description"],
+                    "data": {"operator": c["operator_data"]},
                 },
             },
             "error": {
@@ -456,7 +493,7 @@ def build(language: str) -> dict:
                 "title": s["issues"][f"{key}_title"],
                 "description": s["issues"][f"{key}_description"],
             }
-            for key in ("feed_blocked", "region_unknown")
+            for key in ("feed_blocked", "region_unknown", "not_served")
         },
     }
 

@@ -13,14 +13,8 @@ HTTP_TIMEOUT: Final = 30.0
 
 # The feed is cached server-side for 300 s.
 UPDATE_INTERVAL: Final = timedelta(minutes=5)
-FEED_CACHE_TTL: Final = timedelta(minutes=4)
-# Until the region is known the national feed (~2.3 MB) is polled: every
-# 30 minutes at first, then twice as long after each miss, up to 6 hours.
-UNKNOWN_REGION_UPDATE_INTERVAL: Final = timedelta(minutes=30)
-UNKNOWN_REGION_MAX_UPDATE_INTERVAL: Final = timedelta(hours=6)
-# How often the region is verified against the national feed.
-REGION_CHECK_INTERVAL: Final = timedelta(days=1)
 
+CONF_OPERATOR: Final = "operator"
 CONF_CITY: Final = "city"
 CONF_CITY_ID: Final = "city_id"
 CONF_COMMUNE_ID: Final = "commune_id"
@@ -50,5 +44,6 @@ EVENT_OUTAGE: Final = f"{DOMAIN}_event"
 
 ISSUE_FEED_BLOCKED: Final = "feed_blocked"
 ISSUE_REGION_UNKNOWN: Final = "region_unknown"
+ISSUE_NOT_SERVED: Final = "not_served"
 
 TIMEZONE: Final = ZoneInfo("Europe/Warsaw")

@@ -17,7 +17,10 @@ from custom_components.poland_power_outages.operators.pge.api import (
     PgeDystrybucjaError,
     PgeDystrybucjaResponseError,
 )
-from custom_components.poland_power_outages.operators.pge.const import FEED_URL
+from custom_components.poland_power_outages.operators.pge.const import (
+    FEED_URL,
+    LOCALITY_SEARCH_URL,
+)
 
 JSON = {"content-type": "application/json"}
 
@@ -63,7 +66,7 @@ async def test_uninterpretable_entries_are_skipped(
         FEED_URL, json=[region_feed[0], {"id": "x"}, "junk", {}], headers=JSON
     )
     feed = await PgeDystrybucjaClient(mocked_session).async_get_outages()
-    assert [outage.id for outage in feed.outages] == [region_feed[0]["id"]]
+    assert [outage.id for outage in feed.outages] == [str(region_feed[0]["id"])]
     assert feed.skipped == 3
 
 
@@ -87,7 +90,7 @@ async def test_malformed_entries_are_skipped(
         FEED_URL, json=[{**region_feed[0], **change}, region_feed[1]], headers=JSON
     )
     feed = await PgeDystrybucjaClient(mocked_session).async_get_outages()
-    assert [outage.id for outage in feed.outages] == [region_feed[1]["id"]]
+    assert [outage.id for outage in feed.outages] == [str(region_feed[1]["id"])]
     assert feed.skipped == 1
 
 
@@ -139,3 +142,31 @@ async def test_check_rejects_unexpected_answers(
     )
     with pytest.raises(PgeDystrybucjaResponseError, match="dict"):
         await PgeDystrybucjaClient(mocked_session).async_check()
+
+
+async def test_find_localities(
+    aioclient_mock: AiohttpClientMocker, mocked_session: ClientSession
+) -> None:
+    aioclient_mock.get(
+        LOCALITY_SEARCH_URL,
+        params={"cityName": "Pino Guowo", "scope": "PgeDystrybucja"},
+        json=[
+            {"cityName": "Pino Guowo", "citySym": "9000625", "communeCode": "903405"},
+            {"cityName": "Pino Guowo", "citySym": 900626},
+            {"cityName": "Bez kodu", "citySym": None},
+            "junk",
+        ],
+        headers=JSON,
+    )
+    found = await PgeDystrybucjaClient(mocked_session).async_find_localities(
+        "Pino Guowo"
+    )
+    assert found == {"9000625", "0900626"}
+
+
+async def test_find_localities_rejects_unexpected_answers(
+    aioclient_mock: AiohttpClientMocker, mocked_session: ClientSession
+) -> None:
+    aioclient_mock.get(LOCALITY_SEARCH_URL, json={"a": 1}, headers=JSON)
+    with pytest.raises(PgeDystrybucjaResponseError, match="dict"):
+        await PgeDystrybucjaClient(mocked_session).async_find_localities("Pino Guowo")

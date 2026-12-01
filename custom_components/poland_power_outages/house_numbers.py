@@ -1,6 +1,6 @@
-"""Interpretation of the free-text house number lists published by PGE.
+"""Interpretation of the free-text house number lists published by operators.
 
-The feed lists affected house numbers as free text. Most of it is a plain
+The feeds list affected house numbers as free text. Most of it is a plain
 comma-separated list (``"33, 33b, 34"``), but a sizeable share is prose::
 
     1 C, 1 E, 20, 22
@@ -8,12 +8,17 @@ comma-separated list (``"33, 33b, 34"``), but a sizeable share is prose::
     K/520, K/526 B, 16/A, 45 /4
     (posesje od nr 1 do 27 oraz posesja nr 40)
     (nr parzyste od 2 do 18
+    Od 32 do końca
     (posesja nr 1 - firma KIKIN)
+    Krótka 21 C, 21 A, dz.33/26 i dz.33/25
     (wieś i kolonia)
 
 An empty list means the whole street (or locality) is affected. Parsing is
 deliberately generous: every number in the text is taken to be affected, so
-commentary costs at worst a false alarm, never a missed outage.
+commentary costs at worst a false alarm, never a missed outage. Plots
+(``dz. 24/35``), stations, circuits and cable joints (``ZK 1/2/2/1``) are no
+house numbers but may be any house: where a list names nothing else, a house
+is uncertain.
 """
 
 from dataclasses import dataclass
@@ -39,6 +44,11 @@ _BOUNDS = (
 # od 2 do 18") or after them ("2-34 parzyste 1-15 nieparzyste").
 _RANGE_PARITY_BEFORE = re.compile(rf"(?:{_PARITY}\s+)?{_BOUNDS}")
 _RANGE_PARITY_AFTER = re.compile(rf"{_BOUNDS}(?:\s*\(?\s*{_PARITY})?")
+# "od 32 do końca": from a number to the end of the street.
+_TO_THE_END = re.compile(
+    rf"(?:{_PARITY}\s+)?(?:od\s+)?(?:(?:nr|numeru)\.?\s*)?"
+    rf"(?P<first>\d+)\s?[a-z]?{_LONE_LETTER}\s*do\s+ko[nń]ca"
+)
 _FIRST_DIGIT = re.compile(r"\d")
 # A number with an optional letter suffix ("12a", "11aa", or "12 a" for the
 # letters a-h only, so that conjunctions such as "1 i 1A" stay apart) and an
@@ -50,6 +60,17 @@ _SINGLE = re.compile(
     rf"(?:[a-z]{{1,2}}{_LONE_LETTER}|\s[a-h]{_LONE_LETTER})?"
     rf"(?:\s?/\s?(?:\d+[a-z]?{_LONE_LETTER}|[a-z]{_LONE_LETTER}))?"
     r")(?!\d)"
+)
+# "7 M", "526 B": a capital letter written apart from its number belongs to
+# it. I, W and Z are words in texts written in capitals.
+_LETTER_SUFFIX = re.compile(r"(\d)\s+([A-HJ-VXYĄĆĘŁŃÓŚŹŻ])(?!\w)")
+_PLOT = re.compile(
+    r"\b(?:dz|dzia[lł]k\w*)\b\.?\s*(?:nr\.?\s*:?\s*)?"
+    r"(?P<number>\d+(?:\s*/\s*\d+)?)?"
+)
+_NETWORK_ELEMENT = re.compile(
+    r"\b(?:stacj\w*|obw[oó]d\w*|z[lł][aą]cz\w*|zk)\b(?:\s+kablow\w*)?"
+    r"\s*(?:(?:nr|numer\w*)\.?\s*:?\s*)?(?:[a-z]*\d[\w/]*)?"
 )
 _PARITY_ONLY = re.compile(r"\b(?P<parity>(?:nie)?parzyst[a-ząćęłńóśźż]*)")
 _FILLER = re.compile(
@@ -97,7 +118,8 @@ class NumberMatch(StrEnum):
     """No house numbers are listed: the whole street or locality is affected."""
 
     UNKNOWN = "unknown"
-    """The list is prose without any numbers; it most likely means all."""
+    """The list cannot tell: it is prose without numbers (most likely all), or
+    it names only plots or network elements, which may be any house."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -145,6 +167,12 @@ class HouseNumbers:
     """Explicitly listed numbers, normalized with :func:`normalize_house_number`."""
 
     ranges: tuple[HouseNumberRange, ...]
+    plots: frozenset[str]
+    """Numbers of the plots named, e.g. ``"24/35"``; a plot may hold any house."""
+
+    vague: bool
+    """Stations, circuits, cable joints or unnumbered plots were named."""
+
     remainder: str
     """Text left after extracting numbers and filler words, for diagnostics."""
 
@@ -152,8 +180,20 @@ class HouseNumbers:
     def parse(cls, raw: str | None) -> Self:
         """Interpret a published list of house numbers."""
         raw = (raw or "").strip()
-        text = raw.casefold().translate(_DASHES)
+        text = _LETTER_SUFFIX.sub(r"\1\2", raw).casefold().translate(_DASHES)
         ranges: list[HouseNumberRange] = []
+        plots: set[str] = set()
+        elements = [match.group() for match in _NETWORK_ELEMENT.finditer(text)]
+        text = _NETWORK_ELEMENT.sub(" ", text)
+
+        def take_plot(match: re.Match[str]) -> str:
+            if match["number"]:
+                plots.add(normalize_house_number(match["number"]))
+            else:
+                elements.append(match.group())
+            return " "
+
+        text = _PLOT.sub(take_plot, text)
 
         def take_range(match: re.Match[str]) -> str:
             first, last = int(match["first"]), int(match["last"])
@@ -164,6 +204,17 @@ class HouseNumbers:
             )
             return " "
 
+        def take_open_range(match: re.Match[str]) -> str:
+            ranges.append(
+                HouseNumberRange(
+                    int(match["first"]),
+                    _MAX_HOUSE_NUMBER,
+                    Parity.from_word(match["parity"]),
+                )
+            )
+            return " "
+
+        text = _TO_THE_END.sub(take_open_range, text)
         text = _range_pattern(text).sub(take_range, text)
         numbers = frozenset(
             normalize_house_number(match["number"]) for match in _SINGLE.finditer(text)
@@ -183,12 +234,21 @@ class HouseNumbers:
         remainder = " ".join(_NON_WORD.sub(" ", _FILLER.sub(" ", text)).split())
         if not numbers and not ranges and _WHOLE.fullmatch(remainder):
             remainder = ""  # "cała", "całość", "wszystkie numery": everything
-        return cls(raw, numbers, tuple(ranges), remainder)
+        if elements:
+            remainder = " ".join([remainder, *elements]).strip()
+        return cls(
+            raw=raw,
+            numbers=numbers,
+            ranges=tuple(ranges),
+            plots=frozenset(plots),
+            vague=bool(elements),
+            remainder=remainder,
+        )
 
     @property
     def is_unrestricted(self) -> bool:
         """Return whether no house numbers are given, i.e. everything is affected."""
-        return not self.numbers and not self.ranges
+        return not (self.numbers or self.ranges or self.plots or self.vague)
 
     def match(self, house_number: str | None) -> NumberMatch:
         """Check whether a house number is affected.
@@ -207,4 +267,6 @@ class HouseNumbers:
         numeric = _numeric_part(normalized)
         if numeric is not None and any(numeric in r for r in self.ranges):
             return NumberMatch.LISTED
+        if not self.numbers and not self.ranges:
+            return NumberMatch.UNKNOWN
         return NumberMatch.NOT_LISTED

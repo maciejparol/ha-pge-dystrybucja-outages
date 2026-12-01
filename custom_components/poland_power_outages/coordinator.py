@@ -1,7 +1,5 @@
 """Data update coordinator of a watched address."""
 
-import asyncio
-from collections import defaultdict
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
@@ -34,30 +32,22 @@ from .const import (
     DEFAULT_OPTIONS,
     DOMAIN,
     EVENT_OUTAGE,
-    FEED_CACHE_TTL,
     ISSUE_FEED_BLOCKED,
+    ISSUE_NOT_SERVED,
     ISSUE_REGION_UNKNOWN,
-    REGION_CHECK_INTERVAL,
-    UNKNOWN_REGION_MAX_UPDATE_INTERVAL,
-    UNKNOWN_REGION_UPDATE_INTERVAL,
     UPDATE_INTERVAL,
 )
-from .matching import (
-    Location,
-    MatchedOutage,
-    Proximity,
-    Scope,
-    match_outages,
-    reported_proximities,
-)
+from .matching import Location, MatchedOutage, Proximity, Scope, reported_proximities
 from .models import OutageKind
-from .operators.pge.api import (
-    OutageFeed,
-    PgeDystrybucjaBlockedError,
-    PgeDystrybucjaClient,
-    PgeDystrybucjaError,
+from .operators import (
+    Area,
+    Coverage,
+    Operator,
+    OperatorBlockedError,
+    OperatorError,
+    Report,
+    Watch,
 )
-from .operators.pge.regions import detect_region, region_name
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -65,7 +55,7 @@ STORAGE_VERSION = 1
 
 type OutagesConfigEntry = ConfigEntry[OutagesCoordinator]
 
-DATA_FEEDS: HassKey[RegionFeedCache] = HassKey(f"{DOMAIN}_feeds")
+DATA_OPERATORS: HassKey[dict[str, Operator]] = HassKey(f"{DOMAIN}_operators")
 
 
 class OutageEventType(StrEnum):
@@ -90,13 +80,13 @@ class KnownOutage(TypedDict):
 
 
 class StoredState(TypedDict):
-    """Persisted between restarts: what was seen, and the learned region."""
+    """Persisted between restarts: what was seen, and what the operator keeps."""
 
     preferences: str
     outages: dict[str, KnownOutage]
-    region_id: str | None
-    region_name: str | None
-    region_checked_at: str | None
+    watch: NotRequired[dict[str, Any]]
+    """What the operator keeps about the location, such as its region."""
+
     reminded: NotRequired[list[str]]
     """Planned outage windows already reminded of, as ``"<id>@<start>"``."""
 
@@ -106,7 +96,7 @@ class OutageEvent:
     """A change worth telling automations about."""
 
     type: OutageEventType
-    outage_id: int
+    outage_id: str
     current: KnownOutage
     previous: KnownOutage | None = None
     window: tuple[str, str | None] | None = None
@@ -184,14 +174,14 @@ class Preferences:
 
 @dataclass(frozen=True, slots=True)
 class OutagesData:
-    """Outages relevant to one location, as of one download of the feed."""
+    """Outages relevant to one location, as of one update."""
 
     outages: tuple[MatchedOutage, ...]
     """Reported outages that have not ended, by start, revoked ones included."""
 
     fetched_at: datetime = field(compare=False)
     skipped: int = field(compare=False)
-    region_outages: int = field(compare=False)
+    published: int = field(compare=False)
 
     def active(
         self, now: datetime, kind: OutageKind | None = None
@@ -296,30 +286,8 @@ def detect_events(
         end = before["windows"][-1][1]
         # Gone before its end: fixed early, or taken off the feed.
         if end is None or dt_util.parse_datetime(end, raise_on_error=True) > now:
-            events.append(OutageEvent(OutageEventType.OUTAGE_CLEARED, int(key), before))
+            events.append(OutageEvent(OutageEventType.OUTAGE_CLEARED, key, before))
     return events, seen
-
-
-class RegionFeedCache:
-    """Share downloads of the feed between locations in the same region."""
-
-    def __init__(self, client: PgeDystrybucjaClient) -> None:
-        """Initialize an empty cache."""
-        self.client = client
-        self._feeds: dict[str | None, OutageFeed] = {}
-        self._locks: defaultdict[str | None, asyncio.Lock] = defaultdict(asyncio.Lock)
-
-    async def async_get(self, region_id: str | None) -> OutageFeed:
-        """Return a region's feed, or the national one for ``None``.
-
-        A cached copy younger than the server-side cache is reused.
-        """
-        async with self._locks[region_id]:
-            feed = self._feeds.get(region_id)
-            if feed is None or dt_util.utcnow() - feed.fetched_at >= FEED_CACHE_TTL:
-                feed = await self.client.async_get_outages(region_id)
-                self._feeds[region_id] = feed
-            return feed
 
 
 def location_from_data(data: Mapping[str, Any]) -> Location:
@@ -335,7 +303,7 @@ def location_from_data(data: Mapping[str, Any]) -> Location:
 
 
 class OutagesCoordinator(DataUpdateCoordinator[OutagesData]):
-    """Fetch the region's outages and keep those relevant to one location."""
+    """Fetch the outages of one location from its operator and report on them."""
 
     config_entry: OutagesConfigEntry
 
@@ -343,7 +311,7 @@ class OutagesCoordinator(DataUpdateCoordinator[OutagesData]):
         self,
         hass: HomeAssistant,
         entry: OutagesConfigEntry,
-        feeds: RegionFeedCache,
+        operator: Operator,
     ) -> None:
         """Initialize the coordinator of one watched location."""
         super().__init__(
@@ -353,26 +321,35 @@ class OutagesCoordinator(DataUpdateCoordinator[OutagesData]):
             name=f"{DOMAIN} {entry.title}",
             update_interval=UPDATE_INTERVAL,
         )
+        self.operator = operator
         self.location = location_from_data(entry.data)
-        self.region_id: str | None = None
-        self.region_name: str | None = None
+        self.area: Area | None = None
+        self.outages_page = operator.outages_page
         self.preferences = Preferences.from_options(entry.options)
         self.events: list[OutageEvent] = []
-        self._feeds = feeds
+        self._watch: Watch = operator.watch(self.location, {})
         self._store: Store[StoredState] = Store(
             hass, STORAGE_VERSION, f"{DOMAIN}.{entry.entry_id}"
         )
         self._known: dict[str, KnownOutage] | None = None
-        self._region_checked_at: datetime | None = None
-        self._unknown_region_interval = UNKNOWN_REGION_UPDATE_INTERVAL
         self._reminded: set[str] = set()
         self._unsub_reminder: CALLBACK_TYPE | None = None
         self._saved: StoredState | None = None
 
     @property
     def region_issue_id(self) -> str:
-        """Return the id of the repair issue about an unknown region."""
+        """Return the id of the repair issue about an unknown area."""
         return f"{ISSUE_REGION_UNKNOWN}_{self.config_entry.entry_id}"
+
+    @property
+    def not_served_issue_id(self) -> str:
+        """Return the id of the repair issue about an operator not serving."""
+        return f"{ISSUE_NOT_SERVED}_{self.config_entry.entry_id}"
+
+    @property
+    def blocked_issue_id(self) -> str:
+        """Return the id of the repair issue about the operator's refusal."""
+        return f"{ISSUE_FEED_BLOCKED}_{self.operator.key}"
 
     async def _async_setup(self) -> None:
         stored = await self._store.async_load()
@@ -380,38 +357,42 @@ class OutagesCoordinator(DataUpdateCoordinator[OutagesData]):
             return
         if stored["preferences"] == self.preferences.key:
             self._known = stored["outages"]
-        self.region_id = stored.get("region_id")
-        self.region_name = stored.get("region_name")
-        if checked_at := stored.get("region_checked_at"):
-            self._region_checked_at = dt_util.parse_datetime(checked_at)
+        self._watch = self.operator.watch(self.location, stored.get("watch") or {})
         self._reminded = set(stored.get("reminded", []))
 
     async def _async_update_data(self) -> OutagesData:
         self.events = []
         try:
-            feed = await self._async_fetch()
-        except PgeDystrybucjaBlockedError as err:
+            report = await self._watch.async_update()
+        except OperatorBlockedError as err:
             ir.async_create_issue(
                 self.hass,
                 DOMAIN,
-                ISSUE_FEED_BLOCKED,
+                self.blocked_issue_id,
                 is_fixable=False,
                 severity=ir.IssueSeverity.WARNING,
                 translation_key=ISSUE_FEED_BLOCKED,
+                translation_placeholders={"operator": self.operator.name},
             )
             raise UpdateFailed(
-                translation_domain=DOMAIN, translation_key="feed_blocked"
+                translation_domain=DOMAIN,
+                translation_key="feed_blocked",
+                translation_placeholders={"operator": self.operator.name},
             ) from err
-        except PgeDystrybucjaError as err:
+        except OperatorError as err:
             raise UpdateFailed(
                 translation_domain=DOMAIN,
                 translation_key="feed_unavailable",
-                translation_placeholders={"error": str(err)},
+                translation_placeholders={
+                    "operator": self.operator.name,
+                    "error": str(err),
+                },
             ) from err
-        ir.async_delete_issue(self.hass, DOMAIN, ISSUE_FEED_BLOCKED)
+        ir.async_delete_issue(self.hass, DOMAIN, self.blocked_issue_id)
+        self._follow_area(report)
 
         now = dt_util.now()
-        data = self.build_data(feed, now)
+        data = self.build_data(report, now)
         events, known = detect_events(self._known or {}, data.outages, now)
         due, upcoming = self._reminders(data, now)
         if self._known is not None:
@@ -435,6 +416,50 @@ class OutagesCoordinator(DataUpdateCoordinator[OutagesData]):
         self._fire_on_bus(self.events)
         self._schedule_reminder(upcoming)
         return data
+
+    @callback
+    def _follow_device(self) -> None:
+        """Keep the device's area and link as the operator last reported them."""
+        entry = self.config_entry
+        registry = dr.async_get(self.hass)
+        device = registry.async_get_device_by_identifier(
+            (DOMAIN, entry.entry_id), entry.entry_id
+        )
+        model = self.area.name if self.area else None
+        if device is not None and (
+            device.model != model or device.configuration_url != self.outages_page
+        ):
+            registry.async_update_device(
+                device.id, model=model, configuration_url=self.outages_page
+            )
+
+    @callback
+    def _follow_area(self, report: Report) -> None:
+        """Take the operator's area, and tell when it does not serve the location."""
+        self.area = report.area
+        self.outages_page = report.page or self.operator.outages_page
+        self.update_interval = report.next_update or UPDATE_INTERVAL
+        self._follow_device()
+        issues = {
+            Coverage.UNKNOWN: (self.region_issue_id, ISSUE_REGION_UNKNOWN),
+            Coverage.NOT_SERVED: (self.not_served_issue_id, ISSUE_NOT_SERVED),
+        }
+        for coverage, (issue_id, translation_key) in issues.items():
+            if coverage is not report.coverage:
+                ir.async_delete_issue(self.hass, DOMAIN, issue_id)
+                continue
+            ir.async_create_issue(
+                self.hass,
+                DOMAIN,
+                issue_id,
+                is_fixable=False,
+                severity=ir.IssueSeverity.WARNING,
+                translation_key=translation_key,
+                translation_placeholders={
+                    "location": self.config_entry.title,
+                    "operator": self.operator.name,
+                },
+            )
 
     def _reminders(
         self, data: OutagesData, now: datetime
@@ -519,70 +544,30 @@ class OutagesCoordinator(DataUpdateCoordinator[OutagesData]):
         self._schedule_reminder(None)
         await super().async_shutdown()
 
-    async def _async_fetch(self) -> OutageFeed:
-        """Fetch the region's feed, learning or verifying the region first."""
-        now = dt_util.utcnow()
-        if (
-            self.region_id is not None
-            and self._region_checked_at is not None
-            and now - self._region_checked_at < REGION_CHECK_INTERVAL
-        ):
-            return await self._feeds.async_get(self.region_id)
-
-        feed = await self._feeds.async_get(None)
-        self._region_checked_at = now
-        if (region_id := detect_region(feed.outages, self.location)) is not None:
-            self.region_id = region_id
-            self.region_name = region_name(feed.outages, region_id) or region_id
-            self.update_interval = UPDATE_INTERVAL
-            self._unknown_region_interval = UNKNOWN_REGION_UPDATE_INTERVAL
-            ir.async_delete_issue(self.hass, DOMAIN, self.region_issue_id)
-        elif self.region_id is None:
-            # Nothing published anywhere near: possibly outside PGE's area.
-            # Each check downloads the whole country, so back off.
-            self.update_interval = self._unknown_region_interval
-            self._unknown_region_interval = min(
-                self._unknown_region_interval * 2, UNKNOWN_REGION_MAX_UPDATE_INTERVAL
-            )
-            ir.async_create_issue(
-                self.hass,
-                DOMAIN,
-                self.region_issue_id,
-                is_fixable=False,
-                severity=ir.IssueSeverity.WARNING,
-                translation_key=ISSUE_REGION_UNKNOWN,
-                translation_placeholders={"location": self.config_entry.title},
-            )
-        return feed
-
     async def _async_save(self) -> None:
         state: StoredState = {
             "preferences": self.preferences.key,
             "outages": self._known or {},
-            "region_id": self.region_id,
-            "region_name": self.region_name,
-            "region_checked_at": (
-                self._region_checked_at.isoformat() if self._region_checked_at else None
-            ),
+            "watch": self._watch.state,
             "reminded": sorted(self._reminded),
         }
         if state != self._saved:
             self._saved = state
             await self._store.async_save(state)
 
-    def build_data(self, feed: OutageFeed, now: datetime) -> OutagesData:
+    def build_data(self, report: Report, now: datetime) -> OutagesData:
         """Keep the outages the preferences ask for."""
         reported = [
             matched
-            for matched in match_outages(feed.outages, self.location)
+            for matched in report.outages
             if self.preferences.reports(matched) and not matched.outage.has_ended(now)
         ]
         reported.sort(key=lambda matched: (matched.outage.start, matched.outage.id))
         return OutagesData(
             outages=tuple(reported),
-            fetched_at=feed.fetched_at,
-            skipped=feed.skipped,
-            region_outages=len(feed.outages),
+            fetched_at=report.fetched_at,
+            skipped=report.skipped,
+            published=report.published,
         )
 
 
@@ -590,4 +575,5 @@ async def async_remove_store(hass: HomeAssistant, entry_id: str) -> None:
     """Forget what was seen at a location whose entry is being removed."""
     store: Store[StoredState] = Store(hass, STORAGE_VERSION, f"{DOMAIN}.{entry_id}")
     await store.async_remove()
-    ir.async_delete_issue(hass, DOMAIN, f"{ISSUE_REGION_UNKNOWN}_{entry_id}")
+    for issue in (ISSUE_REGION_UNKNOWN, ISSUE_NOT_SERVED):
+        ir.async_delete_issue(hass, DOMAIN, f"{issue}_{entry_id}")

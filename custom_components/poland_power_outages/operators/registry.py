@@ -1,0 +1,11 @@
+"""The operators the integration can watch a location at, by key."""
+
+from typing import Final
+
+from . import Operator
+from .pge.operator import PgeDystrybucja
+from .tauron.operator import Tauron
+
+OPERATORS: Final[dict[str, type[Operator]]] = {
+    operator.key: operator for operator in (PgeDystrybucja, Tauron)
+}

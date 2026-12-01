@@ -16,10 +16,10 @@ flowchart LR
     subgraph ha[Home Assistant]
         flow[Config flow] -- "address → TERYT codes, once" --> gugik
         flow -- "is the feed up?" --> feed
-        cache[RegionFeedCache] -- "region list, every 5 min" --> feed
-        coord[Coordinator<br>one per address] --> cache
-        coord --> match[matching<br>house_numbers]
-        coord <--> store[(Store<br>seen outages, region)]
+        op[Operator PGE<br>region feed cache, matching] -- "region list, every 5 min" --> feed
+        coord[Coordinator<br>one per address] -- "Watch: update" --> op
+        op --> match[house_numbers]
+        coord <--> store[(Store<br>seen outages, operator state)]
         coord --> entities[Binary sensors · Sensors<br>Calendar · Event]
         coord --> repairs[Repair issues]
         coord --> ws[WebSocket<br>subscription]
@@ -32,35 +32,49 @@ One config entry watches one address. Everything that knows nothing about
 Home Assistant lives in its own module and is tested on its own.
 
 Each operator has a package in `operators/`, which reads what it publishes
-into the shared model. Only PGE Dystrybucja is wired into the coordinator so
-far; the diagram and the sections below describe it. TAURON Dystrybucja's
-client is ready and waits for the coordinator to learn more than one
-operator.
+and relates it to a watched location. The rest of the integration talks to
+operators only through the contract in `operators/__init__.py`:
+
+- an `Operator` (one per Home Assistant, shared by its locations) checks its
+  service and starts a `Watch` of a location;
+- a `Watch` updates into a `Report`: every related outage with its
+  `Proximity`, when it was fetched, the operator's area of the location (a
+  region or a commune), whether the operator serves it, the outages page
+  with the location filled in where the operator's site takes it, and when
+  to update next if not as usual; its `state` is kept across restarts.
+
+The config entry names its operator, which the user chooses; an operator
+that can tell it serves the address (`Operator.async_serves`) is suggested.
+PGE Dystrybucja and TAURON Dystrybucja are registered in
+`operators/registry.py`; the diagram describes PGE.
 
 | Module | Home Assistant? | Responsibility |
 | --- | --- | --- |
 | `models.py` | no | The shared model every operator is read into: `Outage`, `OutageAddress`, `TimeWindow`, times in Europe/Warsaw. |
-| `house_numbers.py` | no | Parses PGE's free-text house number lists into numbers, ranges and sides of a street. |
-| `matching.py` | no | Relates an outage to a `Location` on the `Proximity` scale; `Scope` decides what is reported. |
+| `house_numbers.py` | no | Parses free-text house number lists into numbers, ranges, sides of a street and plots. |
+| `matching.py` | no | The watched `Location`, the `Proximity` scale every operator relates outages on, and the `Scope` that decides what is reported. |
+| `operators/` | no | The contract between the integration and its operators (`Operator`, `Watch`, `Report`, errors), and the registry of operators. |
 | `geocoding.py` | aiohttp | The GUGiK client: free text to localities, streets and TERYT codes. |
-| `operators/pge/` | aiohttp | PGE Dystrybucja: the feed client with its errors and a two-byte reachability check (`api`), reading entries into the shared model (`feed`), learning the region of a location (`regions`), and the districts of Łódź (`districts`). |
-| `operators/tauron/` | aiohttp | TAURON Dystrybucja: its register looked up by TERYT code, and outages by address or commune (`api`, `models`). Not wired in yet. |
-| `coordinator.py` | yes | Fetching, filtering by the options, region learning, event detection, persistence. |
+| `operators/pge/` | aiohttp | PGE Dystrybucja: the feed client with its errors and a two-byte reachability check (`api`), reading entries into the shared model (`feed`), learning the region of a location (`regions`), and the districts of Łódź (`districts`); matching by TERYT code (`matching`); the operator, which shares region feeds between locations and learns their regions (`operator`). |
+| `operators/tauron/` | aiohttp | TAURON Dystrybucja: its register looked up by TERYT code, and outages by address or commune (`api`, `models`); a watched place found in the hand-written text of an outage (`messages`); the operator, which reads the outages of a location's commune, shared between its locations (`operator`). |
+| `coordinator.py` | yes | Updating through the operator, filtering by the options, event detection, reminders, persistence, repair issues. |
 | `entity.py` and the platforms | yes | Entities, and their refresh at outage window boundaries. |
-| `config_flow.py` | yes | Address lookup, choice among ambiguous places, reconfiguration, options. |
+| `config_flow.py` | yes | Address lookup, choice among ambiguous places, the operator the user names, reconfiguration, options. |
 | `websocket_api.py`, `frontend.py` | yes | Data for the card, and serving the card itself. |
 | `frontend/` | browser | The card and the dashboard strategy (TypeScript, Lit). |
 
 ## One update, step by step
 
-1. The coordinator asks the `RegionFeedCache` for its region's list. Locations
-   in the same region share one download for four minutes; the server caches
-   the feed for five, so polling faster gains nothing.
+1. The coordinator asks its operator's `Watch` for a `Report`. For PGE
+   Dystrybucja that is its region's list: locations in the same region share
+   one download for four minutes; the server caches the feed for five, so
+   polling faster gains nothing.
 2. Each entry becomes an `Outage`. Entries that cannot be read are skipped and
    counted, never fatal.
-3. `match_outages` classifies every outage against the location. Outages
+3. The operator relates every outage to the location; for PGE,
+   `match_outages` does it by TERYT code. The coordinator drops outages
    whose proximity is not reported under the current `Scope`, or whose kind
-   is switched off, or which have ended, are dropped.
+   is switched off, or which have ended.
 4. `detect_events` compares the result with what was stored after the last
    update and yields `planned_outage_announced`, `failure_reported`,
    `outage_rescheduled`, `outage_revoked` and `outage_cleared`.
@@ -86,10 +100,12 @@ addresses lay outside their outage's outline.
 
 House numbers are free text: lists, ranges (`1 - 6`, `od nr 1 do 17`),
 sides of a street written before or after a range (`nr parzyste od 2 do 18`,
-`2-34 parzyste`), forms like `K/520` or `16/A`, and prose. Parsing is
-deliberately generous: every number in the text counts, and a list that is
-only prose counts as *uncertain*. A false alarm is better than a missed
-outage.
+`2-34 parzyste`), to the end of a street (`od 32 do końca`), forms like
+`K/520`, `16/A` or `7 M`, and prose. Parsing is deliberately generous: every
+number in the text counts, and a list that is only prose counts as
+*uncertain*. Plots (`dz. 24/35`), stations and cable joints are no house
+numbers but may be any house: a list that names only those is *uncertain*
+too. A false alarm is better than a missed outage.
 
 A location without a house number watches its whole street or locality:
 an outage of any house in it affects the place itself, so it is `address`,
@@ -102,6 +118,14 @@ The `Proximity` scale, from most to least specific: `address`, `street`,
 first four affect the location itself; the rest are reported only under a
 wider `Scope`.
 
+TAURON Dystrybucja writes the affected places as free text only, each
+region in its own way. Its text is not parsed into addresses: it is searched
+for the watched place, the locality first (also declined after *w*, as in
+*w Nowym Targu*), then the street within that locality's part of the text,
+then the house numbers after the street. Plots, stations, estates, hamlets
+and prose make the result *uncertain*. Where TAURON lists the address
+points of an outage and knows the watched house, that decides first.
+
 ## Regions
 
 Filtering the feed by region cuts a download from megabytes to tens of
@@ -112,6 +136,13 @@ region is stored and verified against the national list once a day. Until
 it is known, the national list is polled every 30 minutes, then twice as
 long after each check that finds nothing, up to every 6 hours, and a repair
 issue explains that the address may be outside PGE Dystrybucja's area.
+
+The feed also takes a TERYT filter (`type=teryt&citySym=…&streetSym=…`),
+which PGE's pages use. It is not used: it selects outages by their area on
+the map, not by the addresses they list, and missed outages that name the
+very address in a test. PGE's locality search (`falcon.gkpge.pl`) knows
+only the localities PGE serves; it suggests PGE as the operator of an
+address during setup.
 
 ## Events
 
@@ -142,8 +173,9 @@ sensors, the restoration sensor and the calendar change on the minute.
 
 ## The card
 
-The card is bundled with esbuild into `www/` and committed, so HACS
-installs it with the integration. `frontend.py` serves it under a URL that
+The card is bundled with esbuild into `www/`. It is not committed: the
+release workflow builds it into the zip, so HACS installs it with the
+integration. `frontend.py` serves it under a URL that
 carries a hash of its content and registers it as an extra module, so it
 loads on every dashboard without a resource, is cached for a month, and is
 replaced right after an update.
@@ -193,10 +225,10 @@ and regenerates when the entity or device registry changes.
 | Change | Files |
 | --- | --- |
 | A new house number phrasing | `house_numbers.py`, `tests/test_house_numbers.py` |
-| How outages relate to an address | `matching.py`, `tests/test_matching.py` |
+| How outages relate to an address | the operator's package, e.g. `operators/pge/matching.py`, `tests/test_pge_matching.py` |
 | A new entity | a platform module, `scripts/translations.py`, `icons.json`, README |
 | User-facing text | `scripts/translations.py` (then `mise run translations`), `frontend/src/localize.ts` |
 | An event type | `coordinator.py` (`OutageEventType`, `detect_events`), translations, the blueprint |
 | The card | `frontend/src/`, then `mise run build` |
 | An option | `const.py`, `config_flow.py`, `coordinator.py` (`Preferences`), translations, README |
-| An operator's service | its package in `operators/`, `tests/fixtures/<operator>/`, `tests/test_<operator>_*.py` |
+| A new operator | a package in `operators/` with an `Operator` and its `Watch`, registered in `operators/registry.py`; `tests/fixtures/<operator>/`, `tests/test_<operator>_*.py` |

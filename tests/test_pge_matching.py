@@ -1,19 +1,18 @@
-"""Tests for relating outages to a location."""
+"""Tests for relating PGE Dystrybucja outages to a location."""
 
 from typing import Any
 
 import pytest
 
-from custom_components.poland_power_outages.matching import (
-    Location,
-    Proximity,
+from custom_components.poland_power_outages.matching import Location, Proximity
+from custom_components.poland_power_outages.models import Outage
+from custom_components.poland_power_outages.operators.pge.districts import DISTRICTS
+from custom_components.poland_power_outages.operators.pge.feed import parse_outage
+from custom_components.poland_power_outages.operators.pge.matching import (
     classify,
     match_outages,
     normalize_name,
 )
-from custom_components.poland_power_outages.models import Outage
-from custom_components.poland_power_outages.operators.pge.districts import DISTRICTS
-from custom_components.poland_power_outages.operators.pge.feed import parse_outage
 
 STEMIN = "903405"
 PINO_GUOWO = "9000625"
@@ -232,9 +231,9 @@ def test_match_outages_orders_by_proximity_then_start() -> None:
         [nearby_early, home_late, home_early, unrelated], VILLAGE_HOME
     )
     assert [(m.outage.id, m.proximity) for m in matched] == [
-        (2, Proximity.ADDRESS),
-        (3, Proximity.LOCALITY),
-        (1, Proximity.SAME_LOCALITY),
+        ("2", Proximity.ADDRESS),
+        ("3", Proximity.LOCALITY),
+        ("1", Proximity.SAME_LOCALITY),
     ]
 
 

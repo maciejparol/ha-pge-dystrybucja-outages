@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Address to watch",
-        "description": "Enter a Polish address, e.g. `Łódź, Piotrkowska 104`, or a village and house number where there are no streets. It is looked up once in the public geocoder of GUGiK to find its TERYT codes; afterwards only the PGE Dystrybucja outage list is queried.",
+        "description": "Enter a Polish address, e.g. `Łódź, Piotrkowska 104`, or a village and house number where there are no streets. It is looked up once in the public geocoder of GUGiK to find its TERYT codes; afterwards only the outage list of its operator is queried.",
         "data": {
           "address": "Address"
         },
@@ -13,7 +13,7 @@
       },
       "reconfigure": {
         "title": "Change the address",
-        "description": "Enter a Polish address, e.g. `Łódź, Piotrkowska 104`, or a village and house number where there are no streets. It is looked up once in the public geocoder of GUGiK to find its TERYT codes; afterwards only the PGE Dystrybucja outage list is queried.",
+        "description": "Enter a Polish address, e.g. `Łódź, Piotrkowska 104`, or a village and house number where there are no streets. It is looked up once in the public geocoder of GUGiK to find its TERYT codes; afterwards only the outage list of its operator is queried.",
         "data": {
           "address": "Address"
         },
@@ -27,13 +27,20 @@
         "data": {
           "place": "Address"
         }
+      },
+      "operator": {
+        "title": "Operator",
+        "description": "Which distribution system operator delivers electricity to {address}? Its name is on the electricity bill, as the distribution system operator (OSD); it is not always the company that sells the electricity. An operator that confirms it serves the address is selected; check it against the bill. The operators listed are those supported so far.",
+        "data": {
+          "operator": "Operator"
+        }
       }
     },
     "error": {
       "address_not_found": "No such address was found. Check the spelling, or add the commune.",
       "geocoder_unavailable": "The address lookup service (GUGiK) is not responding. Try again later.",
-      "cannot_connect": "The PGE Dystrybucja outage list is not responding. Try again later.",
-      "feed_blocked": "The PGE Dystrybucja outage list refused the request. Try again later."
+      "cannot_connect": "The outage list of this operator is not responding. Try again later.",
+      "feed_blocked": "The outage list of this operator refused the request. Try again later."
     },
     "abort": {
       "already_configured": "This address is already being watched.",
@@ -55,7 +62,7 @@
         },
         "data_description": {
           "scope": "How far from the address an outage still counts. Outages of the address itself, its whole street or whole locality always count.",
-          "include_uncertain": "PGE sometimes describes the affected houses in words that cannot be interpreted reliably. Reporting them avoids missing an outage at the cost of an occasional false alarm.",
+          "include_uncertain": "Operators sometimes describe the affected houses in words that cannot be interpreted reliably. Reporting them avoids missing an outage at the cost of an occasional false alarm.",
           "outage_kinds": "Planned maintenance and unplanned failures.",
           "lookahead_days": "How many days ahead the upcoming planned outages sensor counts.",
           "show_revoked": "Keep cancelled planned outages in the calendar, marked as such.",
@@ -327,20 +334,24 @@
   },
   "exceptions": {
     "feed_blocked": {
-      "message": "The PGE Dystrybucja outage list refused the request."
+      "message": "The {operator} outage list refused the request."
     },
     "feed_unavailable": {
-      "message": "Could not download the PGE Dystrybucja outage list: {error}"
+      "message": "Could not download the {operator} outage list: {error}"
     }
   },
   "issues": {
     "feed_blocked": {
-      "title": "PGE Dystrybucja blocks the outage list",
-      "description": "The PGE Dystrybucja server refused to serve the outage list, most likely because of its bot protection. Outages are not updated until it serves the list again; this message then disappears by itself. If it persists, check for an update of the integration."
+      "title": "{operator} blocks the outage list",
+      "description": "The {operator} server refused to serve the outage list, most likely because of its bot protection. Outages are not updated until it serves the list again; this message then disappears by itself. If it persists, check for an update of the integration."
     },
     "region_unknown": {
-      "title": "No PGE Dystrybucja outages near {location}",
-      "description": "The PGE Dystrybucja distribution region of {location} is not known yet, because no outages have been published anywhere in its county. Until then the national outage list is checked, every 30 minutes at first and then less often, up to every 6 hours, and the region is picked up automatically.\n\nIf the address lies outside the area of PGE Dystrybucja (other operators serve, among others, Warsaw, Gdańsk, Wrocław and Kraków), nothing will ever be reported for it and it can be removed."
+      "title": "No {operator} outages near {location}",
+      "description": "{operator} has not published any outage near {location} yet, so it is not known which of its areas serves the address. The integration keeps checking, less and less often, and picks the area up as soon as an outage is published nearby; this message then disappears by itself.\n\nIf {operator} does not serve the address, nothing will ever be reported for it: reconfigure it (⋮ → Reconfigure) and choose the operator named on the electricity bill."
+    },
+    "not_served": {
+      "title": "{operator} does not serve {location}",
+      "description": "{operator} says it does not deliver electricity to {location}, so no outages are reported for it. Reconfigure the address (⋮ → Reconfigure) and choose the operator named on the electricity bill as the distribution system operator (OSD)."
     }
   }
 }
