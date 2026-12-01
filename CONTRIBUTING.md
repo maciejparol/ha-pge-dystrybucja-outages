@@ -5,6 +5,10 @@ that were missed or wrongly matched: the operators write the affected
 houses as free text, and every new phrasing becomes a test case. Please
 attach the diagnostics and the operator's exact wording to such reports.
 
+Questions about setting it up, and ideas, are best asked in
+[Discussions](https://github.com/maciejparol/ha-poland-power-outages/discussions), so that issues stay for bugs. Everyone taking part
+follows the [code of conduct](CODE_OF_CONDUCT.md).
+
 ## Setup
 
 The tools are pinned in [`mise.toml`](mise.toml), [`.python-version`](.python-version)

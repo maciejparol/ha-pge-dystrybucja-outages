@@ -638,10 +638,12 @@ encję *Zmiany w wyłączeniach*, telefon i język wiadomości.
 
 ## Contributing
 
-Bug reports with the diagnostics, new phrasings of house numbers and pull
-requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) explains the setup:
-one `mise run setup`, a local Home Assistant with `mise run dev`, and the
-checks CI runs.
+Questions and ideas belong in [Discussions](https://github.com/maciejparol/ha-poland-power-outages/discussions); issues are for bugs
+and missed outages. Bug reports with the diagnostics, new phrasings of house
+numbers and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md)
+explains the setup: one `mise run setup`, a local Home Assistant with
+`mise run dev`, and the checks CI runs. Everyone taking part follows the
+[code of conduct](CODE_OF_CONDUCT.md).
 
 ## Disclaimer
 
