@@ -73,7 +73,8 @@ Dystrybucja, Energa Operator, Enea Operator i Stoen Operator.
 - **Nowości jako zdarzenia**: ogłoszone, przesunięte, odwołane i zakończone
   wyłączenia, nigdy zgłoszone dwa razy, także po restarcie.
 - **Powiadomienia na telefon** przez blueprint, z awariami jako
-  powiadomieniami pilnymi i przypomnieniem przed planowanym wyłączeniem.
+  powiadomieniami pilnymi i przypomnieniem przed planowanym wyłączeniem;
+  na życzenie także w powiadomieniach Home Assistanta.
 - **Wiele adresów**: dom, działka, rodzice.
 - **Do ustawienia**: jak daleko od adresu wyłączenie jeszcze się liczy,
   jakie rodzaje i jak daleko w przód.
