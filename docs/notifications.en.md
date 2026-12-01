@@ -18,6 +18,7 @@ addresses added later, or only for the ones chosen.
 | --- | --- |
 | Addresses | The addresses to notify about; empty for all of them, including addresses added later. |
 | Phone | A phone or tablet with the Home Assistant app. |
+| Also in Home Assistant | Also show the same notifications among Home Assistant's own notifications, in the sidebar, until dismissed; off by default. |
 | Language | Polish or English messages. |
 | Notify about | The kinds of news: announced, failures, rescheduled, cancelled, cleared, reminders. |
 
@@ -37,7 +38,8 @@ How long before a planned outage to remind is an
 
 Failures are sent as time-sensitive notifications, which get through Focus
 modes on iOS and arrive with high priority on Android. Notifications about
-the same outage replace each other instead of piling up.
+the same outage replace each other instead of piling up, on the phone and in
+Home Assistant.
 
 ## Upgrading from an earlier version
 

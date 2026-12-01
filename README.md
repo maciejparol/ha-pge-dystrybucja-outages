@@ -432,7 +432,9 @@ in Polish or English:
 
 Failures are sent as time-sensitive notifications, which get through Focus
 modes on iOS and arrive with high priority on Android. Notifications about
-the same outage replace each other instead of piling up.
+the same outage replace each other instead of piling up. With *Also in Home
+Assistant* on, the same notifications also appear among Home Assistant's
+own, in the sidebar, until dismissed.
 
 Version 0.2 of the blueprint listens to the bus event rather than to one
 address's entities. An automation made from an earlier version needs to be
