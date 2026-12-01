@@ -1,1 +1,8 @@
 blank_issues_enabled: false
+contact_links:
+  - name: Question or help with setup
+    url: https://github.com/maciejparol/ha-poland-power-outages/discussions/categories/q-a
+    about: Ask in Discussions; issues are for bugs and missed outages.
+  - name: Security vulnerability
+    url: https://github.com/maciejparol/ha-poland-power-outages/security/advisories/new
+    about: Report it privately, as SECURITY.md explains.

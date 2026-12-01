@@ -23,3 +23,6 @@ custom_components/poland_power_outages/www/
 
 # Local Home Assistant used to try the integration
 .devhome/
+
+# The documentation site, built by mkdocs
+/site/

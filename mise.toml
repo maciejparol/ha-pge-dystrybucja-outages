@@ -54,6 +54,10 @@ description = "Ask every operator's service, as the daily Live check workflow do
 env = { PYTHONPATH = "{{config_root}}" }
 run = "uv run python scripts/live_check.py"
 
+[tasks.docs]
+description = "Serve the documentation site at http://localhost:8000, rebuilt on every change"
+run = "uv run --group docs mkdocs serve"
+
 [tasks.translations]
 description = "Regenerate strings.json and translations/ from scripts/translations.py"
 run = "uv run python scripts/translations.py"

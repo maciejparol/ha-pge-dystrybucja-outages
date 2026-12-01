@@ -1,0 +1,118 @@
+site_name: Power Outages Poland
+site_url: https://maciejparol.github.io/ha-poland-power-outages/
+site_description: >-
+  Planowane wyłączenia prądu i awarie ogłaszane przez polskich operatorów
+  systemów dystrybucyjnych, dla Twojego adresu, w Home Assistant.
+repo_url: https://github.com/maciejparol/ha-poland-power-outages
+repo_name: maciejparol/ha-poland-power-outages
+edit_uri: edit/main/docs/
+copyright: >-
+  Projekt nieoficjalny, niezwiązany z żadnym operatorem systemu
+  dystrybucyjnego. Licencja MIT.
+
+# The architecture is for contributors and links into the repository.
+exclude_docs: |
+  architecture.md
+  images/social-preview.png
+
+theme:
+  name: material
+  language: pl
+  logo: images/logo.png
+  favicon: images/favicon.png
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-night
+        name: Ciemny motyw
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-sunny
+        name: Jasny motyw
+  features:
+    - content.action.edit
+    - content.code.copy
+    - navigation.footer
+    - navigation.top
+    - search.highlight
+    - search.suggest
+    - toc.follow
+
+extra_css:
+  - stylesheets/extra.css
+
+plugins:
+  - search
+  - i18n:
+      docs_structure: suffix
+      languages:
+        - locale: pl
+          name: Polski
+          default: true
+          build: true
+        - locale: en
+          name: English
+          build: true
+          site_description: >-
+            Planned power outages and power failures announced by Polish
+            distribution system operators, for your address, in Home
+            Assistant.
+          copyright: >-
+            An unofficial project, not affiliated with any distribution
+            system operator. MIT License.
+          theme:
+            palette:
+              - media: "(prefers-color-scheme: light)"
+                scheme: default
+                primary: custom
+                accent: custom
+                toggle:
+                  icon: material/weather-night
+                  name: Dark theme
+              - media: "(prefers-color-scheme: dark)"
+                scheme: slate
+                primary: custom
+                accent: custom
+                toggle:
+                  icon: material/weather-sunny
+                  name: Light theme
+
+nav:
+  - index.md
+  - installation.md
+  - configuration.md
+  - entities.md
+  - automations.md
+  - notifications.md
+  - dashboard.md
+  - operators.md
+  - faq.md
+  - privacy.md
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+      slugify: !!python/object/apply:pymdownx.slugs.slugify
+        kwds:
+          case: lower
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.superfences
+
+validation:
+  anchors: warn
+  omitted_files: warn
+  absolute_links: warn
+  unrecognized_links: warn

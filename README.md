@@ -27,12 +27,16 @@ Energa Operator, Enea Operator and Stoen Operator.
 
 </div>
 
-> 🇵🇱 **Po polsku:** integracja pokazuje planowane wyłączenia prądu i bieżące
-> awarie ogłaszane przez operatorów sieci dystrybucyjnych (PGE Dystrybucja,
-> TAURON Dystrybucja, Energa Operator, Enea Operator i Stoen Operator) dla
-> wybranego adresu, z kartą na
-> dashboard, kalendarzem i powiadomieniami na telefon. Interfejs jest po
-> polsku. [Skrócona instrukcja po polsku ↓](#po-polsku)
+**[Documentation](https://maciejparol.github.io/ha-poland-power-outages/en/)** ·
+[ready-made automations](https://maciejparol.github.io/ha-poland-power-outages/en/automations/) ·
+[FAQ](https://maciejparol.github.io/ha-poland-power-outages/en/faq/)
+
+> 🇵🇱 **Po polsku:** pełna instrukcja jest w [README.pl.md](README.pl.md)
+> i w [dokumentacji](https://maciejparol.github.io/ha-poland-power-outages/).
+> Integracja pokazuje planowane wyłączenia prądu i awarie ogłaszane przez
+> operatorów systemów dystrybucyjnych dla wybranego adresu, z kartą na
+> dashboard, kalendarzem i powiadomieniami na telefon, a jej interfejs jest
+> po polsku.
 
 ## Contents
 
@@ -51,7 +55,6 @@ Energa Operator, Enea Operator and Stoen Operator.
 - [FAQ and troubleshooting](#faq-and-troubleshooting)
 - [Removal](#removal)
 - [Privacy](#privacy)
-- [Po polsku](#po-polsku)
 - [Contributing](#contributing)
 
 ## Features
@@ -404,6 +407,10 @@ actions:
 
 </details>
 
+More, from charging a car before a planned outage to a lamp that shows a
+failure at your parents' house, are among the
+[ready-made automations](https://maciejparol.github.io/ha-poland-power-outages/en/automations/).
+
 ## Notifications blueprint
 
 [![Open your Home Assistant instance and show the blueprint import dialog.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fmaciejparol%2Fha-poland-power-outages%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fpoland_power_outages%2Foutage_notifications.yaml)
@@ -610,38 +617,14 @@ each user's language.
   afterwards only the commune is asked for.
 - Diagnostics redact the address, its coordinates, its plot and the entry title.
 
-## Po polsku
-
-**Instalacja:** HACS → ⋮ → *Custom repositories* → dodaj
-`https://github.com/maciejparol/ha-poland-power-outages` jako *Integration*,
-pobierz *Power Outages Poland* i zrestartuj Home Assistant.
-
-**Konfiguracja:** *Ustawienia → Urządzenia oraz usługi → Dodaj integrację →
-Power Outages Poland* i wpisz adres, np. `Łódź, Piotrkowska 104`, wieś z numerem
-domu, jeśli nie ma tam ulic, albo samą ulicę lub miejscowość, żeby obserwować
-całą, a potem wybierz operatora systemu dystrybucyjnego (OSD) z rachunku za
-prąd. Każdy kolejny adres (działka, rodzice) dodajesz osobno. W opcjach
-ustawisz, jak daleko od adresu wyłączenie jeszcze się liczy (adres, ulica,
-miejscowość, gmina), czy zgłaszać niepewne dopasowania, rodzaje wyłączeń
-i horyzont.
-
-**Dashboard:** *Ustawienia → Dashboardy → Dodaj dashboard → Power Outages Poland*,
-albo karta *Power Outages Poland* na dowolnym dashboardzie.
-
-**Powiadomienia:** zaimportuj [blueprint](#notifications-blueprint), wybierz
-encję *Zmiany w wyłączeniach*, telefon i język wiadomości.
-
-<p>
-  <img alt="Karta podczas awarii" src="docs/images/card-failure-pl.png" width="400">
-  <img alt="Karta z planowanymi wyłączeniami" src="docs/images/card-planned-pl.png" width="400">
-</p>
-
 ## Contributing
 
-Bug reports with the diagnostics, new phrasings of house numbers and pull
-requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) explains the setup:
-one `mise run setup`, a local Home Assistant with `mise run dev`, and the
-checks CI runs.
+Questions and ideas belong in [Discussions](https://github.com/maciejparol/ha-poland-power-outages/discussions); issues are for bugs
+and missed outages. Bug reports with the diagnostics, new phrasings of house
+numbers and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md)
+explains the setup: one `mise run setup`, a local Home Assistant with
+`mise run dev`, and the checks CI runs. Everyone taking part follows the
+[code of conduct](CODE_OF_CONDUCT.md).
 
 ## Disclaimer
 
