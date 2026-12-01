@@ -25,7 +25,7 @@ export const data = (outages: Outage[]): LocationOutages => ({
     name: "PGE Dystrybucja",
     page: "https://pgedystrybucja.pl/wylaczenia/planowane-wylaczenia",
   },
-  region: "Trynina-Steno",
+  area: { kind: "region", name: "Trynina-Steno" },
   fetched_at: "2026-11-30T08:25:00+01:00",
   last_update_success: true,
   scope: "address",

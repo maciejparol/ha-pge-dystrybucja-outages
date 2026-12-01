@@ -29,7 +29,7 @@ export interface Outage {
 export interface LocationOutages {
   title: string;
   operator: { name: string; page: string };
-  region: string | null;
+  area: { kind: "region" | "commune"; name: string } | null;
   fetched_at: string;
   last_update_success: boolean;
   scope: string;

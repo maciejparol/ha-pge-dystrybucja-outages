@@ -40,6 +40,7 @@ from .const import (
 from .matching import Location, MatchedOutage, Proximity, Scope, reported_proximities
 from .models import OutageKind
 from .operators import (
+    Area,
     Coverage,
     Operator,
     OperatorBlockedError,
@@ -322,7 +323,8 @@ class OutagesCoordinator(DataUpdateCoordinator[OutagesData]):
         )
         self.operator = operator
         self.location = location_from_data(entry.data)
-        self.area: str | None = None
+        self.area: Area | None = None
+        self.outages_page = operator.outages_page
         self.preferences = Preferences.from_options(entry.options)
         self.events: list[OutageEvent] = []
         self._watch: Watch = operator.watch(self.location, {})
@@ -416,10 +418,28 @@ class OutagesCoordinator(DataUpdateCoordinator[OutagesData]):
         return data
 
     @callback
+    def _follow_device(self) -> None:
+        """Keep the device's area and link as the operator last reported them."""
+        entry = self.config_entry
+        registry = dr.async_get(self.hass)
+        device = registry.async_get_device_by_identifier(
+            (DOMAIN, entry.entry_id), entry.entry_id
+        )
+        model = self.area.name if self.area else None
+        if device is not None and (
+            device.model != model or device.configuration_url != self.outages_page
+        ):
+            registry.async_update_device(
+                device.id, model=model, configuration_url=self.outages_page
+            )
+
+    @callback
     def _follow_area(self, report: Report) -> None:
         """Take the operator's area, and tell when it does not serve the location."""
         self.area = report.area
+        self.outages_page = report.page or self.operator.outages_page
         self.update_interval = report.next_update or UPDATE_INTERVAL
+        self._follow_device()
         issues = {
             Coverage.UNKNOWN: (self.region_issue_id, ISSUE_REGION_UNKNOWN),
             Coverage.NOT_SERVED: (self.not_served_issue_id, ISSUE_NOT_SERVED),

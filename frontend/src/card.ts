@@ -363,9 +363,12 @@ export class PowerOutagesCard extends LitElement {
     return html`
       <div class="footer">
         <span>
+          <span class="operator">${data.operator.name}</span> ·
           ${
-            data.region
-              ? html`<span class="region">${t("region", { name: data.region })}</span>
+            data.area
+              ? html`<span class="area"
+                    >${t(`area.${data.area.kind}`, { name: data.area.name })}</span
+                  >
                   · `
               : nothing
           }

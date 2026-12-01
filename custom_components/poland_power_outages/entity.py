@@ -41,9 +41,9 @@ class OutagesEntity(CoordinatorEntity[OutagesCoordinator]):
             identifiers={(DOMAIN, entry.entry_id)},
             name=entry.title,
             manufacturer=coordinator.operator.name,
-            model=coordinator.area,
+            model=coordinator.area.name if coordinator.area else None,
             entry_type=DeviceEntryType.SERVICE,
-            configuration_url=coordinator.operator.outages_page,
+            configuration_url=coordinator.outages_page,
         )
         self._cancel_transition: CALLBACK_TYPE | None = None
 

@@ -38,9 +38,10 @@ operators only through the contract in `operators/__init__.py`:
 - an `Operator` (one per Home Assistant, shared by its locations) checks its
   service and starts a `Watch` of a location;
 - a `Watch` updates into a `Report`: every related outage with its
-  `Proximity`, when it was fetched, the operator's area of the location,
-  whether it knows that area, and when to update next if not as usual; its
-  `state` is kept across restarts.
+  `Proximity`, when it was fetched, the operator's area of the location (a
+  region or a commune), whether the operator serves it, the outages page
+  with the location filled in where the operator's site takes it, and when
+  to update next if not as usual; its `state` is kept across restarts.
 
 The config entry names its operator, which the user chooses; an operator
 that can tell it serves the address (`Operator.async_serves`) is suggested.

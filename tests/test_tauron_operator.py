@@ -11,7 +11,10 @@ from freezegun.api import FrozenDateTimeFactory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr, issue_registry as ir
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant_custom_component.common import (
+    MockConfigEntry,
+    async_fire_time_changed,
+)
 
 from custom_components.poland_power_outages.const import (
     DEFAULT_OPTIONS,
@@ -19,7 +22,7 @@ from custom_components.poland_power_outages.const import (
     TIMEZONE,
 )
 from custom_components.poland_power_outages.matching import Location, Proximity
-from custom_components.poland_power_outages.operators import Coverage
+from custom_components.poland_power_outages.operators import Area, AreaKind, Coverage
 from custom_components.poland_power_outages.operators.tauron.api import (
     TauronClient,
     TauronNotFoundError,
@@ -117,7 +120,10 @@ async def test_watch(operator: Tauron, service: Service) -> None:
         (BRZOZOWO, Proximity.SAME_COMMUNE),
     ]
     assert report.coverage is Coverage.SERVED
-    assert report.area == "Wyrzyki"
+    assert report.area == Area("Wyrzyki", AreaKind.COMMUNE)
+    assert report.page == (
+        "https://www.tauron-dystrybucja.pl/wylaczenia?city=Wyrzyki+Dolne&gaid=90731"
+    )
     assert report.published == 4
     at_address = report.outages[0].outage
     assert at_address.description.startswith("Wyrzyki Dolne: Kruczka 2-2a")
@@ -252,9 +258,24 @@ async def test_watched_in_home_assistant(
     assert device is not None
     assert device.manufacturer == "TAURON Dystrybucja"
     assert device.model == "Wyrzyki"
+    assert device.configuration_url is not None
+    assert device.configuration_url.endswith("?city=Wyrzyki+Dolne&gaid=90731")
     assert not ir.async_get(hass).async_get_issue(
         DOMAIN, f"not_served_{entry.entry_id}"
     )
+
+    registry = dr.async_get(hass)
+    registry.async_update_device(device.id, model=None, configuration_url=None)
+    freezer.tick(300)
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    synced = registry.async_get_device_by_identifier(
+        (DOMAIN, entry.entry_id), entry.entry_id
+    )
+    assert synced is not None
+    assert synced.model == "Wyrzyki"
+    assert synced.configuration_url is not None
+    assert synced.configuration_url.endswith("?city=Wyrzyki+Dolne&gaid=90731")
 
 
 async def test_not_served_in_home_assistant(

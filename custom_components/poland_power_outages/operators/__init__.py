@@ -36,6 +36,21 @@ class Coverage(StrEnum):
     NOT_SERVED = "not_served"
 
 
+class AreaKind(StrEnum):
+    """What an operator's areas are."""
+
+    REGION = "region"
+    COMMUNE = "commune"
+
+
+@dataclass(frozen=True, slots=True)
+class Area:
+    """The operator's area serving a location."""
+
+    name: str
+    kind: AreaKind
+
+
 @dataclass(frozen=True, slots=True)
 class Report:
     """What one update found for a watched location."""
@@ -50,8 +65,9 @@ class Report:
     published: int
     """Outages read to find these."""
 
-    area: str | None = None
-    """The operator's name for the area serving the location, e.g. a region."""
+    area: Area | None = None
+    page: str | None = None
+    """The operator's outages page with the location filled in, where it can be."""
 
     coverage: Coverage = Coverage.SERVED
 

@@ -368,7 +368,7 @@ device_id: 0123456789abcdef0123456789abcdef  # the address, picked in the editor
 | `device_id` | | The address. |
 | `title` | the address | Title above the status. |
 | `max_items` | `5` | Outages listed below the status. |
-| `show_addresses` | `false` | List the localities, streets and houses each outage covers. |
+| `show_addresses` | `false` | List the localities, streets and houses each outage covers, or its text where the operator lists none. |
 
 <p>
   <img alt="Card during a power failure, dark theme" src="docs/images/card-failure-dark.png" width="400">
@@ -376,7 +376,11 @@ device_id: 0123456789abcdef0123456789abcdef  # the address, picked in the editor
 </p>
 
 Clicking the status opens the history of the *Power outage* sensor. The
-card follows your theme, language, time zone and 12/24-hour setting.
+footer names the operator and its area of the address (a region of PGE
+Dystrybucja, a commune of TAURON Dystrybucja), and links to the operator's
+outages page: TAURON's opens with the locality filled in, PGE's page takes
+no address. The card follows your theme, language, time zone and 12/24-hour
+setting.
 
 ## How close is an outage?
 

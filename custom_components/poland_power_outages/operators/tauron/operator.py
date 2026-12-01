@@ -12,13 +12,14 @@ from collections.abc import Mapping
 from dataclasses import asdict
 from datetime import UTC, datetime, timedelta
 from typing import Any, Final
+from urllib.parse import urlencode
 
 from aiohttp import ClientSession
 
 from ...const import TIMEZONE
 from ...matching import Location, MatchedOutage, Proximity
 from ...models import Outage
-from .. import Coverage, Operator, Report, Watch
+from .. import Area, AreaKind, Coverage, Operator, Report, Watch
 from .api import TauronClient, TauronNotFoundError
 from .const import OUTAGES_PAGE_URL
 from .messages import classify_outage
@@ -156,7 +157,8 @@ class AddressWatch(Watch):
             fetched_at=found.fetched_at,
             skipped=found.skipped,
             published=len(found.outages),
-            area=city.commune,
+            area=Area(city.commune, AreaKind.COMMUNE) if city.commune else None,
+            page=_page(city),
             coverage=Coverage.SERVED if found.in_service_area else Coverage.NOT_SERVED,
         )
 
@@ -187,6 +189,14 @@ class AddressWatch(Watch):
             point = answer.address_point_id
         self._city, self._street, self._address_point_id = city, street, point
         return city
+
+
+def _page(city: TauronCity) -> str:
+    """Return TAURON's outages page with the locality filled in.
+
+    The page takes a locality, but not a street or a house number.
+    """
+    return f"{OUTAGES_PAGE_URL}?{urlencode({'city': city.name, 'gaid': city.gaid})}"
 
 
 def _to_outage(outage: TauronOutage) -> Outage:

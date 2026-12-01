@@ -35,7 +35,7 @@ async def async_get_config_entry_diagnostics(
         },
         "feed": {
             "operator": coordinator.operator.key,
-            "area": coordinator.area,
+            "area": coordinator.area.name if coordinator.area else None,
             "fetched_at": data.fetched_at.isoformat(),
             "published_outages": data.published,
             "skipped": data.skipped,
