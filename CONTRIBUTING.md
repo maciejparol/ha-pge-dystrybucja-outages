@@ -63,7 +63,7 @@ pick up the new build without clearing their cache.
 | --- | --- |
 | `custom_components/poland_power_outages/` | The integration. `models`, `house_numbers`, `matching`, `geocoding` and everything in `operators/` do not depend on Home Assistant. |
 | `custom_components/poland_power_outages/operators/` | One package per distribution system operator: its client and how its publications are read. |
-| `custom_components/poland_power_outages/www/` | The built card. Generated: do not edit. |
+| `custom_components/poland_power_outages/www/` | The built card, made by `mise run build`. Not committed. |
 | `frontend/` | The card and dashboard strategy: TypeScript, Lit, esbuild, vitest. |
 | `blueprints/` | The notifications blueprint. |
 | `scripts/translations.py` | The source of `strings.json` and `translations/`. |
@@ -77,8 +77,9 @@ pick up the new build without clearing their cache.
   belongs in `scripts/translations.py` and the card's `localize.ts`.
 - Change user-facing text in `scripts/translations.py`, then run
   `mise run translations`. The pre-commit hook rejects stale files.
-- The built card is committed so HACS users get it. The pre-commit hook
-  rebuilds it and fails if the result differs from what is staged.
+- The card is built, not committed: `mise run setup`, `mise run build` and
+  `mise run dev` build it locally, and the release workflow builds it into
+  the zip that HACS installs.
 - New functionality and every fix come with tests in the automated suites.
   A new house number phrasing gets a case in `tests/test_house_numbers.py`;
   a matching rule gets one in the operator's tests, e.g.

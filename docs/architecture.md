@@ -173,8 +173,9 @@ sensors, the restoration sensor and the calendar change on the minute.
 
 ## The card
 
-The card is bundled with esbuild into `www/` and committed, so HACS
-installs it with the integration. `frontend.py` serves it under a URL that
+The card is bundled with esbuild into `www/`. It is not committed: the
+release workflow builds it into the zip, so HACS installs it with the
+integration. `frontend.py` serves it under a URL that
 carries a hash of its content and registers it as an extra module, so it
 loads on every dashboard without a resource, is cached for a month, and is
 replaced right after an update.

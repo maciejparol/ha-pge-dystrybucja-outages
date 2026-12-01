@@ -51,7 +51,6 @@ autolabeler:
   - labels: ["area: card"]
     files:
       - "frontend/**"
-      - "custom_components/poland_power_outages/www/**"
   - labels: ["area: blueprint"]
     files: ["blueprints/**"]
   - labels: ["area: translations"]
