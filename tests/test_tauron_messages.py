@@ -150,6 +150,82 @@ def test_classify(message: str, location: Location, expected: Proximity | None) 
             SAME_STREET,
         ),
         (
+            "Wyrzyki Dolne ul. Lipowa, ul. 11 Listopada 4",
+            place("Wyrzyki Dolne", "Lipowa", "11"),
+            STREET,
+        ),
+        (
+            "Wyrzyki Dolne ul. Lipowa 2, 74\nBrzozowo ul. Polna 5",
+            place("Wyrzyki Dolne", "Lipowa", "74"),
+            ADDRESS,
+        ),
+        (
+            "Wyrzyki Dolne ul. Lipowa 2, 74 Brzozowo ul. Polna 5",
+            place("Wyrzyki Dolne", "Lipowa", "74"),
+            ADDRESS,
+        ),
+        (
+            "Wyrzyki Dolne: Lipowa 2, 1 Pułku Strzelców 5",
+            place("Wyrzyki Dolne", "Lipowa", "1"),
+            SAME_STREET,
+        ),
+        (
+            "Wyrzyki Dolne ul. Lipowa 2, 3-go Maja 5, 550-lecia 4",
+            place("Wyrzyki Dolne", "Lipowa", "3"),
+            SAME_STREET,
+        ),
+        (
+            "Wyrzyki Dolne ul. Lipowa 2, 3-go Maja 5, 550-lecia 4",
+            place("Wyrzyki Dolne", "3-go Maja", "5"),
+            ADDRESS,
+        ),
+        (
+            "Wyrzyki Dolne: Krótka, Lipowa, 40 Lecia Wyrzyk, Polna",
+            place("Wyrzyki Dolne", "Lipowa", "5"),
+            STREET,
+        ),
+        (
+            "Wyrzyki Dolne ul. Lipowa, ul. 7 Dywizjonu 5",
+            place("Wyrzyki Dolne", "Lipowa", "7"),
+            STREET,
+        ),
+        # A house, or a street named "7 Dywizjonu": either may be meant.
+        (
+            "Wyrzyki Dolne: Lipowa, 7 Dywizjonu 5",
+            place("Wyrzyki Dolne", "Lipowa", "3"),
+            UNCERTAIN,
+        ),
+        (
+            "Wyrzyki Dolne ul. Lipowa 2, 74 Kukki 12",
+            place("Wyrzyki Dolne", "Lipowa", "74"),
+            UNCERTAIN,
+        ),
+        (
+            "Wyrzyki Dolne ul. Lipowa 2, 74 Kukki 12",
+            place("Wyrzyki Dolne", "Lipowa", "2"),
+            ADDRESS,
+        ),
+        (
+            "Wyrzyki Dolne ul. Lipowa 2, 74 Kukki 12",
+            place("Wyrzyki Dolne", "Lipowa", "5"),
+            SAME_STREET,
+        ),
+        (
+            "Wyrzyki Dolne ul. Lipowa 2, 74 Kukki: Polna 12",
+            place("Wyrzyki Dolne", "Lipowa", "74"),
+            ADDRESS,
+        ),
+        (
+            "Wyrzyki Dolne ul. Lipowa 2, 74 Kukki, ulica Polna 12",
+            place("Wyrzyki Dolne", "Lipowa", "74"),
+            ADDRESS,
+        ),
+        (
+            "Kukki 3 Maja 5",
+            place("Kukki", "Lipowa", "3"),
+            SAME_LOCALITY,
+        ),
+        (
             BOTH_SIDES,
             place("Dwory Małe", "Polna", "21"),
             SAME_STREET,
