@@ -10,15 +10,20 @@ change; [CONTRIBUTING.md](../CONTRIBUTING.md) covers the setup and the checks.
 flowchart LR
     subgraph internet[Internet]
         feed[(PGE Dystrybucja<br>outage feed)]
+        tauron[(TAURON Dystrybucja<br>outage service)]
         gugik[(GUGiK<br>geocoder)]
     end
 
     subgraph ha[Home Assistant]
         flow[Config flow] -- "address → TERYT codes, once" --> gugik
-        flow -- "is the feed up?" --> feed
-        op[Operator PGE<br>region feed cache, matching] -- "region list, every 5 min" --> feed
-        coord[Coordinator<br>one per address] -- "Watch: update" --> op
-        op --> match[house_numbers]
+        flow -- "up? serves the address?" --> feed
+        flow -- "up? serves the address?" --> tauron
+        pge[Operator PGE<br>region feed cache, matching] -- "region list, every 5 min" --> feed
+        tau[Operator TAURON<br>commune cache, messages] -- "commune list, every 5 min" --> tauron
+        coord[Coordinator<br>one per address] -- "Watch: update" --> pge
+        coord -- "Watch: update" --> tau
+        pge --> match[house_numbers]
+        tau --> match
         coord <--> store[(Store<br>seen outages, operator state)]
         coord --> entities[Binary sensors · Sensors<br>Calendar · Event]
         coord --> repairs[Repair issues]
@@ -46,7 +51,7 @@ operators only through the contract in `operators/__init__.py`:
 The config entry names its operator, which the user chooses; an operator
 that can tell it serves the address (`Operator.async_serves`) is suggested.
 PGE Dystrybucja and TAURON Dystrybucja are registered in
-`operators/registry.py`; the diagram describes PGE.
+`operators/registry.py`.
 
 | Module | Home Assistant? | Responsibility |
 | --- | --- | --- |
@@ -68,11 +73,13 @@ PGE Dystrybucja and TAURON Dystrybucja are registered in
 1. The coordinator asks its operator's `Watch` for a `Report`. For PGE
    Dystrybucja that is its region's list: locations in the same region share
    one download for four minutes; the server caches the feed for five, so
-   polling faster gains nothing.
+   polling faster gains nothing. For TAURON Dystrybucja it is its commune's
+   list, shared the same way between the locations in the commune.
 2. Each entry becomes an `Outage`. Entries that cannot be read are skipped and
    counted, never fatal.
 3. The operator relates every outage to the location; for PGE,
-   `match_outages` does it by TERYT code. The coordinator drops outages
+   `match_outages` does it by TERYT code, for TAURON `classify_outage`
+   finds the place in the outage's text. The coordinator drops outages
    whose proximity is not reported under the current `Scope`, or whose kind
    is switched off, or which have ended.
 4. `detect_events` compares the result with what was stored after the last
@@ -126,7 +133,7 @@ then the house numbers after the street. Plots, stations, estates, hamlets
 and prose make the result *uncertain*. Where TAURON lists the address
 points of an outage and knows the watched house, that decides first.
 
-## Regions
+## PGE's regions
 
 Filtering the feed by region cuts a download from megabytes to tens of
 kilobytes, but there is no published list of regions. The first update
@@ -192,9 +199,9 @@ and regenerates when the entity or device registry changes.
 ## Tests
 
 - The Python suite runs against Home Assistant through
-  `pytest-homeassistant-custom-component`. Fixtures are recordings of the
-  live feed and geocoder with every place name, code and coordinate replaced
-  by consistent stand-ins.
+  `pytest-homeassistant-custom-component`. Fixtures are recordings of each
+  operator's live service and of the geocoder, with every place name, code
+  and coordinate replaced by consistent stand-ins.
 - `test_house_numbers.py` checks every list of a full national snapshot:
   no number written by PGE may be lost.
 - The card is tested with vitest in happy-dom; formatting tests pin the time
@@ -212,20 +219,21 @@ and regenerates when the entity or device registry changes.
 
 | Decision | Why |
 | --- | --- |
-| Codes, not polygons | The polygons miss most addresses; TERYT codes match exactly. |
+| PGE: codes, not polygons | The polygons miss most addresses; TERYT codes match exactly. |
 | Generous parsing, *uncertain* | Missing an outage is worse than an occasional false alarm. |
-| Learned region | No published list; filtering saves PGE's servers and users' bandwidth. |
-| One entry per address | Each address has its own region, options and device. |
+| PGE: learned region | No published list; filtering saves PGE's servers and users' bandwidth. |
+| TAURON: the commune's list | Asking by address returns the same outages as the commune's list, which the locations in a commune share; the house number is sent once, to find TAURON's id of the house. |
+| One entry per address | Each address has its own operator, area, options and device. |
 | No services | Entities, the calendar and the event entity cover the use cases. |
 | Card bundled, URL hashed | Works right after installation and never shows a stale build. |
-| No third-party library | Two small HTTP clients do not justify a package to maintain. |
+| No third-party library | Three small HTTP clients do not justify a package to maintain. |
 
 ## Where to change what
 
 | Change | Files |
 | --- | --- |
 | A new house number phrasing | `house_numbers.py`, `tests/test_house_numbers.py` |
-| How outages relate to an address | the operator's package, e.g. `operators/pge/matching.py`, `tests/test_pge_matching.py` |
+| How outages relate to an address | the operator's package: `operators/pge/matching.py` and `tests/test_pge_matching.py`, `operators/tauron/messages.py` and `tests/test_tauron_messages.py` |
 | A new entity | a platform module, `scripts/translations.py`, `icons.json`, README |
 | User-facing text | `scripts/translations.py` (then `mise run translations`), `frontend/src/localize.ts` |
 | An event type | `coordinator.py` (`OutageEventType`, `detect_events`), translations, the blueprint |

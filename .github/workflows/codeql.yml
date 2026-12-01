@@ -36,13 +36,10 @@ jobs:
           languages: ${{ matrix.language }}
           build-mode: none
           queries: security-and-quality
-          # The built card is a bundle of frontend/src, analyzed there.
           # CodeQL does not resolve the relative imports of the integration,
           # a package in the custom_components namespace, so these two find
           # only names used elsewhere; ruff checks both properly.
           config: |
-            paths-ignore:
-              - custom_components/poland_power_outages/www
             query-filters:
               - exclude:
                   id:

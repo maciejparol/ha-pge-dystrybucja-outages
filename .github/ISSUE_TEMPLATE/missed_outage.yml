@@ -5,9 +5,19 @@ body:
   - type: markdown
     attributes:
       value: |
-        These reports improve matching the most: every new way PGE writes
-        addresses becomes a test case. Please do not post your full address;
-        the text PGE published is public, and your house number is enough.
+        These reports improve matching the most: every new way an operator
+        writes addresses becomes a test case. Please do not post your full
+        address; the text the operator published is public, and your house
+        number is enough.
+  - type: dropdown
+    id: operator
+    attributes:
+      label: Operator
+      options:
+        - PGE Dystrybucja
+        - TAURON Dystrybucja
+    validations:
+      required: true
   - type: dropdown
     id: kind
     attributes:
@@ -19,12 +29,13 @@ body:
     validations:
       required: true
   - type: textarea
-    id: pge_text
+    id: operator_text
     attributes:
-      label: How PGE lists the affected places
+      label: How the operator lists the affected places
       description: >-
-        Copy the text from the PGE Dystrybucja website exactly: locality,
-        street and house numbers.
+        Copy the text from the operator's website exactly: for PGE
+        Dystrybucja the locality, street and house numbers, for TAURON
+        Dystrybucja the whole message.
       render: text
     validations:
       required: true
@@ -53,7 +64,7 @@ body:
     id: version
     attributes:
       label: Integration version
-      placeholder: "0.1.0"
+      placeholder: "1.0.0"
     validations:
       required: true
   - type: textarea
