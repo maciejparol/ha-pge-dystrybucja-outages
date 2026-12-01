@@ -18,6 +18,7 @@ obserwowanego adresu, także dodanego później, albo tylko dla wybranych.
 | --- | --- |
 | Addresses | Adresy, o których mają przychodzić powiadomienia; puste oznacza wszystkie, także dodane później. |
 | Phone | Telefon albo tablet z aplikacją Home Assistant. |
+| Also in Home Assistant | Pokazuj te same powiadomienia także w powiadomieniach Home Assistanta, w pasku bocznym, aż do odrzucenia; domyślnie wyłączone. |
 | Language | Wiadomości po polsku albo po angielsku. |
 | Notify about | Rodzaje nowości: ogłoszenia, awarie, zmiany terminu, odwołania, zakończenia, przypomnienia. |
 
@@ -38,7 +39,7 @@ w [opcjach](configuration.md#opcje) każdego adresu, domyślnie 12 godzin.
 Awarie są wysyłane jako powiadomienia pilne, które przechodzą przez tryby
 skupienia w iOS i przychodzą z wysokim priorytetem na Androidzie.
 Powiadomienia o tym samym wyłączeniu zastępują się nawzajem, zamiast się
-piętrzyć.
+piętrzyć, na telefonie i w Home Assistancie.
 
 ## Aktualizacja z wcześniejszej wersji
 

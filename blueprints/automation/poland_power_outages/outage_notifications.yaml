@@ -7,7 +7,8 @@ blueprint:
     before a planned outage starts. Failures are sent as time-sensitive notifications. One
     automation serves every watched address, including those added later;
     how long before a planned outage to remind is set in the integration's
-    options of each address.
+    options of each address. Optionally the same notifications also appear
+    among Home Assistant's own notifications.
   domain: automation
   source_url: https://github.com/maciejparol/ha-poland-power-outages/blob/main/blueprints/automation/poland_power_outages/outage_notifications.yaml
   homeassistant:
@@ -31,6 +32,15 @@ blueprint:
         device:
           filter:
             - integration: mobile_app
+    persistent:
+      name: Also in Home Assistant
+      description: >-
+        Also show each notification among Home Assistant's own notifications,
+        in the sidebar, where it stays until dismissed. Like on the phone,
+        news about the same outage replaces the earlier notification.
+      default: false
+      selector:
+        boolean:
     language:
       name: Language
       default: pl
@@ -76,6 +86,7 @@ triggers:
 
 variables:
   addresses: !input addresses
+  persistent: !input persistent
   language: !input language
   event_types: !input event_types
   event: "{{ trigger.event.data }}"
@@ -138,6 +149,7 @@ actions:
       t: "{{ text[language] }}"
       reminder: "{{ event.event_type == 'planned_outage_reminder' }}"
       failure: "{{ event.event_type == 'failure_reported' }}"
+      tag: "outage-{{ 'reminder-' if reminder else '' }}{{ event.outage_id }}"
       title: >-
         {{ t.reminder if reminder
            else t.failure_cleared if event.event_type == 'outage_cleared'
@@ -162,13 +174,24 @@ actions:
           {%- endif -%}
         {%- endif %}
         {{ event.description }}
+  # Before the phone: a phone that cannot be reached must not keep the
+  # notification out of Home Assistant too.
+  - if:
+      - condition: template
+        value_template: "{{ persistent }}"
+    then:
+      - action: persistent_notification.create
+        data:
+          title: "{{ title }} – {{ location }}"
+          message: "{{ message | trim }}"
+          notification_id: "poland_power_outages_{{ tag }}"
   - device_id: !input notify_device
     domain: mobile_app
     type: notify
     title: "{{ title }} – {{ location }}"
     message: "{{ message | trim }}"
     data:
-      tag: "outage-{{ 'reminder-' if reminder else '' }}{{ event.outage_id }}"
+      tag: "{{ tag }}"
       group: poland-power-outages
       priority: "{{ 'high' if failure else 'normal' }}"
       ttl: 0

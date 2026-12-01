@@ -437,7 +437,9 @@ po angielsku:
 Awarie są wysyłane jako powiadomienia pilne, które przechodzą przez tryby
 skupienia w iOS i przychodzą z wysokim priorytetem na Androidzie.
 Powiadomienia o tym samym wyłączeniu zastępują się nawzajem, zamiast się
-piętrzyć.
+piętrzyć. Z włączonym *Also in Home Assistant* te same powiadomienia
+pojawiają się też w powiadomieniach Home Assistanta, w pasku bocznym, aż do
+odrzucenia.
 
 Wersja 0.2 blueprintu nasłuchuje zdarzenia na magistrali, a nie encji
 jednego adresu. Automatyzację utworzoną z wcześniejszej wersji trzeba po
