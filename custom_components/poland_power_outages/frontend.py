@@ -1,6 +1,7 @@
 """Serve the dashboard card bundled with the integration."""
 
 import hashlib
+import logging
 from pathlib import Path
 from typing import Final
 
@@ -12,6 +13,8 @@ from .const import DOMAIN
 CARD_FILENAME: Final = "poland-power-outages-card.js"
 CARD_PATH: Final = Path(__file__).parent / "www" / CARD_FILENAME
 CARD_URL: Final = f"/{DOMAIN}/{CARD_FILENAME}"
+
+_LOGGER = logging.getLogger(__name__)
 
 
 def _card_digest() -> str | None:
@@ -30,6 +33,11 @@ async def async_register_card(hass: HomeAssistant) -> None:
     """
     digest = await hass.async_add_executor_job(_card_digest)
     if digest is None:
+        _LOGGER.warning(
+            "The dashboard card was not built, so the card and the dashboard "
+            "are missing: %s does not exist",
+            CARD_PATH,
+        )
         return
     await hass.http.async_register_static_paths(
         [StaticPathConfig(CARD_URL, str(CARD_PATH), cache_headers=True)]
