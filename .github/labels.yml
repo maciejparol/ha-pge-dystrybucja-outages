@@ -41,6 +41,9 @@
 - name: matching
   color: e99695
   description: An outage missed or reported for the wrong address
+- name: live check
+  color: b60205
+  description: Filed by the daily check when an operator's service fails
 - name: question
   color: d876e3
   description: A question rather than a problem

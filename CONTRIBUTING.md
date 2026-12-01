@@ -36,6 +36,7 @@ an update flows, how matching and regions work, and why.
 | `mise run test` | Python and card tests. `test:python` and `test:frontend` run one. |
 | `mise run test:docker` | Both test suites in containers, nothing installed locally. |
 | `mise run fuzz` | Fuzz the house number parser and the feed reader for a minute each (`FUZZ_SECONDS`). Crashes land in `.fuzz/`. |
+| `mise run live-check` | Ask every operator's service, and GUGiK's, whether it still answers as the integration expects. |
 | `mise run dev` | Home Assistant with the integration at http://localhost:8123. |
 | `mise run dev:restart` | Load changed Python code or a new card build. |
 | `mise run build` / `watch` | Bundle the card once, or on every change. |
