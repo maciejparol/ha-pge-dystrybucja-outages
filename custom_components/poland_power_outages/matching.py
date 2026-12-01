@@ -96,7 +96,8 @@ class Location:
     street_id: str | None = None
     house_number: str | None = None
     plot: str | None = None
-    """The number of the plot under the house, e.g. ``"24/35"``."""
+    """The number of the plot under the house, or of a plot watched without
+    an address, e.g. ``"24/35"``."""
 
 
 ON_STREET = {

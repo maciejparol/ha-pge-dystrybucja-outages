@@ -42,7 +42,9 @@ TEXT = {
         "address_data_description": (
             "Locality, street and house number. Leave out the house number to "
             "watch a whole street, or the street and number to watch a whole "
-            "locality."
+            "locality. For a plot without an address, enter its precinct "
+            "(obręb) and number, e.g. `Nowa Wieś, dz. 24/35`, or its full "
+            "identifier from the land register."
         ),
     },
     "pl": {
@@ -75,7 +77,10 @@ TEXT = {
         "address_data": "Adres",
         "address_data_description": (
             "Miejscowość, ulica i numer domu. Pomiń numer, żeby obserwować całą "
-            "ulicę, albo ulicę i numer, żeby obserwować całą miejscowość."
+            "ulicę, albo ulicę i numer, żeby obserwować całą miejscowość. Dla "
+            "działki bez adresu podaj obręb i numer działki, np. "
+            "`Nowa Wieś, dz. 24/35`, albo jej pełny identyfikator z ewidencji "
+            "gruntów."
         ),
     },
 }
@@ -109,6 +114,15 @@ STRINGS = {
             ),
             "geocoder_unavailable": (
                 "The address lookup service (GUGiK) is not responding. Try again later."
+            ),
+            "plot_not_found": (
+                "No such plot was found. Check the precinct (obręb) and the plot "
+                "number, or enter the plot's full identifier from the land register."
+            ),
+            "too_many_plots": (
+                "Too many plots have this precinct name and number. Enter the "
+                "plot's full identifier from the land register, which Geoportal "
+                "shows."
             ),
             "cannot_connect": (
                 "The outage list of this operator is not responding. Try again later."
@@ -249,6 +263,14 @@ STRINGS = {
             "geocoder_unavailable": (
                 "Usługa wyszukiwania adresów (GUGiK) nie odpowiada. "
                 "Spróbuj ponownie później."
+            ),
+            "plot_not_found": (
+                "Nie znaleziono takiej działki. Sprawdź obręb i numer działki albo "
+                "podaj jej pełny identyfikator z ewidencji gruntów."
+            ),
+            "too_many_plots": (
+                "Działek o tej nazwie obrębu i numerze jest zbyt wiele. Podaj pełny "
+                "identyfikator działki z ewidencji gruntów; pokazuje go Geoportal."
             ),
             "cannot_connect": (
                 "Lista wyłączeń tego operatora nie odpowiada. Spróbuj ponownie później."
@@ -413,6 +435,8 @@ def build(language: str) -> dict:
             },
             "error": {
                 "address_not_found": c["address_not_found"],
+                "plot_not_found": c["plot_not_found"],
+                "too_many_plots": c["too_many_plots"],
                 "geocoder_unavailable": c["geocoder_unavailable"],
                 "cannot_connect": c["cannot_connect"],
                 "feed_blocked": c["feed_blocked"],

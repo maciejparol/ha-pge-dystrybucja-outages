@@ -182,6 +182,22 @@ class _Rest:
         )
 
 
+def _on_watched_plot(rest: _Rest, numbers: HouseNumbers, plot: str) -> Proximity:
+    """Relate a locality's text to a plot watched without an address.
+
+    The plot's street is not known: only numbers that leave it out make an
+    outage elsewhere in the locality.
+    """
+    if numbers.names_plot(plot):
+        return Proximity.ADDRESS
+    if rest.bare:
+        return Proximity.LOCALITY
+    specific = numbers.numbers or numbers.ranges or numbers.plots
+    return (
+        Proximity.SAME_LOCALITY if specific and not rest.area else Proximity.UNCERTAIN
+    )
+
+
 def _elsewhere(rest: _Rest, location: Location) -> Proximity:
     """Relate a locality whose text does not name the watched street."""
     if location.street is None and location.house_number is None:
@@ -233,6 +249,9 @@ class _Search:
             names_follow=stop < end,
             area=_AREA.search(self.folded, start, end) is not None,
         )
+        plot = self.location.plot
+        if plot is not None and self.location.house_number is None:
+            return _on_watched_plot(rest, _house_numbers(text[start:end]), plot)
         return _elsewhere(rest, self.location)
 
 

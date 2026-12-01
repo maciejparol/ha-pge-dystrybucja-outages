@@ -60,7 +60,7 @@ PGE Dystrybucja and TAURON Dystrybucja are registered in
 | `matching.py` | no | The watched `Location`, the `Proximity` scale every operator relates outages on, and the `Scope` that decides what is reported. |
 | `operators/` | no | The contract between the integration and its operators (`Operator`, `Watch`, `Report`, errors), and the registry of operators. |
 | `geocoding.py` | aiohttp | The GUGiK client: free text to localities, streets and TERYT codes. |
-| `plots.py` | aiohttp | The ULDK client: the plot of land under a point. |
+| `plots.py` | aiohttp | The ULDK client: the plot of land under a point, and plots by identifier or by precinct and number. |
 | `operators/pge/` | aiohttp | PGE Dystrybucja: the feed client with its errors and a two-byte reachability check (`api`), reading entries into the shared model (`feed`), learning the region of a location (`regions`), and the districts of Łódź (`districts`); matching by TERYT code (`matching`); the operator, which shares region feeds between locations and learns their regions (`operator`). |
 | `operators/tauron/` | aiohttp | TAURON Dystrybucja: its register looked up by TERYT code, and outages by address or commune (`api`, `models`); a watched place found in the hand-written text of an outage (`messages`); the operator, which reads the outages of a location's commune, shared between its locations (`operator`). |
 | `coordinator.py` | yes | Updating through the operator, filtering by the options, event detection, reminders, persistence, repair issues. |
@@ -122,6 +122,13 @@ its next start. A plot number is unique only within its precinct, which
 streets do not divide: a listed plot is the `address` where the text names
 no street or the watched one, but not after another street, whose plot it
 may be in another precinct of the same town.
+
+A plot can also be watched without an address. The geocoder finds it in
+ULDK and places it in the locality its precinct is named after, in the same
+commune, or else in the locality of the nearest address point, as town
+precincts are named by codes. Its street is not known: an outage that names
+the plot is `address`, one of the whole locality `locality`, one of a whole
+street `uncertain`, and one that lists other numbers `same_locality`.
 
 A location without a house number watches its whole street or locality:
 an outage of any house in it affects the place itself, so it is `address`,

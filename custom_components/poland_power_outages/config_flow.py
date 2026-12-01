@@ -44,13 +44,18 @@ from .const import (
     USER_AGENT,
 )
 from .coordinator import OutagesConfigEntry, plot_data
-from .geocoding import GeocodedPlace, GeocoderError, GugikGeocoder
+from .geocoding import (
+    GeocodedPlace,
+    GeocoderError,
+    GugikGeocoder,
+    TooManyPlotsError,
+)
 from .house_numbers import normalize_house_number
 from .matching import Scope
 from .models import OutageKind
 from .operators import OperatorBlockedError, OperatorError
 from .operators.registry import OPERATORS
-from .plots import PlotFinder, PlotFinderError
+from .plots import PlotFinder, PlotFinderError, plot_query
 
 CONF_PLACE = "place"
 SUGGESTION_TIMEOUT: Final = 15.0
@@ -58,6 +63,8 @@ SUGGESTION_TIMEOUT: Final = 15.0
 
 def location_unique_id(place: GeocodedPlace) -> str:
     """Identify a watched place, so the same address is not added twice."""
+    if place.plot is not None and place.house_number is None:
+        return f"{place.city_id}-plot-{place.plot.identifier}"
     house_number = normalize_house_number(place.house_number or "")
     return "-".join((place.city_id, place.street_id or "", house_number))
 
@@ -104,9 +111,15 @@ class OutagesConfigFlow(ConfigFlow, domain=DOMAIN):
                 places = await geocoder.async_find(user_input[CONF_ADDRESS])
             except GeocoderError:
                 errors["base"] = "geocoder_unavailable"
+            except TooManyPlotsError:
+                errors[CONF_ADDRESS] = "too_many_plots"
             else:
                 if not places:
-                    errors[CONF_ADDRESS] = "address_not_found"
+                    errors[CONF_ADDRESS] = (
+                        "plot_not_found"
+                        if plot_query(user_input[CONF_ADDRESS])
+                        else "address_not_found"
+                    )
                 elif len(places) == 1 and places[0].exact:
                     return await self._async_use_place(places[0])
                 else:
@@ -224,6 +237,8 @@ class OutagesConfigFlow(ConfigFlow, domain=DOMAIN):
 
     async def _async_plot(self, place: GeocodedPlace) -> dict[str, str | None]:
         """Look up the plot under a house; nothing if it cannot be told."""
+        if place.plot is not None:
+            return plot_data(place.plot)
         if place.house_number is None or place.latitude is None:
             return {}
         if place.longitude is None:  # pragma: no cover - given with latitude

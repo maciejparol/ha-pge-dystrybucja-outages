@@ -192,6 +192,7 @@ enter the address:
 | a town and street, e.g. `Łódź, Piotrkowska` | the whole street |
 | a locality alone | the whole locality |
 | a district of Łódź, e.g. `Łódź-Polesie` | the whole district |
+| a precinct (*obręb*) and plot number, e.g. `Nowa Wieś, dz. 24/35`, or the plot's identifier from the land register | one plot without an address, such as an allotment or a building site |
 
 If the name is ambiguous (there are many villages called *Nowa Wieś*), you
 pick the right one from a list showing the commune, county and voivodeship.
@@ -200,6 +201,15 @@ register has no exact match, similar addresses are listed to confirm: a
 street written shorter than registered, or a house it numbers together with
 its neighbour, such as `46/47` for `47`. An address is never taken for a
 similar one without asking.
+
+A plot without an address is found in GUGiK's land register service and
+watched in its locality: the precinct of the same name in the same commune,
+or else the locality of the nearest address. An outage that names the plot
+is at the address and one of the whole locality is too; one of a whole
+street is *uncertain*, as the plot's street is not known. If many plots
+share the precinct's name and number (there are dozens of *Nowa Wieś*),
+enter the identifier, which [Geoportal](https://www.geoportal.gov.pl/)
+shows for any plot.
 
 Then you choose the [operator](#operators) that delivers electricity to the
 address. Its name is on the electricity bill, as the distribution system
@@ -512,7 +522,9 @@ each user's language.
 
 - The address is sent once, during setup, to the public geocoder of GUGiK.
 - The coordinates of the house are sent once, during setup, to GUGiK's land
-  register service (ULDK), to find the plot under it.
+  register service (ULDK), to find the plot under it. A plot watched without
+  an address is looked up there by its precinct and number, and its centre
+  in GUGiK's geocoder, to find its locality.
 - To suggest the operator, the locality's name and TERYT code are sent to
   PGE Dystrybucja and TAURON Dystrybucja during setup.
 - Requests to PGE Dystrybucja contain only the number of the distribution

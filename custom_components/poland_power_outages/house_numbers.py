@@ -263,13 +263,15 @@ class HouseNumbers:
         """
         if self.is_unrestricted:
             return NumberMatch.UNKNOWN if self.remainder else NumberMatch.ALL
+        if self.names_plot(plot):
+            return NumberMatch.LISTED
         if house_number is None:
             return NumberMatch.NOT_LISTED
         normalized = normalize_house_number(house_number)
-        if normalized in self.numbers or self.names_plot(plot):
-            return NumberMatch.LISTED
         numeric = _numeric_part(normalized)
-        if numeric is not None and any(numeric in r for r in self.ranges):
+        if normalized in self.numbers or (
+            numeric is not None and any(numeric in r for r in self.ranges)
+        ):
             return NumberMatch.LISTED
         if not self.numbers and not self.ranges:
             return NumberMatch.UNKNOWN

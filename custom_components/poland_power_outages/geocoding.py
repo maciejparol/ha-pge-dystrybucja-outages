@@ -7,7 +7,7 @@ codes the outage feed uses. It is only needed while setting up a location.
 
 import asyncio
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import json
 import re
 from typing import Any, Final
@@ -17,8 +17,10 @@ from aiohttp import ClientError, ClientSession
 from .const import GEOCODER_URL
 from .matching import Location
 from .operators.pge.districts import District, split_district
+from .plots import FoundPlot, Plot, PlotFinder, PlotFinderError, plot_query
 
 DEFAULT_TIMEOUT: Final = 15.0
+MAX_PLOTS: Final = 10
 _PLACE_PARTS: Final = 4  # "{Polska,voivodeship,county,commune}"
 _FLAT: Final = re.compile(
     r"(\d\w*)\s*,?\s*(?:m|lok|lokal|mieszk|mieszkanie)\.?\s*\d+\w*$", re.IGNORECASE
@@ -28,6 +30,10 @@ _NUMBERED: Final = re.compile(r"^(?P<place>.*\S)\s+(?P<number>\d[^\s,]*)$")
 
 class GeocoderError(Exception):
     """The geocoder could not be reached or gave an unusable answer."""
+
+
+class TooManyPlotsError(Exception):
+    """More plots match than can be offered; the identifier tells them apart."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -47,12 +53,16 @@ class GeocodedPlace:
     county: str | None
     commune: str | None
     exact: bool = True
+    plot: Plot | None = None
+    """A plot watched without an address."""
 
     @property
     def name(self) -> str:
         """Return the address itself, e.g. ``"Łódź, Piotrkowska 104"``."""
         name = ", ".join(filter(None, (self.city, self.street)))
-        return f"{name} {self.house_number}" if self.house_number else name
+        if self.house_number:
+            return f"{name} {self.house_number}"
+        return f"{name}, dz. {self.plot.number}" if self.plot else name
 
     @property
     def label(self) -> str:
@@ -69,6 +79,7 @@ class GeocodedPlace:
             street=self.street,
             street_id=self.street_id,
             house_number=self.house_number,
+            plot=self.plot.number if self.plot else None,
         )
 
     @classmethod
@@ -125,19 +136,23 @@ class GugikGeocoder:
         *,
         url: str = GEOCODER_URL,
         timeout: float = DEFAULT_TIMEOUT,
+        plots: PlotFinder | None = None,
     ) -> None:
         """Initialize the geocoder with a shared aiohttp session."""
         self._session = session
         self._url = url
         self._timeout = timeout
+        self._plots = plots or PlotFinder(session)
 
     async def async_find(self, query: str) -> list[GeocodedPlace]:
-        """Find places like :meth:`async_search`, and districts of Łódź too.
+        """Find places like :meth:`async_search`, plots, and districts of Łódź.
 
         The geocoder knows Łódź as a whole: a district alone is watched as
         it is, and a street in one is looked up in the city, whose addresses
         match the district's outages.
         """
+        if (plot := plot_query(query)) is not None:
+            return await self._async_find_plots(plot)
         places = await self.async_search(query)
         if places or (found := split_district(query)) is None:
             return places
@@ -173,6 +188,60 @@ class GugikGeocoder:
         ]
         return compound or places
 
+    async def _async_find_plots(self, query: str) -> list[GeocodedPlace]:
+        """Find plots, each in the locality it belongs to."""
+        try:
+            found = await self._plots.async_search(query)
+        except PlotFinderError as err:
+            raise GeocoderError(str(err)) from err
+        if len(found) > MAX_PLOTS:
+            raise TooManyPlotsError(len(found))
+        places = await asyncio.gather(*(self._async_place_of(plot) for plot in found))
+        return [place for place in places if place is not None]
+
+    async def _async_place_of(self, found: FoundPlot) -> GeocodedPlace | None:
+        """Return a plot in its locality: its precinct's, else the nearest one.
+
+        A village's precinct is named after it; a town's are named by codes,
+        and the nearest address point tells the town.
+        """
+        try:
+            named = await self._async_get(found.precinct)
+        except GeocoderError:
+            named = []
+        locality = next(
+            (
+                place
+                for place in named
+                if place.exact
+                and place.street is None
+                and place.commune_id == found.commune_id
+            ),
+            None,
+        )
+        if locality is None:
+            nearest = await self._async_request(
+                {
+                    "request": "GetAddressReverse",
+                    "location": f"POINT({found.longitude} {found.latitude})",
+                    "srid": "4326",
+                }
+            )
+            if not nearest:
+                return None
+            locality = nearest[0][0]
+        return replace(
+            locality,
+            street=None,
+            street_id=None,
+            house_number=None,
+            postal_code=None,
+            latitude=found.latitude,
+            longitude=found.longitude,
+            exact=True,
+            plot=found.plot,
+        )
+
     async def _async_get(self, query: str) -> list[GeocodedPlace]:
         return [place for place, _ in await self._async_get_items(query)]
 
@@ -182,6 +251,11 @@ class GugikGeocoder:
         params = {"request": "GetAddress", "address": query, "srid": "4326"}
         if not exact_number:
             params["exact_number"] = "0"
+        return await self._async_request(params)
+
+    async def _async_request(
+        self, params: Mapping[str, str]
+    ) -> list[tuple[GeocodedPlace, Mapping[str, Any]]]:
         try:
             async with (
                 asyncio.timeout(self._timeout),

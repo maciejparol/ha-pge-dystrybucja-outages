@@ -70,13 +70,34 @@ def _classify_watched_area(address: OutageAddress, location: Location) -> Proxim
     return Proximity.SAME_LOCALITY
 
 
+_PLOT_ON_A_STREET = {
+    NumberMatch.ALL: Proximity.UNCERTAIN,
+    NumberMatch.UNKNOWN: Proximity.UNCERTAIN,
+    NumberMatch.NOT_LISTED: Proximity.SAME_LOCALITY,
+}
+
+
+def _classify_watched_plot(address: OutageAddress, location: Location) -> Proximity:
+    """Relate an address in the locality to a plot watched without an address.
+
+    The plot's street is not known, so a whole street may be its own.
+    """
+    numbers = address.house_numbers.match(None, location.plot)
+    if numbers is NumberMatch.LISTED:
+        return Proximity.ADDRESS
+    if address.street is None:
+        return _LOCALITY_WIDE[numbers]
+    return _PLOT_ON_A_STREET[numbers]
+
+
 def classify_address(address: OutageAddress, location: Location) -> Proximity | None:
     """Relate one affected address of an outage to a location."""
     if not _same_locality(address, location):
         same_commune = location.commune_id and address.commune_id == location.commune_id
         return Proximity.SAME_COMMUNE if same_commune else None
     if location.house_number is None:
-        return _classify_watched_area(address, location)
+        watched = _classify_watched_plot if location.plot else _classify_watched_area
+        return watched(address, location)
 
     numbers = address.house_numbers.match(location.house_number, location.plot)
     if address.street is None:

@@ -8,7 +8,7 @@
           "address": "Address"
         },
         "data_description": {
-          "address": "Locality, street and house number. Leave out the house number to watch a whole street, or the street and number to watch a whole locality."
+          "address": "Locality, street and house number. Leave out the house number to watch a whole street, or the street and number to watch a whole locality. For a plot without an address, enter its precinct (obręb) and number, e.g. `Nowa Wieś, dz. 24/35`, or its full identifier from the land register."
         }
       },
       "reconfigure": {
@@ -18,7 +18,7 @@
           "address": "Address"
         },
         "data_description": {
-          "address": "Locality, street and house number. Leave out the house number to watch a whole street, or the street and number to watch a whole locality."
+          "address": "Locality, street and house number. Leave out the house number to watch a whole street, or the street and number to watch a whole locality. For a plot without an address, enter its precinct (obręb) and number, e.g. `Nowa Wieś, dz. 24/35`, or its full identifier from the land register."
         }
       },
       "place": {
@@ -38,6 +38,8 @@
     },
     "error": {
       "address_not_found": "No such address was found. Check the spelling, or add the commune. If the house has no number in the address register, leave out the number to watch the whole street.",
+      "plot_not_found": "No such plot was found. Check the precinct (obręb) and the plot number, or enter the plot's full identifier from the land register.",
+      "too_many_plots": "Too many plots have this precinct name and number. Enter the plot's full identifier from the land register, which Geoportal shows.",
       "geocoder_unavailable": "The address lookup service (GUGiK) is not responding. Try again later.",
       "cannot_connect": "The outage list of this operator is not responding. Try again later.",
       "feed_blocked": "The outage list of this operator refused the request. Try again later."

@@ -199,3 +199,9 @@ def test_plot_under_the_house() -> None:
     assert plots_only.match("9", "24/35") is NumberMatch.LISTED
     assert plots_only.match("9", "83") is NumberMatch.UNKNOWN
     assert plots_only.match("9") is NumberMatch.UNKNOWN
+
+
+def test_watched_plot_without_a_house() -> None:
+    numbers = HouseNumbers.parse("5, 7, dz. 24/35")
+    assert numbers.match(None, "24/35") is NumberMatch.LISTED
+    assert numbers.match(None, "83") is NumberMatch.NOT_LISTED

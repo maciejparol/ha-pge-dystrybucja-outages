@@ -8,7 +8,7 @@
           "address": "Adres"
         },
         "data_description": {
-          "address": "Miejscowość, ulica i numer domu. Pomiń numer, żeby obserwować całą ulicę, albo ulicę i numer, żeby obserwować całą miejscowość."
+          "address": "Miejscowość, ulica i numer domu. Pomiń numer, żeby obserwować całą ulicę, albo ulicę i numer, żeby obserwować całą miejscowość. Dla działki bez adresu podaj obręb i numer działki, np. `Nowa Wieś, dz. 24/35`, albo jej pełny identyfikator z ewidencji gruntów."
         }
       },
       "reconfigure": {
@@ -18,7 +18,7 @@
           "address": "Adres"
         },
         "data_description": {
-          "address": "Miejscowość, ulica i numer domu. Pomiń numer, żeby obserwować całą ulicę, albo ulicę i numer, żeby obserwować całą miejscowość."
+          "address": "Miejscowość, ulica i numer domu. Pomiń numer, żeby obserwować całą ulicę, albo ulicę i numer, żeby obserwować całą miejscowość. Dla działki bez adresu podaj obręb i numer działki, np. `Nowa Wieś, dz. 24/35`, albo jej pełny identyfikator z ewidencji gruntów."
         }
       },
       "place": {
@@ -38,6 +38,8 @@
     },
     "error": {
       "address_not_found": "Nie znaleziono takiego adresu. Sprawdź pisownię albo dopisz gminę. Jeśli dom nie ma numeru w rejestrze adresów, pomiń numer, żeby obserwować całą ulicę.",
+      "plot_not_found": "Nie znaleziono takiej działki. Sprawdź obręb i numer działki albo podaj jej pełny identyfikator z ewidencji gruntów.",
+      "too_many_plots": "Działek o tej nazwie obrębu i numerze jest zbyt wiele. Podaj pełny identyfikator działki z ewidencji gruntów; pokazuje go Geoportal.",
       "geocoder_unavailable": "Usługa wyszukiwania adresów (GUGiK) nie odpowiada. Spróbuj ponownie później.",
       "cannot_connect": "Lista wyłączeń tego operatora nie odpowiada. Spróbuj ponownie później.",
       "feed_blocked": "Lista wyłączeń tego operatora odrzuciła zapytanie. Spróbuj ponownie później."

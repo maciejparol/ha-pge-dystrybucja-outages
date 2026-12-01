@@ -252,3 +252,23 @@ def test_plot_under_the_house(
     message: str, location: Location, expected: Proximity
 ) -> None:
     assert classify_message(message, location) is expected
+
+
+PLOT_WATCH = Location(city="Wyrzyki Dolne", city_id=None, plot="24/35")
+
+
+@pytest.mark.parametrize(
+    ("message", "expected"),
+    [
+        ("Wyrzyki Dolne dz. 24/35", ADDRESS),
+        ("Wyrzyki Dolne ul. Polna 4, dz. 24/35", ADDRESS),
+        ("Wyrzyki Dolne", Proximity.LOCALITY),
+        ("Wyrzyki Dolne ul. Polna 5, 7", Proximity.SAME_LOCALITY),
+        ("Wyrzyki Dolne dz. 24/36", Proximity.SAME_LOCALITY),
+        # The plot's street is not known: a whole street may be its own.
+        ("Wyrzyki Dolne ul. Polna", UNCERTAIN),
+        ("Wyrzyki Dolne okolice dz. 24/36", UNCERTAIN),
+    ],
+)
+def test_watched_plot(message: str, expected: Proximity) -> None:
+    assert classify_message(message, PLOT_WATCH) is expected

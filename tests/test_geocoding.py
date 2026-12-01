@@ -8,10 +8,14 @@ from pytest_homeassistant_custom_component.test_util.aiohttp import (
     AiohttpClientMocker,
 )
 
-from custom_components.poland_power_outages.const import GEOCODER_URL
+from custom_components.poland_power_outages.const import (
+    GEOCODER_URL,
+    PLOT_SERVICE_URL,
+)
 from custom_components.poland_power_outages.geocoding import (
     GeocoderError,
     GugikGeocoder,
+    TooManyPlotsError,
 )
 from custom_components.poland_power_outages.matching import Location
 
@@ -272,3 +276,101 @@ async def test_compound_number_of_a_longer_street_name(
         "52/54",
         False,
     )
+
+
+def mock_plots(aioclient_mock: AiohttpClientMocker, query: str, *rows: str) -> None:
+    aioclient_mock.get(
+        PLOT_SERVICE_URL,
+        params={"request": "GetParcelByIdOrNr", "id": query},
+        text="\n".join([str(len(rows)), *rows]) if rows else "-1 brak wyników",
+    )
+
+
+def plot_row(precinct: str, commune_id: str = "903405", number: str = "24/35") -> str:
+    return (
+        f"{commune_id}_2.0001.{number}|krukice|powiat tresosz|Stemin|{precinct}|"
+        f"{number}|22.0,10.5,22.5,11.0"
+    )
+
+
+VILLAGE = {
+    "results": {
+        "1": {
+            "city": "Pino Guowo",
+            "simc": "9000625",
+            "teryt": "903405",
+            "jednostka": "{Polska,krukice,tresosz,Stemin}",
+            "accuracy": "1",
+        }
+    }
+}
+
+
+async def test_plot_in_its_precinct(
+    aioclient_mock: AiohttpClientMocker, mocked_session: ClientSession
+) -> None:
+    """A village's precinct is named after it."""
+    mock_plots(aioclient_mock, "Pino Guowo 24/35", plot_row("Pino Guowo"))
+    mock_query(aioclient_mock, "Pino Guowo", json=VILLAGE)
+    (place,) = await GugikGeocoder(mocked_session).async_find("Pino Guowo, dz. 24/35")
+    assert place.name == "Pino Guowo, dz. 24/35"
+    assert place.label == "Pino Guowo, dz. 24/35 (Stemin, tresosz, krukice)"
+    assert place.to_location() == Location(
+        city="Pino Guowo",
+        city_id="9000625",
+        commune_id="903405",
+        plot="24/35",
+    )
+    assert (place.latitude, place.longitude) == (10.75, 22.25)
+    assert place.exact
+
+
+async def test_plot_in_a_town(
+    aioclient_mock: AiohttpClientMocker, mocked_session: ClientSession
+) -> None:
+    """A town's precincts are codes: the nearest address tells the town."""
+    mock_plots(aioclient_mock, "S-6 24/35", plot_row("S-6", commune_id="904505"))
+    mock_query(aioclient_mock, "S-6", text="Blad zapytania.")
+    aioclient_mock.get(
+        GEOCODER_URL,
+        params={
+            "request": "GetAddressReverse",
+            "location": "POINT(22.25 10.75)",
+            "srid": "4326",
+        },
+        json=load_fixture("gugik/town_house.json"),
+    )
+    (place,) = await GugikGeocoder(mocked_session).async_find("S-6 dz. 24/35")
+    assert place.name == "Kukki, dz. 24/35"
+    assert (place.street, place.house_number, place.postal_code) == (None, None, None)
+    assert place.plot is not None
+    assert place.plot.identifier == "904505_2.0001.24/35"
+
+
+async def test_plot_without_a_locality(
+    aioclient_mock: AiohttpClientMocker, mocked_session: ClientSession
+) -> None:
+    mock_plots(aioclient_mock, "S-6 24/35", plot_row("S-6"))
+    not_found = load_fixture("gugik/not_found.json")
+    mock_query(aioclient_mock, "S-6", json=not_found)
+    aioclient_mock.get(
+        GEOCODER_URL, params={"request": "GetAddressReverse"}, json=not_found
+    )
+    assert await GugikGeocoder(mocked_session).async_find("S-6 dz. 24/35") == []
+
+
+async def test_too_many_plots(
+    aioclient_mock: AiohttpClientMocker, mocked_session: ClientSession
+) -> None:
+    rows = [plot_row("Stemin", commune_id=f"9034{index:02}") for index in range(11)]
+    mock_plots(aioclient_mock, "Stemin 24/35", *rows)
+    with pytest.raises(TooManyPlotsError):
+        await GugikGeocoder(mocked_session).async_find("Stemin, dz. 24/35")
+
+
+async def test_plot_service_unavailable(
+    aioclient_mock: AiohttpClientMocker, mocked_session: ClientSession
+) -> None:
+    aioclient_mock.get(PLOT_SERVICE_URL, status=503)
+    with pytest.raises(GeocoderError, match="503"):
+        await GugikGeocoder(mocked_session).async_find("Stemin, dz. 24/35")
