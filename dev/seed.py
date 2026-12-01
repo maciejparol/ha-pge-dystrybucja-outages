@@ -4,17 +4,19 @@ Run by ``mise run dev`` once Home Assistant answers, and by hand with
 ``mise run dev:seed``. Each office is added through the config flow, as a
 user would add it; offices already added are left as they are.
 
-A fresh instance is onboarded on the way: its owner is ``dev``, with a
-random password written to ``.devhome/dev-login.txt``. An instance onboarded
-by hand needs a long-lived access token, from the profile page, in
-``HA_TOKEN`` or in ``.devhome/.seed-token``; without one nothing is added.
+A fresh instance is onboarded on the way: its owner is ``dev``, with the
+password typed when asked, or given in ``HA_PASSWORD``; it is not stored. An
+instance onboarded by hand needs a long-lived access token, from the profile
+page, in ``HA_TOKEN`` or in ``.devhome/.seed-token``. Without either nothing
+is added.
 """
 
 import asyncio
+import contextlib
+import getpass
 from http import HTTPStatus
 import os
 from pathlib import Path
-import secrets
 import sys
 from typing import Any, Final
 
@@ -40,6 +42,7 @@ OFFICES: Final = (
 )
 START_TIMEOUT: Final = 180
 ATTEMPTS: Final = 3
+ONBOARDING_PAGE: Final = "/onboarding.html"
 TRANSIENT: Final = frozenset({"cannot_connect", "geocoder_unavailable"})
 
 
@@ -54,21 +57,30 @@ async def _json(session: ClientSession, method: str, path: str, **kwargs: Any) -
         return await response.json(content_type=None)
 
 
-async def _wait_until_running(session: ClientSession) -> None:
+async def _wait_until_running(session: ClientSession) -> bool:
+    """Wait for the frontend; return whether the instance awaits onboarding."""
     for _ in range(START_TIMEOUT):
-        try:
-            async with session.get(f"{URL}/manifest.json") as response:
+        with contextlib.suppress(ClientError):
+            async with session.get(f"{URL}/", allow_redirects=False) as response:
                 if response.status == HTTPStatus.OK:
-                    return
-        except ClientError:
-            pass
+                    return False
+                if response.status == HTTPStatus.FOUND:
+                    return response.headers.get("location") == ONBOARDING_PAGE
         await asyncio.sleep(1)
     raise SeedError(f"Home Assistant does not answer at {URL}")
 
 
-async def _onboard(session: ClientSession) -> str:
+def _new_password() -> str | None:
+    """Return the password for the owner of a fresh instance, if one is given."""
+    if password := os.environ.get("HA_PASSWORD"):
+        return password
+    if sys.stdin.isatty():
+        return getpass.getpass(f"Password for dev, the owner of {URL}: ") or None
+    return None
+
+
+async def _onboard(session: ClientSession, password: str) -> str:
     """Create the owner of a fresh instance; return its refresh token."""
-    password = secrets.token_urlsafe(12)
     answer = await _json(
         session,
         "post",
@@ -101,23 +113,11 @@ async def _onboard(session: ClientSession) -> str:
         headers=headers,
         json={"client_id": CLIENT_ID, "redirect_uri": f"{URL}/?auth_callback=1"},
     )
-    (DEVHOME / "dev-login.txt").write_text(f"dev\n{password}\n", encoding="utf-8")
-    print(f"Onboarded: log in at {URL} as dev, password in {DEVHOME / 'dev-login.txt'}")
+    print(f"Onboarded: log in at {URL} as dev")
     return str(tokens["refresh_token"])
 
 
-async def _onboarded(session: ClientSession) -> bool:
-    """Return whether the instance has its owner; once done, onboarding is gone."""
-    async with session.get(f"{URL}/api/onboarding") as response:
-        if response.status == HTTPStatus.NOT_FOUND:
-            return True
-        if response.status >= HTTPStatus.BAD_REQUEST:
-            raise SeedError(f"get /api/onboarding: HTTP {response.status}")
-        steps = await response.json(content_type=None)
-    return any(step["step"] == "user" and step["done"] for step in steps)
-
-
-async def _access_token(session: ClientSession) -> str | None:
+async def _access_token(session: ClientSession, *, fresh: bool) -> str | None:
     """Return a token for the owner, onboarding a fresh instance first."""
     if token := os.environ.get("HA_TOKEN"):
         (DEVHOME / ".seed-token").write_text(token, encoding="utf-8")
@@ -126,8 +126,10 @@ async def _access_token(session: ClientSession) -> str | None:
     refresh = DEVHOME / ".seed-refresh-token"
     if stored.exists():
         return stored.read_text(encoding="utf-8").strip()
-    if not await _onboarded(session):
-        refresh.write_text(await _onboard(session), encoding="utf-8")
+    if fresh:
+        if (password := _new_password()) is None:
+            return None
+        refresh.write_text(await _onboard(session, password), encoding="utf-8")
     if not refresh.exists():
         return None
     tokens = await _json(
@@ -184,15 +186,17 @@ async def main() -> int:
     """Seed the local Home Assistant; fail only if it cannot be reached."""
     async with ClientSession() as session:
         try:
-            await _wait_until_running(session)
-            token = await _access_token(session)
+            fresh = await _wait_until_running(session)
+            token = await _access_token(session, fresh=fresh)
         except (ClientError, SeedError) as err:
             print(f"Not seeded: {err}", file=sys.stderr)
             return 1
         if token is None:
             print(
-                "Not seeded: create a long-lived access token on your profile page "
-                "and run HA_TOKEN=<token> mise run dev:seed"
+                "Not seeded: onboard a fresh instance with HA_PASSWORD=<password> "
+                "mise run dev:seed; for one you onboarded, create a long-lived "
+                "access token on your profile page and run HA_TOKEN=<token> "
+                "mise run dev:seed"
             )
             return 0
         headers = {"Authorization": f"Bearer {token}"}

@@ -57,8 +57,8 @@ services of the operators and of GUGiK, and your own address would end up
 in logs, issues and screenshots. Offices already added are left alone, and
 `mise run dev:seed` adds them again after you remove one.
 
-- A fresh `.devhome/` is onboarded on the way: log in as `dev`, with the
-  password in `.devhome/dev-login.txt`.
+- A fresh `.devhome/` is onboarded on the way, with the owner `dev` and the
+  password you type when asked (or `HA_PASSWORD`); it is not stored.
 - An instance you onboarded yourself needs a long-lived access token from
   your profile page, once: `HA_TOKEN=<token> mise run dev:seed`. It is kept
   in `.devhome/.seed-token`.
