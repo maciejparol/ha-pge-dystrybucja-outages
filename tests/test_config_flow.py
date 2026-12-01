@@ -29,6 +29,7 @@ from custom_components.poland_power_outages.operators.tauron.api import (
     TauronConnectionError,
 )
 from custom_components.poland_power_outages.operators.tauron.operator import Tauron
+from custom_components.poland_power_outages.plots import Plot
 
 from .conftest import load_fixture
 
@@ -118,6 +119,43 @@ async def test_single_match(hass: HomeAssistant, mock_geocoder: AsyncMock) -> No
     assert result["options"] == DEFAULT_OPTIONS
     assert result["result"].unique_id == "9000625--33"
     assert mock_geocoder.call_args.args[1:] == ("Pino Guowo 33",)
+
+
+async def test_plot_under_the_house(
+    hass: HomeAssistant, mock_geocoder: AsyncMock, plot_finder: AsyncMock
+) -> None:
+    plot_finder.side_effect = None
+    plot_finder.return_value = Plot("903405_2.0001.83", "83")
+    mock_geocoder.return_value = places("village_house")
+    flow_id = await start(hass)
+
+    result = await hass.config_entries.flow.async_configure(
+        flow_id, {"address": "Pino Guowo 33"}
+    )
+    result = await choose_operator(hass, result)
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert (result["data"]["plot"], result["data"]["plot_id"]) == (
+        "83",
+        "903405_2.0001.83",
+    )
+    assert plot_finder.call_args.args[1:] == (
+        pytest.approx(16.609),
+        pytest.approx(28.589),
+    )
+
+
+async def test_no_plot_for_a_street(
+    hass: HomeAssistant, mock_geocoder: AsyncMock, plot_finder: AsyncMock
+) -> None:
+    mock_geocoder.return_value = places("town_street")
+    flow_id = await start(hass)
+    result = await hass.config_entries.flow.async_configure(
+        flow_id, {"address": "Chyrno, Trikuty"}
+    )
+    result = await choose_operator(hass, result)
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert "plot" not in result["data"]
+    assert not plot_finder.called
 
 
 async def test_ambiguous_address(hass: HomeAssistant, mock_geocoder: AsyncMock) -> None:

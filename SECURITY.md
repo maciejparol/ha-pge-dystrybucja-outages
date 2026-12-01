@@ -18,7 +18,8 @@ the impact you see.
 
 The integration downloads public outage data from the distribution system
 operators. During setup the address is looked up in the public GUGiK
-geocoder, and its locality at the operators, to suggest one; TAURON
+geocoder, the plot under the house in GUGiK's land register by its
+coordinates, and its locality at the operators, to suggest one; TAURON
 Dystrybucja also receives the house number once, to find its id of the
 house. Afterwards only the operator's region or commune is asked for. The
 address is stored in Home Assistant's configuration and sent nowhere else;

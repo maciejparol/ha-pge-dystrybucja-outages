@@ -62,7 +62,7 @@ pick up the new build without clearing their cache.
 
 | Path | |
 | --- | --- |
-| `custom_components/poland_power_outages/` | The integration. `models`, `house_numbers`, `matching`, `geocoding` and everything in `operators/` do not depend on Home Assistant. |
+| `custom_components/poland_power_outages/` | The integration. `models`, `house_numbers`, `matching`, `geocoding`, `plots` and everything in `operators/` do not depend on Home Assistant. |
 | `custom_components/poland_power_outages/operators/` | One package per distribution system operator: its client and how its publications are read. |
 | `custom_components/poland_power_outages/www/` | The built card, made by `mise run build`. Not committed. |
 | `frontend/` | The card and dashboard strategy: TypeScript, Lit, esbuild, vitest. |

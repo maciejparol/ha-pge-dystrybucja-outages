@@ -250,8 +250,12 @@ class HouseNumbers:
         """Return whether no house numbers are given, i.e. everything is affected."""
         return not (self.numbers or self.ranges or self.plots or self.vague)
 
-    def match(self, house_number: str | None) -> NumberMatch:
-        """Check whether a house number is affected.
+    def names_plot(self, plot: str | None) -> bool:
+        """Return whether the plot, e.g. ``"24/35"``, is named."""
+        return plot is not None and normalize_house_number(plot) in self.plots
+
+    def match(self, house_number: str | None, plot: str | None = None) -> NumberMatch:
+        """Check whether a house number, or the plot under it, is affected.
 
         Without a house number (a street- or locality-wide configuration) a
         list that names specific numbers yields ``NOT_LISTED``: only part of
@@ -262,7 +266,7 @@ class HouseNumbers:
         if house_number is None:
             return NumberMatch.NOT_LISTED
         normalized = normalize_house_number(house_number)
-        if normalized in self.numbers:
+        if normalized in self.numbers or self.names_plot(plot):
             return NumberMatch.LISTED
         numeric = _numeric_part(normalized)
         if numeric is not None and any(numeric in r for r in self.ranges):

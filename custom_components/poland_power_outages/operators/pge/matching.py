@@ -78,12 +78,15 @@ def classify_address(address: OutageAddress, location: Location) -> Proximity | 
     if location.house_number is None:
         return _classify_watched_area(address, location)
 
-    numbers = address.house_numbers.match(location.house_number)
+    numbers = address.house_numbers.match(location.house_number, location.plot)
     if address.street is None:
         if numbers is NumberMatch.LISTED:
             # Numbers without a street are only certain where there are no
-            # streets at all.
-            return Proximity.ADDRESS if location.street is None else Proximity.UNCERTAIN
+            # streets at all, or for the plot under the house.
+            certain = location.street is None or address.house_numbers.names_plot(
+                location.plot
+            )
+            return Proximity.ADDRESS if certain else Proximity.UNCERTAIN
         return _LOCALITY_WIDE[numbers]
     if _same_street(address, location):
         return ON_STREET[numbers]

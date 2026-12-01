@@ -146,11 +146,11 @@ def _headings(text: str) -> list[int]:
     return found
 
 
-def _on_street(numbers: HouseNumbers, house_number: str | None) -> Proximity:
-    if house_number is None:
+def _on_street(numbers: HouseNumbers, location: Location) -> Proximity:
+    if location.house_number is None:
         whole = numbers.match(None) is NumberMatch.ALL
         return Proximity.STREET if whole else Proximity.ADDRESS
-    return ON_STREET[numbers.match(house_number)]
+    return ON_STREET[numbers.match(location.house_number, location.plot)]
 
 
 @dataclass(frozen=True, slots=True)
@@ -188,10 +188,11 @@ def _elsewhere(rest: _Rest, location: Location) -> Proximity:
         return Proximity.LOCALITY if rest.bare else Proximity.ADDRESS
     if rest.bare:
         return Proximity.LOCALITY
-    if location.street is not None:
+    # A plot is named within its precinct, which streets do not divide.
+    if location.street is not None and not rest.numbers.names_plot(location.plot):
         named = rest.names_follow and not (rest.lists_houses or rest.area)
         return Proximity.SAME_LOCALITY if named else Proximity.UNCERTAIN
-    match rest.numbers.match(location.house_number):
+    match rest.numbers.match(location.house_number, location.plot):
         case NumberMatch.LISTED:
             return Proximity.ADDRESS
         case NumberMatch.NOT_LISTED if not (rest.area or rest.names_follow):
@@ -219,7 +220,7 @@ class _Search:
                         _house_numbers(
                             text[match.end() : _name_start(text, match.end(), end)]
                         ),
-                        self.location.house_number,
+                        self.location,
                     )
                     for pattern in patterns
                     for match in pattern.finditer(self.folded, start, end)

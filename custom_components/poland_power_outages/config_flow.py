@@ -43,13 +43,14 @@ from .const import (
     DOMAIN,
     USER_AGENT,
 )
-from .coordinator import OutagesConfigEntry
+from .coordinator import OutagesConfigEntry, plot_data
 from .geocoding import GeocodedPlace, GeocoderError, GugikGeocoder
 from .house_numbers import normalize_house_number
 from .matching import Scope
 from .models import OutageKind
 from .operators import OperatorBlockedError, OperatorError
 from .operators.registry import OPERATORS
+from .plots import PlotFinder, PlotFinderError
 
 CONF_PLACE = "place"
 SUGGESTION_TIMEOUT: Final = 15.0
@@ -173,7 +174,7 @@ class OutagesConfigFlow(ConfigFlow, domain=DOMAIN):
             if error := await self._async_check_operator(key):
                 errors["base"] = error
             else:
-                return self._async_finish(place, key)
+                return self._async_finish(place, key, await self._async_plot(place))
 
         suggested = user_input or {}
         if not suggested and self.source == SOURCE_RECONFIGURE:
@@ -221,8 +222,23 @@ class OutagesConfigFlow(ConfigFlow, domain=DOMAIN):
             return "cannot_connect"
         return None
 
+    async def _async_plot(self, place: GeocodedPlace) -> dict[str, str | None]:
+        """Look up the plot under a house; nothing if it cannot be told."""
+        if place.house_number is None or place.latitude is None:
+            return {}
+        if place.longitude is None:  # pragma: no cover - given with latitude
+            return {}
+        try:
+            finder = PlotFinder(async_get_clientsession(self.hass))
+            plot = await finder.async_find(place.latitude, place.longitude)
+        except PlotFinderError:
+            return {}
+        return plot_data(plot)
+
     @callback
-    def _async_finish(self, place: GeocodedPlace, operator: str) -> ConfigFlowResult:
+    def _async_finish(
+        self, place: GeocodedPlace, operator: str, plot: dict[str, str | None]
+    ) -> ConfigFlowResult:
         data = {
             CONF_OPERATOR: operator,
             CONF_CITY: place.city,
@@ -233,6 +249,7 @@ class OutagesConfigFlow(ConfigFlow, domain=DOMAIN):
             CONF_HOUSE_NUMBER: place.house_number,
             CONF_LATITUDE: place.latitude,
             CONF_LONGITUDE: place.longitude,
+            **plot,
         }
         if self.source == SOURCE_RECONFIGURE:
             return self.async_update_reload_and_abort(

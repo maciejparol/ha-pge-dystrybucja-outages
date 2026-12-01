@@ -58,7 +58,8 @@ and TAURON Dystrybucja; the [other operators](#operators) are next.
   at PGE Dystrybucja by its official TERYT codes and the listed house
   numbers, including ranges, even and odd sides of a street and whole
   localities; at TAURON Dystrybucja by the house itself where TAURON lists
-  it, and otherwise in the text it writes.
+  it, and otherwise in the text it writes. Where an outage names plots of
+  land instead of houses, the plot under the house counts too.
 - **Planned outages and failures** with their exact time windows. States
   change at the minute an outage starts or ends, not at the next refresh.
 - **When power comes back.** A sensor with the expected restoration time,
@@ -124,13 +125,15 @@ text: `33, 33b, 34`, `od nr 1 do 27`, `2-34 parzyste 1-15 nieparzyste`,
 
 1. **Setup.** The address you type is resolved to TERYT codes with the
    public geocoder of [GUGiK](https://www.geoportal.gov.pl/), the Polish
-   geodesy office. This is the only time the address leaves Home Assistant.
+   geodesy office, and the plot of land under the house is found from its
+   coordinates in GUGiK's land register service. Neither is asked again.
 2. **Region.** The integration finds which of PGE's distribution regions
    serves the address from outages published around it, remembers it and
    checks it again daily.
 3. **Updates.** Every 5 minutes it downloads that region's list (tens of
    kilobytes) and matches every entry against the address: the locality and
-   street by code, the house number against PGE's list.
+   street by code, the house number, or the plot under the house, against
+   PGE's list.
 4. **Reporting.** Matching outages become entity states, calendar events and
    events; their start and end move the states exactly on time.
 
@@ -154,7 +157,8 @@ with numbers only, hamlets, plots.
 3. **Matching.** An outage that lists the house is at the address. Any
    other outage's text is searched for the locality, then for the street
    within that locality's part of the text, then for the house number after
-   the street. Estates, hamlets, plots and prose make it *uncertain*.
+   the street. The plot under the house counts as the house; other plots,
+   estates, hamlets and prose make it *uncertain*.
 
 ## Installation
 
@@ -507,6 +511,8 @@ each user's language.
 ## Privacy
 
 - The address is sent once, during setup, to the public geocoder of GUGiK.
+- The coordinates of the house are sent once, during setup, to GUGiK's land
+  register service (ULDK), to find the plot under it.
 - To suggest the operator, the locality's name and TERYT code are sent to
   PGE Dystrybucja and TAURON Dystrybucja during setup.
 - Requests to PGE Dystrybucja contain only the number of the distribution
@@ -514,7 +520,7 @@ each user's language.
 - Requests to TAURON Dystrybucja contain the TERYT codes of the locality and
   street, and, once, the house number, to find TAURON's id of the house;
   afterwards only the commune is asked for.
-- Diagnostics redact the address, its coordinates and the entry title.
+- Diagnostics redact the address, its coordinates, its plot and the entry title.
 
 ## Po polsku
 

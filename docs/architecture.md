@@ -11,11 +11,11 @@ flowchart LR
     subgraph internet[Internet]
         feed[(PGE Dystrybucja<br>outage feed)]
         tauron[(TAURON Dystrybucja<br>outage service)]
-        gugik[(GUGiK<br>geocoder)]
+        gugik[(GUGiK<br>geocoder, land register)]
     end
 
     subgraph ha[Home Assistant]
-        flow[Config flow] -- "address → TERYT codes, once" --> gugik
+        flow[Config flow] -- "address → TERYT codes and plot, once" --> gugik
         flow -- "up? serves the address?" --> feed
         flow -- "up? serves the address?" --> tauron
         pge[Operator PGE<br>region feed cache, matching] -- "region list, every 5 min" --> feed
@@ -60,6 +60,7 @@ PGE Dystrybucja and TAURON Dystrybucja are registered in
 | `matching.py` | no | The watched `Location`, the `Proximity` scale every operator relates outages on, and the `Scope` that decides what is reported. |
 | `operators/` | no | The contract between the integration and its operators (`Operator`, `Watch`, `Report`, errors), and the registry of operators. |
 | `geocoding.py` | aiohttp | The GUGiK client: free text to localities, streets and TERYT codes. |
+| `plots.py` | aiohttp | The ULDK client: the plot of land under a point. |
 | `operators/pge/` | aiohttp | PGE Dystrybucja: the feed client with its errors and a two-byte reachability check (`api`), reading entries into the shared model (`feed`), learning the region of a location (`regions`), and the districts of Łódź (`districts`); matching by TERYT code (`matching`); the operator, which shares region feeds between locations and learns their regions (`operator`). |
 | `operators/tauron/` | aiohttp | TAURON Dystrybucja: its register looked up by TERYT code, and outages by address or commune (`api`, `models`); a watched place found in the hand-written text of an outage (`messages`); the operator, which reads the outages of a location's commune, shared between its locations (`operator`). |
 | `coordinator.py` | yes | Updating through the operator, filtering by the options, event detection, reminders, persistence, repair issues. |
@@ -114,6 +115,14 @@ number in the text counts, and a list that is only prose counts as
 numbers but may be any house: a list that names only those is *uncertain*
 too. A false alarm is better than a missed outage.
 
+The plot under the watched house is the exception. The config flow looks it
+up once in GUGiK's land register service (ULDK), from the address point the
+geocoder gave, and an entry added before that gets it in the background at
+its next start. A plot number is unique only within its precinct, which
+streets do not divide: a listed plot is the `address` where the text names
+no street or the watched one, but not after another street, whose plot it
+may be in another precinct of the same town.
+
 A location without a house number watches its whole street or locality:
 an outage of any house in it affects the place itself, so it is `address`,
 and `street` or `locality` only when all of it is affected. Numbers listed
@@ -129,8 +138,8 @@ TAURON Dystrybucja writes the affected places as free text only, each
 region in its own way. Its text is not parsed into addresses: it is searched
 for the watched place, the locality first (also declined after *w*, as in
 *w Nowym Targu*), then the street within that locality's part of the text,
-then the house numbers after the street. Plots, stations, estates, hamlets
-and prose make the result *uncertain*. Where TAURON lists the address
+then the house numbers or the plot under the house after the street. Other
+plots, stations, estates, hamlets and prose make the result *uncertain*. Where TAURON lists the address
 points of an outage and knows the watched house, that decides first.
 
 ## PGE's regions

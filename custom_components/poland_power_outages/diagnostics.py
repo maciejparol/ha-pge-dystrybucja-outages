@@ -6,13 +6,21 @@ from homeassistant.components.diagnostics import async_redact_data
 from homeassistant.const import CONF_LATITUDE, CONF_LONGITUDE
 from homeassistant.core import HomeAssistant
 
-from .const import CONF_HOUSE_NUMBER, CONF_STREET, CONF_STREET_ID
+from .const import (
+    CONF_HOUSE_NUMBER,
+    CONF_PLOT,
+    CONF_PLOT_ID,
+    CONF_STREET,
+    CONF_STREET_ID,
+)
 from .coordinator import OutagesConfigEntry
 
 TO_REDACT = {
     CONF_HOUSE_NUMBER,
     CONF_LATITUDE,
     CONF_LONGITUDE,
+    CONF_PLOT,
+    CONF_PLOT_ID,
     CONF_STREET,
     CONF_STREET_ID,
     "title",
