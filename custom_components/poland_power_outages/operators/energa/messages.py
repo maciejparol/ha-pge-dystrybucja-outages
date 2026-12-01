@@ -18,7 +18,7 @@ import re
 from typing import Final
 
 from ...house_numbers import HouseNumbers
-from ...matching import Location, Proximity, relate_listing
+from ...matching import Location, Proximity, relate_listing, same_name, same_street
 from ...plots import precinct_of
 
 _ITEMS: Final = re.compile(r"\s*,\s*")
@@ -35,9 +35,6 @@ _LEADING_MARK: Final = re.compile(r"(?<!\w)[.*-]+(?=\d)")
 _JOINED_PLOT: Final = re.compile(r"\bdz\.?(?=\d)", re.IGNORECASE)
 _PLOT_WORD: Final = re.compile(r"^dz\.?(?:\d|$)", re.IGNORECASE)
 _NAME_WORD: Final = re.compile(r"^[^\W\d_][^\W\d_]{2,}")
-_STREET_WORD: Final = re.compile(
-    r"^(?:ul|ulica|al|aleja|aleje|pl|plac|os|osiedle|skwer|rondo|bulwar|obręb)\.?$"
-)
 
 
 @dataclass(frozen=True, slots=True)
@@ -135,11 +132,6 @@ def relate_places(
     return min(found, key=lambda proximity: proximity.rank, default=None)
 
 
-def same_name(first: str | None, second: str | None) -> bool:
-    """Compare names of localities or communes, as written by different sources."""
-    return bool(first and second) and _words(first) == _words(second)
-
-
 def relate_place(place: EnergaPlace, location: Location) -> Proximity | None:
     """Relate one place to the location; ``None`` if in another locality."""
     if same_name(place.locality, location.city):
@@ -153,7 +145,7 @@ def relate_place(place: EnergaPlace, location: Location) -> Proximity | None:
         place.numbers,
         location,
         street_named=street is not None,
-        on_watched_street=_same_street(street, location.street),
+        on_watched_street=same_street(street, location.street),
         plot_named=_names_plot(place, location),
     )
 
@@ -166,23 +158,3 @@ def _names_plot(place: EnergaPlace, location: Location) -> bool:
     if precinct is not None and place.plots:
         return (precinct, location.plot) in place.plots
     return place.numbers.names_plot(location.plot)
-
-
-def _words(name: str | None) -> list[str]:
-    words = (name or "").casefold().replace("-", " ").split()
-    while words and _STREET_WORD.match(words[0]):
-        words.pop(0)
-    return words
-
-
-def _same_street(first: str | None, second: str | None) -> bool:
-    """Compare street names, one perhaps without the first name or title.
-
-    Energa writes ``Józefa Piłsudskiego`` where the address register may
-    have ``Piłsudskiego``, or the other way round.
-    """
-    one, other = _words(first), _words(second)
-    if not one or not other:
-        return False
-    shorter, longer = sorted((one, other), key=len)
-    return longer[-len(shorter) :] == shorter

@@ -307,6 +307,8 @@ def location_from_data(data: Mapping[str, Any]) -> Location:
         plot=data.get(CONF_PLOT),
         plot_id=data.get(CONF_PLOT_ID),
         commune=data.get(CONF_COMMUNE),
+        latitude=data.get(CONF_LATITUDE),
+        longitude=data.get(CONF_LONGITUDE),
     )
 
 

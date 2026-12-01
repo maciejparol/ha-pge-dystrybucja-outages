@@ -74,6 +74,8 @@ async def test_village_address(
         street_id=None,
         house_number="33",
         commune="Stemin",
+        latitude=place.latitude,
+        longitude=place.longitude,
     )
     assert place.latitude == pytest.approx(16.60900)
     assert place.longitude == pytest.approx(28.58900)
@@ -323,6 +325,8 @@ async def test_plot_in_its_precinct(
         plot="24/35",
         plot_id="903405_2.0001.24/35",
         commune="Stemin",
+        latitude=10.75,
+        longitude=22.25,
     )
     assert (place.latitude, place.longitude) == (10.75, 22.25)
     assert place.exact

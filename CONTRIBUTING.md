@@ -52,7 +52,8 @@ to the live services of the operators and of GUGiK. Use public offices,
 such as the city hall `Łódź, Piotrkowska 104` or the voivodeship office
 `Lublin, Spokojna 4` for PGE Dystrybucja, and the voivodeship office
 `Katowice, Jagiellońska 25` for TAURON Dystrybucja, and the city hall
-`Poznań, Plac Kolegiacki 17` for Enea Operator, rather than your own
+`Poznań, Plac Kolegiacki 17` for Enea Operator, and the city hall
+`Warszawa, Plac Bankowy 3/5` for Stoen Operator, rather than your own
 address, which would otherwise end up in logs, issues and screenshots. Set `HA_PORT` for another port.
 
 For card work, run `mise run watch` next to it and `mise run dev:restart`

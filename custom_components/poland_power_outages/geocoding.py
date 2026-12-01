@@ -83,6 +83,8 @@ class GeocodedPlace:
             plot=self.plot.number if self.plot else None,
             plot_id=self.plot.identifier if self.plot else None,
             commune=self.commune,
+            latitude=self.latitude,
+            longitude=self.longitude,
         )
 
     @classmethod

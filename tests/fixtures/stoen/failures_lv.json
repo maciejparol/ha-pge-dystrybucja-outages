@@ -1,0 +1,52 @@
+{
+ "items": [
+  {
+   "reportId": 7001,
+   "type": "FAILURE",
+   "outageStart": "2026-12-04T07:30:00",
+   "outageEnd": null,
+   "repairTime": "2026-12-04T12:00:00",
+   "addressList": [
+    {
+     "streetType": "ul.",
+     "streetName": "Chusany",
+     "residenceNumber": "20"
+    },
+    {
+     "streetType": "ul.",
+     "streetName": "Chusany",
+     "residenceNumber": "22"
+    },
+    {
+     "streetType": null,
+     "streetName": "Polna",
+     "residenceNumber": "1"
+    }
+   ],
+   "area": [
+    {
+     "lat": 10.0,
+     "lng": 22.0
+    },
+    {
+     "lat": 10.0,
+     "lng": 23.0
+    },
+    {
+     "lat": 11.0,
+     "lng": 23.0
+    },
+    {
+     "lat": 11.0,
+     "lng": 22.0
+    }
+   ],
+   "description": "Awaria kabla nN"
+  },
+  {
+   "id": 7002,
+   "type": "PLANNED",
+   "outageStart": "2026-12-04T08:00:00"
+  }
+ ]
+}

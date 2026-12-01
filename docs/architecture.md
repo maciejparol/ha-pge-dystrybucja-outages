@@ -13,6 +13,7 @@ flowchart LR
         tauron[(TAURON Dystrybucja<br>outage service)]
         energa[(Energa Operator<br>outages page and list)]
         enea[(Enea Operator<br>district pages and search)]
+        stoen[(Stoen Operator<br>public portal API)]
         gugik[(GUGiK<br>geocoder, land register)]
     end
 
@@ -22,19 +23,23 @@ flowchart LR
         flow -- "up? serves the address?" --> tauron
         flow -- "up?" --> energa
         flow -- "up? named in a planned outage?" --> enea
+        flow -- "up?" --> stoen
         pge[Operator PGE<br>region feed cache, matching] -- "region list, every 5 min" --> feed
         tau[Operator TAURON<br>commune cache, messages] -- "commune list, every 5 min" --> tauron
         ene[Operator Energa<br>list cache, messages] -- "version every 5 min, list when it changes" --> energa
         nea[Operator Enea<br>district cache] -- "district pages, every 5 min" --> enea
+        sto[Operator Stoen<br>list cache] -- "all outages, every 5 min" --> stoen
         coord[Coordinator<br>one per address] -- "Watch: update" --> pge
         coord -- "Watch: update" --> tau
         coord -- "Watch: update" --> ene
         coord -- "Watch: update" --> nea
+        coord -- "Watch: update" --> sto
         pge --> match[house_numbers]
         tau --> text[handwritten]
         nea --> text
         text --> match
         ene --> match
+        sto --> match
         coord <--> store[(Store<br>seen outages, operator state)]
         coord --> entities[Binary sensors · Sensors<br>Calendar · Event]
         coord --> repairs[Repair issues]
@@ -61,7 +66,8 @@ operators only through the contract in `operators/__init__.py`:
 
 The config entry names its operator, which the user chooses; an operator
 that can tell it serves the address (`Operator.async_serves`) is suggested.
-PGE Dystrybucja, TAURON Dystrybucja, Energa Operator and Enea Operator are registered in
+PGE Dystrybucja, TAURON Dystrybucja, Energa Operator, Enea Operator and
+Stoen Operator are registered in
 `operators/registry.py`.
 
 | Module | Home Assistant? | Responsibility |
@@ -77,6 +83,7 @@ PGE Dystrybucja, TAURON Dystrybucja, Energa Operator and Enea Operator are regis
 | `operators/tauron/` | aiohttp | TAURON Dystrybucja: its register looked up by TERYT code, and outages by address or commune (`api`, `models`); the operator, which reads the outages of a location's commune, shared between its locations, and relates them by address point or by text (`operator`). |
 | `operators/energa/` | aiohttp | Energa Operator: its outages page for the list's current version, and the list itself (`api`, `models`); the places read from an outage's text and related to a location (`messages`); the operator, which shares the list and reads it again only when it changes (`operator`). |
 | `operators/enea/` | aiohttp | Enea Operator: the pages for printing a district's planned outages and failures, and the search of planned outages (`api`, `models`); the operator, which finds a location's district, shares the district's pages and relates their outages by text (`operator`). |
+| `operators/stoen/` | aiohttp | Stoen Operator: the public API of its outage portal, planned outages page by page and the failures (`api`, `models`); the operator, which shares the list and relates outages by street and house, and failures also by their outline (`operator`). |
 | `coordinator.py` | yes | Updating through the operator, filtering by the options, event detection, reminders, persistence, repair issues. |
 | `entity.py` and the platforms | yes | Entities, and their refresh at outage window boundaries. |
 | `config_flow.py` | yes | Address lookup, choice among ambiguous places, the operator the user names, reconfiguration, options. |
@@ -92,7 +99,7 @@ PGE Dystrybucja, TAURON Dystrybucja, Energa Operator and Enea Operator are regis
    list, shared the same way between the locations in the commune. For
    Energa Operator it is its one list, downloaded again only when its
    outages page names a new version. For Enea Operator it is its district's
-   planned outages and failures.
+   planned outages and failures, for Stoen Operator all of Warsaw's.
 2. Each entry becomes an `Outage`. Entries that cannot be read are skipped and
    counted, never fatal.
 3. The operator relates every outage to the location; for PGE,
@@ -166,6 +173,13 @@ then the house numbers or the plot under the house after the street. Other
 plots, stations, estates, hamlets and prose make the result *uncertain*. Where TAURON lists the address
 points of an outage and knows the watched house, that decides first. The
 search is `handwritten.py`, shared by both.
+
+Stoen Operator serves the capital only, by its TERYT code, so its outages
+name streets alone, each with its house numbers, and are related by
+`matching.relate_listing` like PGE's; street names are compared by
+`matching.same_street`, which allows a first name or a prefix on either side.
+A failure whose outline covers the location's address point, which never
+leaves Home Assistant, is `uncertain` where its houses do not name it.
 
 Energa Operator writes the places from its records, always the same way,
 so its text is parsed into places: a locality, then *ulica* or *ulice* and
@@ -269,6 +283,7 @@ and regenerates when the entity or device registry changes.
 | TAURON: the commune's list | Asking by address returns the same outages as the commune's list, which the locations in a commune share; the house number is sent once, to find TAURON's id of the house. |
 | Enea: the pages for printing, each in a session of its own | They are the lightest pages Enea offers, a few kilobytes compressed. They show the list viewed last in the session, so after a district's failures its planned outages would show failures again; no session is kept between requests. |
 | Enea: a failure starts when first seen | Enea gives only a failure's expected end; the moment it was first seen is kept, so its start does not move after a restart. |
+| Stoen: the portal's public API | The portal's own pages read it; the older paths without `/public` answer 403. All of Warsaw is a few kilobytes, so nothing about an address is sent. |
 | Energa: the list by its version | The list is half a megabyte, neither compressed nor cacheable; the outages page, a fifteenth of that, names its version, and the list is downloaded only when that changes. |
 | One entry per address | Each address has its own operator, area, options and device. |
 | No services | Entities, the calendar and the event entity cover the use cases. |

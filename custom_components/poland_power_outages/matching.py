@@ -6,6 +6,8 @@ location are shared, and so is what the options report.
 
 from dataclasses import dataclass
 from enum import StrEnum
+import re
+from typing import Final
 
 from .house_numbers import HouseNumbers, NumberMatch
 from .models import Outage
@@ -105,6 +107,10 @@ class Location:
     commune: str | None = None
     """The commune's name, e.g. ``"Halinów"``."""
 
+    latitude: float | None = None
+    longitude: float | None = None
+    """Where the address point is; never sent to an operator."""
+
 
 ON_STREET = {
     NumberMatch.LISTED: Proximity.ADDRESS,
@@ -112,6 +118,36 @@ ON_STREET = {
     NumberMatch.UNKNOWN: Proximity.UNCERTAIN,
     NumberMatch.NOT_LISTED: Proximity.SAME_STREET,
 }
+
+
+_NAME_PREFIX: Final = re.compile(
+    r"^(?:ul|ulica|al|aleja|aleje|pl|plac|os|osiedle|skwer|rondo|bulwar|obręb)\.?$"
+)
+
+
+def _words(name: str | None) -> list[str]:
+    words = (name or "").casefold().replace("-", " ").split()
+    while words and _NAME_PREFIX.match(words[0]):
+        words.pop(0)
+    return words
+
+
+def same_name(first: str | None, second: str | None) -> bool:
+    """Compare names of localities or communes, as written by different sources."""
+    return bool(first and second) and _words(first) == _words(second)
+
+
+def same_street(first: str | None, second: str | None) -> bool:
+    """Compare street names, one perhaps without the first name or title.
+
+    An operator may write ``Józefa Piłsudskiego`` or ``al. Piłsudskiego``
+    where the address register has ``Piłsudskiego``, or the other way round.
+    """
+    one, other = _words(first), _words(second)
+    if not one or not other:
+        return False
+    shorter, longer = sorted((one, other), key=len)
+    return longer[-len(shorter) :] == shorter
 
 
 _LOCALITY_WIDE = {
