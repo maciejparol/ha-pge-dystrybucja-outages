@@ -174,6 +174,15 @@ plots, stations, estates, hamlets and prose make the result *uncertain*. Where T
 points of an outage and knows the watched house, that decides first. The
 search is `handwritten.py`, shared by both.
 
+A street's house numbers end where the next name begins, and a number may
+begin one: *3 Maja*, *40 Lecia*, *1 Pułku*, *3-go Maja*. A number followed
+by a month, an anniversary, a military unit or an ordinal ending does; one
+followed by a locality (*Kukki:*, *Kukki ul.*) or a line break does not.
+Where the text cannot tell, as in *Lipowa 2, 74 Kukki 12*, both readings
+are tried: if they disagree whether the watched house is affected, it is
+*uncertain*. `mise run corpus:evaluate` lists the streets operators name
+with a number first that the search would not know.
+
 Stoen Operator serves the capital only, by its TERYT code, so its outages
 name streets alone, each with its house numbers, and are related by
 `matching.relate_listing` like PGE's; street names are compared by
@@ -265,13 +274,29 @@ and regenerates when the entity or device registry changes.
 - The card is tested with vitest in happy-dom; formatting tests pin the time
   zone to Europe/Warsaw. Property-based tests (fast-check) check the status
   and formatting invariants on generated outages and dates.
-- `tests/fuzz/` fuzzes, with Atheris, the two places that read PGE's text:
-  the house number parser, seeded with every list of the national snapshot,
-  and the feed reader, with real entries mutated into any shape. Any
-  exception other than a rejected entry, or a recognized number that does
-  not match, is a failure. CI fuzzes for a minute on every change and a
-  quarter of an hour weekly; `mise run fuzz` runs it locally in an x86-64
-  container, the only platform Atheris is published for.
+- `tests/fuzz/` fuzzes, with Atheris, everything that reads the operators'
+  publications:
+  - `house_numbers`: the house number parser, seeded with every list of
+    the national snapshot; no number it recognizes may be lost.
+  - `entries`: every operator's reader of entries, with real ones mutated
+    into any shape, and Enea's blocks with text spliced in. An entry may
+    only be rejected as unreadable, never fail the update.
+  - `messages`: any text, seeded with the operators' texts, searched for
+    places taken from it; whatever Energa's reader finds in a text must be
+    matched again when watched.
+  - `written`: texts put together from localities, streets, houses and
+    plots the way TAURON's and Enea's dispatchers and Energa's records
+    write them; every house written must be matched at its address.
+
+  CI fuzzes each for a minute on every change and a quarter of an hour
+  weekly; `mise run fuzz` runs them locally in an x86-64 container, the
+  only platform Atheris is published for.
+- `scripts/corpus.py` keeps a corpus of real outages in `.corpus/`, outside
+  git, and measures matching on it: for a sample of the addresses outages
+  name, listed or picked out of their text and looked up with GUGiK's
+  geocoder, each outage must match its own address as `address`. Each run
+  is compared with the one before, so a change to matching shows what it
+  fixes and what it breaks. See CONTRIBUTING.md.
 - `scripts/live_check.py` asks every operator's service, and GUGiK's, through
   the integration's own clients, about public offices and whole lists, and
   fails if one does not answer or most of its outages cannot be read. The
@@ -302,7 +327,7 @@ and regenerates when the entity or device registry changes.
 | Change | Files |
 | --- | --- |
 | A new house number phrasing | `house_numbers.py`, `tests/test_house_numbers.py` |
-| How outages relate to an address | the operator's package: `operators/pge/matching.py` and `tests/test_pge_matching.py`, `operators/energa/messages.py` and `tests/test_energa_messages.py`; for TAURON and Enea `handwritten.py` and `tests/test_tauron_messages.py` |
+| How outages relate to an address | the operator's package: `operators/pge/matching.py` and `tests/test_pge_matching.py`, `operators/energa/messages.py` and `tests/test_energa_messages.py`; for TAURON and Enea `handwritten.py` and `tests/test_tauron_messages.py`. `mise run corpus:evaluate` before and after shows what changes on real outages |
 | A new entity | a platform module, `scripts/translations.py`, `icons.json`, README |
 | User-facing text | `scripts/translations.py` (then `mise run translations`), `frontend/src/localize.ts` |
 | An event type | `coordinator.py` (`OutageEventType`, `detect_events`), translations, the blueprint |

@@ -45,9 +45,19 @@ _STREET_KEYWORD: Final = re.compile(
 )
 _CONNECTORS: Final = frozenset({"nad", "pod", "w", "z", "na", "przy", "i"})
 _STREET_WORDS: Final = frozenset({"ul", "ulica", "ulice", "ulicy"})
+_BEFORE_NAME: Final = re.compile(r"ul|ulic\w*|al|alej\w*|pl|plac")
+# Names that start with a number: a day of a month, a year, an anniversary, a
+# military unit ("3 Maja", "40 Lecia", "1 Pułku"), or an ordinal ("3-go Maja",
+# "550-lecia").
+_AFTER_NUMBER: Final = re.compile(
+    r"stycznia|lutego|marca|kwietnia|maja|czerwca|lipca|sierpnia|wrzesnia"
+    r"|pazdziernika|listopada|grudnia|roku|lecia|lecie|pulku|dywizji|armii"
+    r"|brygady|batalionu"
+)
+_ORDINAL: Final = re.compile(r"go|ego|ej|szy|gi|ci|ty|lecia|lecie")
 
 _MAX_SUFFIX_LETTERS: Final = 2
-_MIN_NAME_AFTER_NUMBER: Final = 3
+_MAX_ABBREVIATION: Final = 3
 _MIN_SURNAME: Final = 4
 _SHORT_WORD: Final = 4
 
@@ -91,21 +101,57 @@ def _is_name(word: str) -> bool:
     return word[:1].isupper() and not _NOT_A_NAME.fullmatch(_fold(word))
 
 
-def _name_start(text: str, start: int, end: int) -> int:
-    """Return where the next street or locality name begins, or ``end``."""
-    tokens = list(_TOKEN.finditer(text, start, end))
+def _numbered_name(tokens: list[re.Match[str]], index: int) -> bool:
+    """Return whether the number at ``index`` surely begins a name."""
+    after = [_fold(token.group()) for token in tokens[index + 1 : index + 3]]
+    if after and _AFTER_NUMBER.fullmatch(after[0]):
+        return True
+    return after[:1] == ["-"] and len(after) > 1 and bool(_ORDINAL.fullmatch(after[1]))
+
+
+def _locality_at(tokens: list[re.Match[str]], index: int) -> bool:
+    """Return whether the name at ``index`` is a locality: "Kukki:", "Kukki ul."."""
+    words = [token.group() for token in tokens[index:]]
+    at = 0
+    while (
+        at < len(words)
+        and words[at][:1].isupper()
+        and not _BEFORE_NAME.fullmatch(_fold(words[at]))
+    ):
+        at += 1
+    if words[at : at + 1] == [","]:
+        at += 1
+    return at < len(words) and (
+        words[at] == ":" or bool(_BEFORE_NAME.fullmatch(_fold(words[at])))
+    )
+
+
+def _name_starts(text: str, start: int, end: int) -> tuple[int, ...]:
+    """Return where the next street or locality name begins, or ``end``.
+
+    A number before a name may begin it, as in "Lipowa 2, 3 Maja 5", or be
+    the last house before the next place, as in "Lipowa 2, 74 Kukki 12".
+    Where the text does not tell which, both places are returned.
+    """
+    # Whether a name is a locality may show only after it: "74 Kukki ul.".
+    ahead = list(_TOKEN.finditer(text, start))
+    tokens = [token for token in ahead if token.end() <= end]
     previous = ""
     for index, token in enumerate(tokens):
         value = token.group()
         if value.isdigit():
-            following = tokens[index + 1].group() if index + 1 < len(tokens) else ""
-            # "3 Maja", "11 Listopada": a name that starts with a number.
+            if previous == "keyword" or _numbered_name(tokens, index):
+                return (token.start(),)
+            following = tokens[index + 1] if index + 1 < len(tokens) else None
             if (
                 previous == "separator"
-                and len(following) >= _MIN_NAME_AFTER_NUMBER
-                and _is_name(following)
+                and following is not None
+                and len(following.group()) > _MAX_SUFFIX_LETTERS
+                and _is_name(following.group())
+                and "\n" not in text[token.end() : following.start()]
+                and not _locality_at(ahead, index + 1)
             ):
-                return token.start()
+                return (token.start(), following.start())
             previous = "digit"
         elif value[0].isalpha():
             suffix = (
@@ -114,11 +160,23 @@ def _name_start(text: str, start: int, end: int) -> int:
                 and previous == "digit"
             )
             if _is_name(value) and not suffix:
-                return token.start()
-            previous = "word"
+                return (token.start(),)
+            previous = "keyword" if _BEFORE_NAME.fullmatch(_fold(value)) else "word"
         elif value in ",;:":
             previous = "separator"
-    return end
+    return (end,)
+
+
+def _either(readings: Iterable[Proximity]) -> Proximity:
+    """Combine the ways a text can be read.
+
+    Where they disagree whether the location is affected, it is uncertain;
+    otherwise the vaguest holds, as it is true of each.
+    """
+    found = set(readings)
+    if len({proximity.affects_location for proximity in found}) > 1:
+        return Proximity.UNCERTAIN
+    return max(found, key=lambda proximity: proximity.rank)
 
 
 def _house_numbers(text: str) -> HouseNumbers:
@@ -143,6 +201,69 @@ def _headings(text: str) -> list[int]:
         ):
             found.append(match.start(1))
     return found
+
+
+def _follows_a_place(tokens: list[re.Match[str]], index: int) -> bool:
+    """Return whether a name may begin after the token at ``index``.
+
+    Not after a word, as in "os. Leśne ul. Polna" or "ul. Krótka, ulica Polna",
+    but after a house number's letter, as in "Lipowa 5c Kukki ul. Polna".
+    """
+    if index < 0:
+        return True
+    value = tokens[index].group()
+    before = tokens[index - 1] if index > 0 else None
+    if value == ".":
+        return before is None or not (
+            before.group().isalpha() and len(before.group()) <= _MAX_ABBREVIATION
+        )
+    if value[0].isalpha():
+        return (
+            before is not None
+            and before.group().isdigit()
+            and before.end() == tokens[index].start()
+        )
+    return True
+
+
+def _localities_before_streets(text: str) -> list[tuple[int, int]]:
+    """Return localities written before their streets: "Kukki ul. Polna".
+
+    Each is given by where its name begins and where the text about the place
+    before it ends: after the name, which may run into the street before it,
+    as in "Lipowa Kukki ul. Polna". "Kukki, ulica Polna" is a locality too,
+    but "Krótka, ul. Polna" may be one street after another.
+    """
+    tokens = list(_TOKEN.finditer(text))
+    found: list[tuple[int, int]] = []
+    for index, token in enumerate(tokens):
+        keyword = _fold(token.group())
+        if keyword not in _STREET_WORDS:
+            continue
+        last = index - 1
+        if keyword != "ul" and last >= 0 and tokens[last].group() == ",":
+            last -= 1
+        first = last
+        while first >= 0 and (
+            _is_name(tokens[first].group())
+            or (
+                tokens[first].group() in _CONNECTORS
+                and first > 0
+                and _is_name(tokens[first - 1].group())
+            )
+        ):
+            first -= 1
+        if first < last and _follows_a_place(tokens, first):
+            found.append((tokens[first + 1].start(), tokens[last].end()))
+    return found
+
+
+def _place_ends(text: str) -> list[tuple[int, int]]:
+    """Return where each locality's name begins, and the text before it ends."""
+    return [
+        *((start, start) for start in _headings(text)),
+        *_localities_before_streets(text),
+    ]
 
 
 def _on_street(numbers: HouseNumbers, location: Location) -> Proximity:
@@ -231,18 +352,24 @@ class _Search:
         if self.location.street is not None:
             for patterns in self.streets:
                 found = [
-                    _on_street(
-                        _house_numbers(
-                            text[match.end() : _name_start(text, match.end(), end)]
-                        ),
-                        self.location,
+                    _either(
+                        _on_street(
+                            _house_numbers(text[match.end() : stop]), self.location
+                        )
+                        for stop in _name_starts(text, match.end(), end)
                     )
                     for pattern in patterns
                     for match in pattern.finditer(self.folded, start, end)
                 ]
                 if found:
                     return min(found, key=lambda proximity: proximity.rank)
-        stop = _name_start(text, start, end)
+        return _either(
+            self._elsewhere(start, stop, end) for stop in _name_starts(text, start, end)
+        )
+
+    def _elsewhere(self, start: int, stop: int, end: int) -> Proximity:
+        """Relate a locality whose own house numbers end at ``stop``."""
+        text = self.text
         rest = _Rest(
             numbers=_house_numbers(text[start:stop]),
             names_follow=stop < end,
@@ -287,7 +414,7 @@ def classify_message(
     search = _Search(
         message, _fold(message), location, _street_patterns(location, street_names)
     )
-    headings = _headings(message)
+    ends = _place_ends(message)
     named = [
         match
         for match in locality.finditer(search.folded)
@@ -296,7 +423,10 @@ def classify_message(
     found = [
         search.in_locality(
             match.end(),
-            next((h for h in headings if h > match.start()), len(message)),
+            min(
+                (end for start, end in ends if start >= match.end()),
+                default=len(message),
+            ),
         )
         for match in named or inflected.finditer(search.folded)
     ]

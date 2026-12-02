@@ -54,6 +54,16 @@ description = "Ask every operator's service, as the daily Live check workflow do
 env = { PYTHONPATH = "{{config_root}}" }
 run = "uv run python scripts/live_check.py"
 
+[tasks."corpus:record"]
+description = "Keep what every operator publishes now in .corpus/, a corpus of real outages"
+env = { PYTHONPATH = "{{config_root}}" }
+run = "uv run python scripts/corpus.py record"
+
+[tasks."corpus:evaluate"]
+description = "Check that the corpus's outages match the addresses they name; the report lands in .corpus/report.md"
+env = { PYTHONPATH = "{{config_root}}" }
+run = "uv run python scripts/corpus.py evaluate"
+
 [tasks.docs]
 description = "Serve the documentation site at http://localhost:8000, rebuilt on every change"
 run = "uv run --group docs mkdocs serve"
@@ -90,7 +100,7 @@ description = "Stop Home Assistant (its configuration stays in .devhome)"
 run = "docker compose down"
 
 [tasks.fuzz]
-description = "Fuzz the house number parser and the feed reader in a container; crashes land in .fuzz/"
+description = "Fuzz the readers of entries, texts and house numbers in a container; crashes land in .fuzz/"
 run = "docker compose --profile test run --rm fuzz"
 
 [tasks."test:docker"]

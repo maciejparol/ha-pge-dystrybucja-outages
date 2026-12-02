@@ -21,6 +21,9 @@ custom_components/poland_power_outages/www/
 # Fuzzing
 .fuzz/
 
+# Real outages kept by scripts/corpus.py, with real place names
+.corpus/
+
 # Local Home Assistant used to try the integration
 .devhome/
 

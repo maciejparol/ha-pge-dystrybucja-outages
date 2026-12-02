@@ -69,13 +69,16 @@ def _text(value: object) -> str:
     return " ".join(value.split()) if isinstance(value, str) else ""
 
 
+def _objects(value: object) -> list[Mapping[str, Any]]:
+    """Return the objects in a list; none if it is not a list."""
+    if not isinstance(value, list):
+        return []
+    return [item for item in value if isinstance(item, Mapping)]
+
+
 def _outline(points: object) -> tuple[tuple[float, float], ...]:
-    if not isinstance(points, list):
-        return ()
     outline = []
-    for point in points:
-        if not isinstance(point, Mapping):
-            continue
+    for point in _objects(points):
         latitude, longitude = point.get("lat"), point.get("lng")
         if isinstance(latitude, int | float) and isinstance(longitude, int | float):
             outline.append((float(latitude), float(longitude)))
@@ -99,9 +102,8 @@ def parse_planned(data: object) -> StoenOutage:
         raise InvalidOutageError("a planned outage without its start")
     streets = tuple(
         StoenStreet(name, HouseNumbers.parse(_text(address.get("houseNumbers"))))
-        for address in data.get("addresses") or []
-        if isinstance(address, Mapping)
-        and (name := _text(address.get("streetName")).removeprefix("ul.").strip())
+        for address in _objects(data.get("addresses"))
+        if (name := _text(address.get("streetName")).removeprefix("ul.").strip())
     )
     return StoenOutage(
         id=f"planned-{_id(data, 'id')}",
@@ -131,9 +133,7 @@ def parse_failure(data: object, fetched_at: datetime) -> StoenOutage | None:
         except InvalidOutageError:
             end = None
     houses: dict[str, list[str]] = {}
-    for address in data.get("addressList") or data.get("addresses") or []:
-        if not isinstance(address, Mapping):
-            continue
+    for address in _objects(data.get("addressList") or data.get("addresses")):
         name = " ".join(
             filter(
                 None,

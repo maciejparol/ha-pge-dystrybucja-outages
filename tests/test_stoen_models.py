@@ -121,3 +121,12 @@ def test_failure_with_odd_parts() -> None:
     )
     assert failure is not None
     assert (failure.outline, failure.streets) == ((), ())
+
+
+def test_addresses_not_a_list() -> None:
+    planned = parse_planned(
+        {"id": 1, "outageStart": "2026-12-04T08:00", "addresses": 4}
+    )
+    failure = parse_failure({"id": 2, "type": "FAILURE", "addressList": 4.5}, NOW)
+    assert failure is not None
+    assert planned.streets == failure.streets == ()

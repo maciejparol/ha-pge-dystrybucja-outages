@@ -65,7 +65,7 @@ _SINGLE = re.compile(
 # it. I, W and Z are words in texts written in capitals.
 _LETTER_SUFFIX = re.compile(r"(\d)\s+([A-HJ-VXYĄĆĘŁŃÓŚŹŻ])(?!\w)")
 _PLOT = re.compile(
-    r"\b(?:dz|dzia[lł]k\w*)\b\.?\s*(?:nr\.?\s*:?\s*)?"
+    r"\b(?:dz|dzia[lł]k\w*)\b\.?\s*(?:(?:o\s+)?(?:nr|numer\w*)\.?\s*:?\s*)?"
     r"(?P<number>\d+(?:\s*/\s*\d+)?)?"
 )
 _NETWORK_ELEMENT = re.compile(

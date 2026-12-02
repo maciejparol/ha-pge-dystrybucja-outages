@@ -8,7 +8,7 @@ import sys
 
 import atheris
 
-from . import feed_snapshot, seed_corpus
+from . import feed_snapshot, recorded, seed_corpus
 
 with atheris.instrument_imports(include=["custom_components.poland_power_outages"]):
     from custom_components.poland_power_outages.house_numbers import (
@@ -44,7 +44,7 @@ def test_one_input(data: bytes) -> None:
 def main() -> None:
     lists = {
         address["numbers"]
-        for entry in feed_snapshot()
+        for entry in [*feed_snapshot(), *recorded("pge")]
         for address in entry.get("addresses") or ()
         if address.get("numbers")
     }

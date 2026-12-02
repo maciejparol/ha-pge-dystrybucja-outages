@@ -57,7 +57,7 @@ Home Assistant instance the integration runs in.
 
 | Attack surface | How it is handled |
 | --- | --- |
-| Data from the operators' services and from GUGiK: JSON and free text from outside | Read as untrusted: an entry that cannot be read is skipped, never fatal. The readers of house numbers and of the PGE feed are fuzzed in CI. At worst, wrong outages are shown. |
+| Data from the operators' services and from GUGiK: JSON and free text from outside | Read as untrusted: an entry that cannot be read is skipped, never fatal. Every operator's readers of entries and texts, and of house numbers, are fuzzed in CI. At worst, wrong outages are shown. |
 | The WebSocket command that feeds the card | Only for authenticated Home Assistant users, read-only, and only for devices of this integration. |
 | The dashboard card | Renders the operators' texts through Lit templates, which escape them; it never injects HTML. |
 | The release | Built by GitHub Actions from the tagged commit, with actions pinned by commit hash and hardened runners, and signed provenance. Nothing is installed at runtime. |

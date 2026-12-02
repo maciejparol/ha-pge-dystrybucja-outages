@@ -91,6 +91,7 @@ def test_parse(
     [
         ("Krótka 21 C, dz.33/26 i dz.33/25", {"33/26", "33/25"}, False),
         ("działka nr 375, dz. nr 445", {"375", "445"}, False),
+        ("działka numer 19/39, działki o numerze 7", {"19/39", "7"}, False),
         ("8 i dz. przyległe", set(), True),
         ("stacja 2861 obwód numer 1", set(), True),
         ("2, 4 oraz odbiorcy ze złącza kablowego nr 23543", set(), True),
