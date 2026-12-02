@@ -241,6 +241,32 @@ def test_classify(message: str, location: Location, expected: Proximity | None) 
             SAME_STREET,
         ),
         (
+            "Kukki: Lipowa 1, Kępa dz. 610/85, Wyrzyki Dolne, ulica Lipowa",
+            place("Kukki", "Lipowa", "7"),
+            SAME_STREET,
+        ),
+        (
+            "Kukki: Lipowa 1, Kępa dz. 610/85, Wyrzyki Dolne, ulica Lipowa",
+            place("Wyrzyki Dolne", "Lipowa", "7"),
+            STREET,
+        ),
+        (
+            "Kukki: Lipowa Brzozowo ul. Polna 5",
+            place("Kukki", "Lipowa", "7"),
+            STREET,
+        ),
+        (
+            "Kukki: Lipowa 5c Brzozowo ul. Polna",
+            place("Kukki", "Polna", "3"),
+            SAME_LOCALITY,
+        ),
+        ("Kępa os. Leśne ul. Lipowa 5", place("Kępa", "Lipowa", "5"), ADDRESS),
+        (
+            "Wyrzyki Dolne: Krótka, ul. Lipowa 5",
+            place("Wyrzyki Dolne", "Lipowa", "5"),
+            ADDRESS,
+        ),
+        (
             "Kępa, ul. Słoneczna nr 50 oraz odbiorcy ze złącz nr: 24388, 25099",
             place("Kępa", "Słoneczna", "50"),
             ADDRESS,
