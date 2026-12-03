@@ -1,6 +1,6 @@
 # Installation
 
-The integration needs Home Assistant 2026.10 or newer.
+The integration needs Home Assistant 2026.11 or newer.
 
 ## HACS
 

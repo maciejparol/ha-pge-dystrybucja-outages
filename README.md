@@ -16,7 +16,7 @@ Energa Operator, Enea Operator and Stoen Operator.
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/maciejparol/ha-poland-power-outages/badge)](https://scorecard.dev/viewer/?uri=github.com/maciejparol/ha-poland-power-outages)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17336/badge)](https://www.bestpractices.dev/projects/17336)
 [![HACS](https://img.shields.io/badge/HACS-custom-41BDF5.svg)](https://hacs.xyz/docs/faq/custom_repositories/)
-[![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.10%2B-18BCF2.svg)](https://www.home-assistant.io/)
+[![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.11%2B-18BCF2.svg)](https://www.home-assistant.io/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Quality scale: Platinum, self-assessed](https://img.shields.io/badge/quality%20scale-platinum%20(self--assessed)-6E4A9E.svg)](custom_components/poland_power_outages/quality_scale.yaml)
 
