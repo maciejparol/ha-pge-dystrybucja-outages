@@ -266,7 +266,8 @@ and regenerates when the entity or device registry changes.
 ## Tests
 
 - The Python suite runs against Home Assistant through
-  `pytest-homeassistant-custom-component`. Fixtures are recordings of each
+  `pytest-homeassistant`, which Home Assistant publishes with each of its
+  releases. Fixtures are recordings of each
   operator's live service and of the geocoder, with every place name, code
   and coordinate replaced by consistent stand-ins.
 - `test_house_numbers.py` checks every list of a full national snapshot:

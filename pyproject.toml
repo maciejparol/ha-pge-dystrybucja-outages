@@ -11,7 +11,8 @@ dependencies = []
 dev = [
     "mypy==2.4.1",
     "pre-commit==4.7.0",
-    "pytest-homeassistant-custom-component==0.13.375",
+    "pytest-cov==7.1.0",
+    "pytest-homeassistant==2026.11.3",
 ]
 # The documentation site: `mise run docs`.
 docs = [
@@ -23,7 +24,6 @@ fuzz = ["atheris==3.1.0"]
 
 [tool.uv]
 package = false
-override-dependencies = ["pillow>=13.0.0"]
 
 [tool.ruff]
 target-version = "py314"
@@ -94,7 +94,7 @@ explicit_package_bases = true
 files = ["custom_components", "tests", "tools"]
 
 [[tool.mypy.overrides]]
-module = ["pytest_homeassistant_custom_component.*"]
+module = ["pytest_homeassistant.*"]
 ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
@@ -106,7 +106,8 @@ implicit_reexport = true
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 testpaths = ["tests"]
-addopts = "--strict-markers --strict-config"
+# Home Assistant installs its httpx alias before respx is imported.
+addopts = "--strict-markers --strict-config -p no:respx"
 filterwarnings = ["error::pytest.PytestUnraisableExceptionWarning"]
 
 [tool.coverage.run]
